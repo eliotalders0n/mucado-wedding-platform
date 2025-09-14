@@ -1,0 +1,126 @@
+import {
+  Box,
+  HStack,
+  VStack,
+  IconButton,
+  Text,
+  useColorModeValue,
+} from '@chakra-ui/react';
+import { NavLink, useParams, useLocation } from 'react-router-dom';
+import {
+  StarIcon,
+  ViewIcon,
+  TimeIcon,
+  AddIcon,
+  CalendarIcon,
+} from '@chakra-ui/icons';
+
+export default function PortalBottomNav() {
+  const { weddingId } = useParams();
+  const location = useLocation();
+  const bg = useColorModeValue('white', 'gray.800');
+  const borderColor = useColorModeValue('gray.200', 'gray.700');
+
+  const navItems = [
+    {
+      label: 'Home',
+      icon: StarIcon,
+      to: `/portal/${weddingId}`,
+      activePattern: new RegExp(`^/portal/${weddingId}/?$`),
+    },
+    {
+      label: 'Gallery',
+      icon: ViewIcon,
+      to: `/portal/${weddingId}/gallery`,
+      activePattern: new RegExp(`^/portal/${weddingId}/gallery`),
+    },
+    {
+      label: 'Timeline',
+      icon: TimeIcon,
+      to: `/portal/${weddingId}/timeline`,
+      activePattern: new RegExp(`^/portal/${weddingId}/timeline`),
+    },
+    {
+      label: 'Upload',
+      icon: AddIcon,
+      to: `/portal/${weddingId}/uploads`,
+      activePattern: new RegExp(`^/portal/${weddingId}/uploads`),
+    },
+    {
+      label: 'Album',
+      icon: CalendarIcon,
+      to: `/portal/${weddingId}/album`,
+      activePattern: new RegExp(`^/portal/${weddingId}/album`),
+    },
+  ];
+
+  if (!weddingId) return null;
+
+  const isActive = (item) => {
+    return item.activePattern.test(location.pathname);
+  };
+
+  return (
+    <Box
+      position="fixed"
+      bottom={0}
+      left={0}
+      right={0}
+      bg={bg}
+      borderTopWidth="1px"
+      borderTopColor={borderColor}
+      px={2}
+      py={2}
+      display={{ base: 'block', md: 'none' }}
+      zIndex={1000}
+      shadow="lg"
+    >
+      <HStack justify="space-around" align="center">
+        {navItems.map((item) => {
+          const active = isActive(item);
+          return (
+            <VStack
+              as={NavLink}
+              to={item.to}
+              key={item.label}
+              spacing={1}
+              flex={1}
+              align="center"
+              py={2}
+              px={1}
+              borderRadius="lg"
+              _hover={{ bg: 'gray.100' }}
+              transition="all 0.2s"
+              color={active ? 'brand.600' : 'gray.500'}
+              textDecoration="none"
+              _focus={{ boxShadow: 'none' }}
+            >
+              <IconButton
+                icon={<item.icon />}
+                variant="ghost"
+                colorScheme={active ? 'brand' : 'gray'}
+                size="sm"
+                bg={active ? 'brand.50' : 'transparent'}
+                color={active ? 'brand.600' : 'gray.500'}
+                _hover={{ bg: active ? 'brand.100' : 'gray.100' }}
+                minW="44px"
+                h="44px"
+                borderRadius="xl"
+                aria-label={item.label}
+              />
+              <Text
+                fontSize="xs"
+                fontWeight={active ? '600' : '500'}
+                color={active ? 'brand.600' : 'gray.500'}
+                textAlign="center"
+                lineHeight="1"
+              >
+                {item.label}
+              </Text>
+            </VStack>
+          );
+        })}
+      </HStack>
+    </Box>
+  );
+}

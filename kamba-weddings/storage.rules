@@ -1,0 +1,22 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Wedding content is private. Access is granted via signed URLs.
+    match /weddings/{weddingId}/{allPaths=**} {
+      allow read: if false; // No public read
+      allow write: if request.auth != null; // Only authenticated app users (admins) can write
+    }
+
+    // Guest uploads are private to the guest and wedding owner
+    // This rule is a placeholder and needs a proper backend implementation for secure guest uploads.
+    match /wedding-uploads/{weddingId}/{guestId}/{allPaths=**} {
+        allow write: if true; // A temporary rule to allow uploads, NOT FOR PRODUCTION
+        allow read: if request.auth != null;
+    }
+
+    // Private uploads for couples
+    match /couples/{userId}/{allPaths=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}

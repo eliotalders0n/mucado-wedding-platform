@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users can only access their own user document
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Wedding data - users can only access their own weddings
+    match /weddings/{weddingId} {
+      allow read, write: if request.auth != null &&
+        (resource == null || request.auth.uid in resource.data.owners);
+    }
+
+    // Wedding tasks/checklist - users can only access their own wedding tasks
+    match /weddings/{weddingId}/tasks/{taskId} {
+      allow read, write: if request.auth != null &&
+        exists(/databases/$(database)/documents/weddings/$(weddingId)) &&
+        request.auth.uid in get(/databases/$(database)/documents/weddings/$(weddingId)).data.owners;
+    }
+
+    // Budget items - users can only access their own wedding budget
+    match /weddings/{weddingId}/budget/{budgetId} {
+      allow read, write: if request.auth != null &&
+        exists(/databases/$(database)/documents/weddings/$(weddingId)) &&
+        request.auth.uid in get(/databases/$(database)/documents/weddings/$(weddingId)).data.owners;
+    }
+
+    // Guest list - users can only access their own wedding guests
+    match /weddings/{weddingId}/guests/{guestId} {
+      allow read, write: if request.auth != null &&
+        exists(/databases/$(database)/documents/weddings/$(weddingId)) &&
+        request.auth.uid in get(/databases/$(database)/documents/weddings/$(weddingId)).data.owners;
+    }
+
+    // Public guest RSVP - guests can update their own RSVP via special link
+    match /weddings/{weddingId}/guests/{guestId} {
+      allow read: if true; // Allow reading for RSVP pages
+      allow update: if request.auth == null &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rsvpStatus', 'rsvpDate', 'dietaryRestrictions', 'notes']);
+    }
+
+    // Wedding albums and photos - public read for sharing
+    match /weddings/{weddingId}/albums/{albumId} {
+      allow read: if true; // Public read for sharing wedding albums
+      allow write: if request.auth != null &&
+        exists(/databases/$(database)/documents/weddings/$(weddingId)) &&
+        request.auth.uid in get(/databases/$(database)/documents/weddings/$(weddingId)).data.owners;
+    }
+
+    // Deny all other access
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

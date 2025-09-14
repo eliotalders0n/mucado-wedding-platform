@@ -1,0 +1,309 @@
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  query,
+  where,
+  orderBy,
+  onSnapshot,
+  serverTimestamp
+} from 'firebase/firestore';
+import { db } from './config';
+
+// Wedding Management
+export const createWedding = async (userId, weddingData) => {
+  const weddingRef = await addDoc(collection(db, 'weddings'), {
+    ...weddingData,
+    owners: [userId],
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  });
+  return weddingRef.id;
+};
+
+export const getWedding = async (weddingId) => {
+  const weddingDoc = await getDoc(doc(db, 'weddings', weddingId));
+  return weddingDoc.exists() ? { id: weddingDoc.id, ...weddingDoc.data() } : null;
+};
+
+export const getUserWeddings = async (userId) => {
+  const q = query(
+    collection(db, 'weddings'),
+    where('owners', 'array-contains', userId)
+  );
+  const querySnapshot = await getDocs(q);
+  return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+};
+
+export const updateWedding = async (weddingId, updates) => {
+  await updateDoc(doc(db, 'weddings', weddingId), {
+    ...updates,
+    updatedAt: serverTimestamp()
+  });
+};
+
+// Task/Checklist Management
+export const addTask = async (weddingId, taskData) => {
+  const taskRef = await addDoc(collection(db, 'weddings', weddingId, 'tasks'), {
+    ...taskData,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  });
+  return taskRef.id;
+};
+
+export const getTasks = async (weddingId) => {
+  const q = query(
+    collection(db, 'weddings', weddingId, 'tasks'),
+    orderBy('category'),
+    orderBy('dueDate')
+  );
+  const querySnapshot = await getDocs(q);
+  return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+};
+
+export const updateTask = async (weddingId, taskId, updates) => {
+  await updateDoc(doc(db, 'weddings', weddingId, 'tasks', taskId), {
+    ...updates,
+    updatedAt: serverTimestamp()
+  });
+};
+
+export const deleteTask = async (weddingId, taskId) => {
+  await deleteDoc(doc(db, 'weddings', weddingId, 'tasks', taskId));
+};
+
+// Real-time task updates
+export const subscribeToTasks = (weddingId, callback) => {
+  const q = query(
+    collection(db, 'weddings', weddingId, 'tasks'),
+    orderBy('category'),
+    orderBy('dueDate')
+  );
+  return onSnapshot(q, (querySnapshot) => {
+    const tasks = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    callback(tasks);
+  });
+};
+
+// Budget Management
+export const addBudgetItem = async (weddingId, budgetData) => {
+  const budgetRef = await addDoc(collection(db, 'weddings', weddingId, 'budget'), {
+    ...budgetData,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  });
+  return budgetRef.id;
+};
+
+export const getBudgetItems = async (weddingId) => {
+  const q = query(
+    collection(db, 'weddings', weddingId, 'budget'),
+    orderBy('category'),
+    orderBy('budgeted', 'desc')
+  );
+  const querySnapshot = await getDocs(q);
+  return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+};
+
+export const updateBudgetItem = async (weddingId, budgetId, updates) => {
+  await updateDoc(doc(db, 'weddings', weddingId, 'budget', budgetId), {
+    ...updates,
+    updatedAt: serverTimestamp()
+  });
+};
+
+export const deleteBudgetItem = async (weddingId, budgetId) => {
+  await deleteDoc(doc(db, 'weddings', weddingId, 'budget', budgetId));
+};
+
+// Guest Management
+export const addGuest = async (weddingId, guestData) => {
+  const guestRef = await addDoc(collection(db, 'weddings', weddingId, 'guests'), {
+    ...guestData,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  });
+  return guestRef.id;
+};
+
+export const getGuests = async (weddingId) => {
+  const q = query(
+    collection(db, 'weddings', weddingId, 'guests'),
+    orderBy('name')
+  );
+  const querySnapshot = await getDocs(q);
+  return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+};
+
+export const updateGuest = async (weddingId, guestId, updates) => {
+  await updateDoc(doc(db, 'weddings', weddingId, 'guests', guestId), {
+    ...updates,
+    updatedAt: serverTimestamp()
+  });
+};
+
+export const deleteGuest = async (weddingId, guestId) => {
+  await deleteDoc(doc(db, 'weddings', weddingId, 'guests', guestId));
+};
+
+// Public RSVP update (for guest-facing RSVP pages)
+export const updateGuestRSVP = async (weddingId, guestId, rsvpData) => {
+  await updateDoc(doc(db, 'weddings', weddingId, 'guests', guestId), {
+    rsvpStatus: rsvpData.rsvpStatus,
+    rsvpDate: serverTimestamp(),
+    dietaryRestrictions: rsvpData.dietaryRestrictions || '',
+    notes: rsvpData.notes || '',
+    updatedAt: serverTimestamp()
+  });
+};
+
+// Wedding Album Management
+export const createAlbum = async (weddingId, albumData) => {
+  const albumRef = await addDoc(collection(db, 'weddings', weddingId, 'albums'), {
+    ...albumData,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  });
+  return albumRef.id;
+};
+
+export const getAlbums = async (weddingId) => {
+  const querySnapshot = await getDocs(collection(db, 'weddings', weddingId, 'albums'));
+  return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+};
+
+// User Profile Management
+export const createUserProfile = async (userId, userData) => {
+  await updateDoc(doc(db, 'users', userId), {
+    ...userData,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  });
+};
+
+export const getUserProfile = async (userId) => {
+  const userDoc = await getDoc(doc(db, 'users', userId));
+  return userDoc.exists() ? { id: userDoc.id, ...userDoc.data() } : null;
+};
+
+export const updateUserProfile = async (userId, updates) => {
+  await updateDoc(doc(db, 'users', userId), {
+    ...updates,
+    updatedAt: serverTimestamp()
+  });
+};
+
+// Photo Management
+export const addPhoto = async (weddingId, photoData) => {
+  const photoRef = await addDoc(collection(db, 'weddings', weddingId, 'photos'), {
+    ...photoData,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  });
+  return photoRef.id;
+};
+
+export const getPhotos = async (weddingId, category = null) => {
+  let q;
+  if (category) {
+    q = query(
+      collection(db, 'weddings', weddingId, 'photos'),
+      where('category', '==', category),
+      orderBy('createdAt', 'desc')
+    );
+  } else {
+    q = query(
+      collection(db, 'weddings', weddingId, 'photos'),
+      orderBy('createdAt', 'desc')
+    );
+  }
+  const querySnapshot = await getDocs(q);
+  return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+};
+
+export const updatePhoto = async (weddingId, photoId, updates) => {
+  await updateDoc(doc(db, 'weddings', weddingId, 'photos', photoId), {
+    ...updates,
+    updatedAt: serverTimestamp()
+  });
+};
+
+export const deletePhoto = async (weddingId, photoId) => {
+  await deleteDoc(doc(db, 'weddings', weddingId, 'photos', photoId));
+};
+
+// Timeline Events Management
+export const addTimelineEvent = async (weddingId, eventData) => {
+  const eventRef = await addDoc(collection(db, 'weddings', weddingId, 'timeline'), {
+    ...eventData,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  });
+  return eventRef.id;
+};
+
+export const getTimelineEvents = async (weddingId) => {
+  const q = query(
+    collection(db, 'weddings', weddingId, 'timeline'),
+    orderBy('time')
+  );
+  const querySnapshot = await getDocs(q);
+  return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+};
+
+export const updateTimelineEvent = async (weddingId, eventId, updates) => {
+  await updateDoc(doc(db, 'weddings', weddingId, 'timeline', eventId), {
+    ...updates,
+    updatedAt: serverTimestamp()
+  });
+};
+
+export const deleteTimelineEvent = async (weddingId, eventId) => {
+  await deleteDoc(doc(db, 'weddings', weddingId, 'timeline', eventId));
+};
+
+// Real-time timeline updates
+export const subscribeToTimelineEvents = (weddingId, callback) => {
+  const q = query(
+    collection(db, 'weddings', weddingId, 'timeline'),
+    orderBy('time')
+  );
+  return onSnapshot(q, (querySnapshot) => {
+    const events = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    callback(events);
+  });
+};
+
+// Guest Portal Access
+export const getGuestByAccessCode = async (weddingId, accessCode) => {
+  const q = query(
+    collection(db, 'weddings', weddingId, 'guests'),
+    where('accessCode', '==', accessCode)
+  );
+  const querySnapshot = await getDocs(q);
+  return querySnapshot.empty ? null : { id: querySnapshot.docs[0].id, ...querySnapshot.docs[0].data() };
+};
+
+// Thank You Notes Management
+export const addThankYouNote = async (weddingId, noteData) => {
+  const noteRef = await addDoc(collection(db, 'weddings', weddingId, 'thankYouNotes'), {
+    ...noteData,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  });
+  return noteRef.id;
+};
+
+export const getThankYouNotes = async (weddingId) => {
+  const q = query(
+    collection(db, 'weddings', weddingId, 'thankYouNotes'),
+    orderBy('createdAt', 'desc')
+  );
+  const querySnapshot = await getDocs(q);
+  return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+};
