@@ -1,0 +1,68 @@
+[debug] [2025-09-15T14:24:56.235Z] ----------------------------------------------------------------------
+[debug] [2025-09-15T14:24:56.237Z] Command:       /usr/local/Cellar/node/24.7.0/bin/node /usr/local/bin/firebase deploy --only hosting
+[debug] [2025-09-15T14:24:56.238Z] CLI Version:   14.15.2
+[debug] [2025-09-15T14:24:56.239Z] Platform:      darwin
+[debug] [2025-09-15T14:24:56.239Z] Node Version:  v24.7.0
+[debug] [2025-09-15T14:24:56.240Z] Time:          Mon Sep 15 2025 16:24:56 GMT+0200 (Central Africa Time)
+[debug] [2025-09-15T14:24:56.241Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2025-09-15T14:24:56.451Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2025-09-15T14:24:56.452Z] > authorizing via signed-in user (eliot.alderson20@gmail.com)
+[debug] [2025-09-15T14:24:56.454Z] [iam] checking project kamba-5ab4b for permissions ["firebase.projects.get","firebasehosting.sites.update"]
+[debug] [2025-09-15T14:24:56.456Z] Checked if tokens are valid: true, expires at: 1757949586102
+[debug] [2025-09-15T14:24:56.456Z] Checked if tokens are valid: true, expires at: 1757949586102
+[debug] [2025-09-15T14:24:56.456Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/kamba-5ab4b:testIamPermissions [none]
+[debug] [2025-09-15T14:24:56.457Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/kamba-5ab4b:testIamPermissions x-goog-quota-user=projects/kamba-5ab4b
+[debug] [2025-09-15T14:24:56.457Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/kamba-5ab4b:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
+[debug] [2025-09-15T14:24:58.530Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/kamba-5ab4b:testIamPermissions 200
+[debug] [2025-09-15T14:24:58.531Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/kamba-5ab4b:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
+[debug] [2025-09-15T14:24:58.532Z] Checked if tokens are valid: true, expires at: 1757949586102
+[debug] [2025-09-15T14:24:58.532Z] Checked if tokens are valid: true, expires at: 1757949586102
+[debug] [2025-09-15T14:24:58.533Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/kamba-5ab4b [none]
+[debug] [2025-09-15T14:24:59.392Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/kamba-5ab4b 200
+[debug] [2025-09-15T14:24:59.392Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/kamba-5ab4b {"projectId":"kamba-5ab4b","projectNumber":"549294939350","displayName":"kamba","name":"projects/kamba-5ab4b","resources":{"hostingSite":"kamba-5ab4b"},"state":"ACTIVE","etag":"1_dc57e68f-8241-447c-b9cc-fd4af5da7cfb"}
+[info] 
+[info] === Deploying to 'kamba-5ab4b'...
+[info] 
+[info] i  deploying hosting 
+[debug] [2025-09-15T14:24:59.404Z] Checked if tokens are valid: true, expires at: 1757949586102
+[debug] [2025-09-15T14:24:59.404Z] Checked if tokens are valid: true, expires at: 1757949586102
+[debug] [2025-09-15T14:24:59.404Z] >>> [apiv2][query] POST https://firebasehosting.googleapis.com/v1beta1/projects/-/sites/kamba-5ab4b/versions [none]
+[debug] [2025-09-15T14:24:59.404Z] >>> [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/-/sites/kamba-5ab4b/versions {"status":"CREATED","labels":{"deployment-tool":"cli-firebase"}}
+[debug] [2025-09-15T14:25:01.616Z] <<< [apiv2][status] POST https://firebasehosting.googleapis.com/v1beta1/projects/-/sites/kamba-5ab4b/versions 200
+[debug] [2025-09-15T14:25:01.616Z] <<< [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/-/sites/kamba-5ab4b/versions {"name":"projects/549294939350/sites/kamba-5ab4b/versions/298b8bf513901b10","status":"CREATED","config":{},"labels":{"deployment-tool":"cli-firebase"}}
+[info] i  hosting[kamba-5ab4b]: beginning deploy... 
+[info] i  hosting[kamba-5ab4b]: found 14 files in build 
+[debug] [2025-09-15T14:25:01.663Z] [hosting] uploading with 200 concurrency
+[debug] [2025-09-15T14:25:02.263Z] Checked if tokens are valid: true, expires at: 1757949586102
+[debug] [2025-09-15T14:25:02.263Z] Checked if tokens are valid: true, expires at: 1757949586102
+[debug] [2025-09-15T14:25:02.265Z] [hosting] hash cache [YnVpbGQ] stored for 14 files
+[debug] [2025-09-15T14:25:02.266Z] [hosting][hash queue][FINAL] {"max":593,"min":11,"avg":60.357142857142854,"active":0,"complete":14,"success":14,"errored":0,"retried":0,"total":14,"elapsed":600}
+[debug] [2025-09-15T14:25:02.266Z] >>> [apiv2][query] POST https://firebasehosting.googleapis.com/v1beta1/projects/549294939350/sites/kamba-5ab4b/versions/298b8bf513901b10:populateFiles [none]
+[debug] [2025-09-15T14:25:02.266Z] >>> [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/549294939350/sites/kamba-5ab4b/versions/298b8bf513901b10:populateFiles {"files":{"/robots.txt":"391d14b3c2f8c9143a27a28c7399585142228d4d1bdbe2c87ac946de411fa9a2","/manifest.json":"341d52628782f8ac9290bbfc43298afccb47b7cbfcee146ae30cf0f46bc30900","/logo192.png":"caff018b7f1e8fd481eb1c50d75b0ef236bcd5078b1d15c8bb348453fee30293","/static/js/main.aac72046.js.LICENSE.txt":"45a48c4f8f8cd7c2f09f85e8f7470caa1cb60d9e979da83fb59319bc152b97b4","/static/js/453.1df7ded4.chunk.js":"1737fc132de6e811b722a657cf283664ccd9c5ab0a0f50fbbc6652094793c768","/index.html":"eabc4b916af23e4eb0690695350ea89a9d540bad956c3e7f987aab778ed643eb","/logo512.png":"191fc21360b4ccfb1cda11a1efb97f489ed22672ca83f4064316802bbfdd750e","/favicon.ico":"b72f7455f00e4e58792d2bca892abb068e2213838c0316d6b7a0d6d16acd1955","/static/css/main.e6c13ad2.css.map":"d99304e41fcd2e6d3aadd9df8d45fbb4b7935a1f7a03b1a272a8f0477725a7fa","/static/css/main.e6c13ad2.css":"3e50f5e92915159fd2c8de23f1536cfb9f445223478cfa70edb3a6fbfe5dbf03","/asset-manifest.json":"01660bc7cfc2ea7ce050fd2e72ae3de7a4d5bd97e571fdf29edc1889a041c761","/static/js/453.1df7ded4.chunk.js.map":"1b6932c511367a216a73be7f78097cd004e5e0074cdcf71c53e9cd8f6d7e52eb","/static/js/main.aac72046.js":"2679bb1b006847db0dbc18045bd28d2e9cff1db225dd83e79c3e28d7fc2e0521","/static/js/main.aac72046.js.map":"9c5a460796bc99be73111dd770426ed1458bcaafe13818675af77c25765a0f48"}}
+[debug] [2025-09-15T14:25:02.724Z] <<< [apiv2][status] POST https://firebasehosting.googleapis.com/v1beta1/projects/549294939350/sites/kamba-5ab4b/versions/298b8bf513901b10:populateFiles 200
+[debug] [2025-09-15T14:25:02.724Z] <<< [apiv2][body] POST https://firebasehosting.googleapis.com/v1beta1/projects/549294939350/sites/kamba-5ab4b/versions/298b8bf513901b10:populateFiles {"uploadRequiredHashes":["9c5a460796bc99be73111dd770426ed1458bcaafe13818675af77c25765a0f48","eabc4b916af23e4eb0690695350ea89a9d540bad956c3e7f987aab778ed643eb","2679bb1b006847db0dbc18045bd28d2e9cff1db225dd83e79c3e28d7fc2e0521","01660bc7cfc2ea7ce050fd2e72ae3de7a4d5bd97e571fdf29edc1889a041c761"],"uploadUrl":"https://upload-firebasehosting.googleapis.com/upload/sites/kamba-5ab4b/versions/298b8bf513901b10/files"}
+[debug] [2025-09-15T14:25:02.725Z] Checked if tokens are valid: true, expires at: 1757949586102
+[debug] [2025-09-15T14:25:02.725Z] Checked if tokens are valid: true, expires at: 1757949586102
+[debug] [2025-09-15T14:25:02.726Z] Checked if tokens are valid: true, expires at: 1757949586102
+[debug] [2025-09-15T14:25:02.726Z] Checked if tokens are valid: true, expires at: 1757949586102
+[debug] [2025-09-15T14:25:02.726Z] Checked if tokens are valid: true, expires at: 1757949586102
+[debug] [2025-09-15T14:25:02.726Z] Checked if tokens are valid: true, expires at: 1757949586102
+[debug] [2025-09-15T14:25:02.726Z] Checked if tokens are valid: true, expires at: 1757949586102
+[debug] [2025-09-15T14:25:02.726Z] Checked if tokens are valid: true, expires at: 1757949586102
+[debug] [2025-09-15T14:25:02.727Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/kamba-5ab4b/versions/298b8bf513901b10/files/9c5a460796bc99be73111dd770426ed1458bcaafe13818675af77c25765a0f48 [none]
+[debug] [2025-09-15T14:25:02.727Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/kamba-5ab4b/versions/298b8bf513901b10/files/9c5a460796bc99be73111dd770426ed1458bcaafe13818675af77c25765a0f48 [stream]
+[debug] [2025-09-15T14:25:02.728Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/kamba-5ab4b/versions/298b8bf513901b10/files/eabc4b916af23e4eb0690695350ea89a9d540bad956c3e7f987aab778ed643eb [none]
+[debug] [2025-09-15T14:25:02.728Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/kamba-5ab4b/versions/298b8bf513901b10/files/eabc4b916af23e4eb0690695350ea89a9d540bad956c3e7f987aab778ed643eb [stream]
+[debug] [2025-09-15T14:25:02.731Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/kamba-5ab4b/versions/298b8bf513901b10/files/2679bb1b006847db0dbc18045bd28d2e9cff1db225dd83e79c3e28d7fc2e0521 [none]
+[debug] [2025-09-15T14:25:02.731Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/kamba-5ab4b/versions/298b8bf513901b10/files/2679bb1b006847db0dbc18045bd28d2e9cff1db225dd83e79c3e28d7fc2e0521 [stream]
+[debug] [2025-09-15T14:25:02.735Z] >>> [apiv2][query] POST https://upload-firebasehosting.googleapis.com/upload/sites/kamba-5ab4b/versions/298b8bf513901b10/files/01660bc7cfc2ea7ce050fd2e72ae3de7a4d5bd97e571fdf29edc1889a041c761 [none]
+[debug] [2025-09-15T14:25:02.735Z] >>> [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/kamba-5ab4b/versions/298b8bf513901b10/files/01660bc7cfc2ea7ce050fd2e72ae3de7a4d5bd97e571fdf29edc1889a041c761 [stream]
+[debug] [2025-09-15T14:25:02.736Z] [hosting][populate queue][FINAL] {"max":463,"min":463,"avg":463,"active":0,"complete":1,"success":1,"errored":0,"retried":0,"total":1,"elapsed":473}
+[debug] [2025-09-15T14:25:02.736Z] [hosting] uploads queued: 4
+[debug] [2025-09-15T14:25:04.329Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/kamba-5ab4b/versions/298b8bf513901b10/files/01660bc7cfc2ea7ce050fd2e72ae3de7a4d5bd97e571fdf29edc1889a041c761 200
+[debug] [2025-09-15T14:25:04.329Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/kamba-5ab4b/versions/298b8bf513901b10/files/01660bc7cfc2ea7ce050fd2e72ae3de7a4d5bd97e571fdf29edc1889a041c761 [stream]
+[debug] [2025-09-15T14:25:04.412Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/kamba-5ab4b/versions/298b8bf513901b10/files/eabc4b916af23e4eb0690695350ea89a9d540bad956c3e7f987aab778ed643eb 200
+[debug] [2025-09-15T14:25:04.413Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/kamba-5ab4b/versions/298b8bf513901b10/files/eabc4b916af23e4eb0690695350ea89a9d540bad956c3e7f987aab778ed643eb [stream]
+[debug] [2025-09-15T14:25:05.785Z] <<< [apiv2][status] POST https://upload-firebasehosting.googleapis.com/upload/sites/kamba-5ab4b/versions/298b8bf513901b10/files/2679bb1b006847db0dbc18045bd28d2e9cff1db225dd83e79c3e28d7fc2e0521 200
+[debug] [2025-09-15T14:25:05.792Z] <<< [apiv2][body] POST https://upload-firebasehosting.googleapis.com/upload/sites/kamba-5ab4b/versions/298b8bf513901b10/files/2679bb1b006847db0dbc18045bd28d2e9cff1db225dd83e79c3e28d7fc2e0521 [stream]

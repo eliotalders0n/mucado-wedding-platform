@@ -248,7 +248,7 @@ export default function PlanningDashboard() {
             </Box>
 
             {/* Wedding Details and Invitation Preview */}
-            <SimpleGrid columns={{ base: 1, xl: 2 }} spacing={8}>
+            <SimpleGrid columns={{ base: 1, xl: 1 }} spacing={8}>
               {/* Wedding Details Card */}
               <Card shadow="lg" variant="outline" bg="gradient.subtle">
                 <CardHeader>
