@@ -7,6 +7,8 @@ import {
   useColorModeValue,
 } from '@chakra-ui/react';
 import { NavLink, useParams, useLocation } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { getFirestore, doc, getDoc } from 'firebase/firestore';
 import {
   StarIcon,
   ViewIcon,
@@ -18,41 +20,77 @@ import {
 export default function PortalBottomNav() {
   const { weddingId } = useParams();
   const location = useLocation();
+  const [weddingSettings, setWeddingSettings] = useState(null);
   const bg = useColorModeValue('white', 'gray.800');
   const borderColor = useColorModeValue('gray.200', 'gray.700');
+  const db = getFirestore();
 
-  const navItems = [
+  useEffect(() => {
+    const loadWeddingSettings = async () => {
+      if (!weddingId) return;
+
+      try {
+        const weddingRef = doc(db, 'weddings', weddingId);
+        const weddingSnap = await getDoc(weddingRef);
+
+        if (weddingSnap.exists()) {
+          setWeddingSettings(weddingSnap.data());
+        }
+      } catch (error) {
+        console.error('Error loading wedding settings:', error);
+      }
+    };
+
+    loadWeddingSettings();
+  }, [weddingId, db]);
+
+  const allNavItems = [
     {
       label: 'Home',
       icon: StarIcon,
       to: `/portal/${weddingId}`,
       activePattern: new RegExp(`^/portal/${weddingId}/?$`),
+      alwaysShow: true,
     },
     {
       label: 'Gallery',
       icon: ViewIcon,
       to: `/portal/${weddingId}/gallery`,
       activePattern: new RegExp(`^/portal/${weddingId}/gallery`),
+      requiresSetting: 'allowPhotoViewing',
     },
     {
       label: 'Timeline',
       icon: TimeIcon,
       to: `/portal/${weddingId}/timeline`,
       activePattern: new RegExp(`^/portal/${weddingId}/timeline`),
+      alwaysShow: true,
     },
     {
       label: 'Upload',
       icon: AddIcon,
       to: `/portal/${weddingId}/uploads`,
       activePattern: new RegExp(`^/portal/${weddingId}/uploads`),
+      requiresSetting: 'allowPhotoUploads',
     },
     {
       label: 'Album',
       icon: CalendarIcon,
       to: `/portal/${weddingId}/album`,
       activePattern: new RegExp(`^/portal/${weddingId}/album`),
+      requiresSetting: 'allowPhotoViewing',
     },
   ];
+
+  // Filter navigation items based on wedding settings
+  const navItems = allNavItems.filter(item => {
+    if (item.alwaysShow) return true;
+    if (!weddingSettings) return false; // Hide until settings load
+    if (item.requiresSetting) {
+      return weddingSettings[item.requiresSetting] !== false;
+    }
+    return true;
+  });
 
   if (!weddingId) return null;
 

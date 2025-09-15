@@ -28,11 +28,13 @@ import {
   Avatar,
   Flex,
   Spinner,
+  Heading,
 } from '@chakra-ui/react';
 import { useParams } from 'react-router-dom';
 import { getStorage, ref, getDownloadURL } from 'firebase/storage';
+import { getFirestore, doc, getDoc } from 'firebase/firestore';
 import { getPhotos } from '../../firebase/firestore';
-import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon, TimeIcon } from '@chakra-ui/icons';
+import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon, TimeIcon, LockIcon } from '@chakra-ui/icons';
 
 const getPhotoUrl = async (storagePath) => {
   try {
@@ -472,6 +474,9 @@ export default function Gallery() {
   const [photos, setPhotos] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [weddingSettings, setWeddingSettings] = useState(null);
+  const [loadingSettings, setLoadingSettings] = useState(true);
+  const db = getFirestore();
 
   const categories = [
     { key: 'all', label: '✨ All Memories', emoji: '✨' },
@@ -481,6 +486,27 @@ export default function Gallery() {
     { key: 'final_day', label: '👰 Final Day', emoji: '👰' },
     { key: 'other', label: '✨ Other Moments', emoji: '✨' }
   ];
+
+  useEffect(() => {
+    const loadWeddingSettings = async () => {
+      if (!weddingId) return;
+
+      try {
+        const weddingRef = doc(db, 'weddings', weddingId);
+        const weddingSnap = await getDoc(weddingRef);
+
+        if (weddingSnap.exists()) {
+          setWeddingSettings(weddingSnap.data());
+        }
+      } catch (error) {
+        console.error('Error loading wedding settings:', error);
+      } finally {
+        setLoadingSettings(false);
+      }
+    };
+
+    loadWeddingSettings();
+  }, [weddingId, db]);
 
   useEffect(() => {
     const loadPhotos = async () => {
@@ -518,6 +544,41 @@ export default function Gallery() {
           <AlertIcon />
           {error}
         </Alert>
+      </Container>
+    );
+  }
+
+  if (loadingSettings) {
+    return (
+      <Container maxW="md" py={8}>
+        <VStack spacing={4}>
+          <Text>Loading...</Text>
+        </VStack>
+      </Container>
+    );
+  }
+
+  if (weddingSettings && weddingSettings.allowPhotoViewing === false) {
+    return (
+      <Container maxW="md" py={8}>
+        <VStack spacing={6} textAlign="center">
+          <LockIcon boxSize={16} color="gray.400" />
+          <Heading size="lg" color="gray.600">
+            Photo Gallery Disabled
+          </Heading>
+          <Text color="gray.500" maxW="400px" lineHeight="1.6">
+            Photo viewing has been disabled for this wedding portal. Please contact the couple if you believe this is an error.
+          </Text>
+          <Alert status="info" borderRadius="xl">
+            <AlertIcon />
+            <Box>
+              <Text fontWeight="semibold">Alternative Options</Text>
+              <Text fontSize="sm">
+                You can still view the timeline and guest experience to see other wedding information.
+              </Text>
+            </Box>
+          </Alert>
+        </VStack>
       </Container>
     );
   }

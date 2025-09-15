@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import {
   Box,
   Button,
@@ -24,12 +24,14 @@ import {
   Alert,
   AlertIcon,
   Container,
+  Heading,
 } from '@chakra-ui/react';
 import { useParams } from 'react-router-dom';
 import { getStorage, ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import { getFirestore, doc, getDoc } from 'firebase/firestore';
 import { useGuestAuth } from '../../contexts/GuestAuthContext';
 import { addPhoto } from '../../firebase/firestore';
-import { AddIcon, ViewIcon, DeleteIcon, AtSignIcon } from '@chakra-ui/icons';
+import { AddIcon, ViewIcon, DeleteIcon, AtSignIcon, LockIcon } from '@chakra-ui/icons';
 
 export default function Uploads() {
   const { weddingId } = useParams();
@@ -39,11 +41,35 @@ export default function Uploads() {
   const [category, setCategory] = useState('other');
   const [caption, setCaption] = useState('');
   const [previewImage, setPreviewImage] = useState(null);
+  const [weddingSettings, setWeddingSettings] = useState(null);
+  const [loadingSettings, setLoadingSettings] = useState(true);
   const { guest } = useGuestAuth();
   const toast = useToast();
   const { isOpen, onOpen, onClose } = useDisclosure();
   const fileInputRef = useRef();
   const cameraInputRef = useRef();
+  const db = getFirestore();
+
+  useEffect(() => {
+    const loadWeddingSettings = async () => {
+      if (!weddingId) return;
+
+      try {
+        const weddingRef = doc(db, 'weddings', weddingId);
+        const weddingSnap = await getDoc(weddingRef);
+
+        if (weddingSnap.exists()) {
+          setWeddingSettings(weddingSnap.data());
+        }
+      } catch (error) {
+        console.error('Error loading wedding settings:', error);
+      } finally {
+        setLoadingSettings(false);
+      }
+    };
+
+    loadWeddingSettings();
+  }, [weddingId, db]);
 
   const categories = [
     { value: 'engagement', label: '💍 Engagement', emoji: '💍' },
@@ -213,6 +239,41 @@ export default function Uploads() {
           <AlertIcon />
           Wedding not found. Please check your link and try again.
         </Alert>
+      </Container>
+    );
+  }
+
+  if (loadingSettings) {
+    return (
+      <Container maxW="md" py={8}>
+        <VStack spacing={4}>
+          <Text>Loading...</Text>
+        </VStack>
+      </Container>
+    );
+  }
+
+  if (weddingSettings && weddingSettings.allowPhotoUploads === false) {
+    return (
+      <Container maxW="md" py={8}>
+        <VStack spacing={6} textAlign="center">
+          <LockIcon boxSize={16} color="gray.400" />
+          <Heading size="lg" color="gray.600">
+            Photo Uploads Disabled
+          </Heading>
+          <Text color="gray.500" maxW="400px" lineHeight="1.6">
+            Photo uploads have been disabled for this wedding portal. Please contact the couple if you believe this is an error.
+          </Text>
+          <Alert status="info" borderRadius="xl">
+            <AlertIcon />
+            <Box>
+              <Text fontWeight="semibold">Alternative Options</Text>
+              <Text fontSize="sm">
+                You can still view the gallery and timeline to see shared memories from this celebration.
+              </Text>
+            </Box>
+          </Alert>
+        </VStack>
       </Container>
     );
   }
