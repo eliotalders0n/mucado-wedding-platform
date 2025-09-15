@@ -9,6 +9,7 @@ import {
   StatHelpText,
   Card,
   CardBody,
+  CardHeader,
   Text,
   Button,
   Stack,
@@ -18,16 +19,32 @@ import {
   VStack,
   Flex,
   Icon,
+  Modal,
+  ModalOverlay,
+  ModalContent,
+  ModalHeader,
+  ModalBody,
+  ModalCloseButton,
+  ModalFooter,
+  FormControl,
+  FormLabel,
+  Input,
+  Textarea,
+  useDisclosure,
+  useToast,
+  NumberInput,
+  NumberInputField,
+  Divider,
 } from "@chakra-ui/react";
 import { Link as RouterLink } from "react-router-dom";
 import { useState, useEffect } from "react";
 import WeddingSelector from "../../components/WeddingSelector";
 import { useWedding } from "../../contexts/WeddingContext";
 import { getTasks, getBudgetItems, getGuests, getPhotos, getTimelineEvents } from "../../firebase/firestore";
-import { CalendarIcon, CheckCircleIcon, StarIcon, ViewIcon, TimeIcon, LinkIcon } from "@chakra-ui/icons";
+import { CalendarIcon, CheckCircleIcon, StarIcon, ViewIcon, TimeIcon, LinkIcon, EditIcon, InfoIcon } from "@chakra-ui/icons";
 
 export default function PlanningDashboard() {
-  const { currentWedding } = useWedding();
+  const { currentWedding, updateCurrentWedding } = useWedding();
   const [dashboardData, setDashboardData] = useState({
     tasks: [],
     budgetItems: [],
@@ -36,6 +53,16 @@ export default function PlanningDashboard() {
     timelineEvents: [],
     loading: true,
   });
+  const [editDetails, setEditDetails] = useState({
+    couple: '',
+    date: '',
+    venue: '',
+    description: '',
+    totalBudget: 0,
+    loading: false,
+  });
+  const { isOpen, onOpen, onClose } = useDisclosure();
+  const toast = useToast();
 
   useEffect(() => {
     if (!currentWedding) {
@@ -99,6 +126,57 @@ export default function PlanningDashboard() {
     ? Math.round((totalBudgetUsed / currentWedding.totalBudget) * 100)
     : 0;
 
+  const openEditModal = () => {
+    if (currentWedding) {
+      setEditDetails({
+        couple: currentWedding.couple || '',
+        date: currentWedding.date || '',
+        venue: currentWedding.venue || '',
+        description: currentWedding.description || '',
+        totalBudget: currentWedding.totalBudget || 0,
+        loading: false,
+      });
+      onOpen();
+    }
+  };
+
+  const handleSaveDetails = async () => {
+    if (!currentWedding) return;
+
+    try {
+      setEditDetails(prev => ({ ...prev, loading: true }));
+
+      const updatedDetails = {
+        couple: editDetails.couple.trim(),
+        date: editDetails.date,
+        venue: editDetails.venue.trim(),
+        description: editDetails.description.trim(),
+        totalBudget: parseFloat(editDetails.totalBudget) || 0,
+      };
+
+      await updateCurrentWedding(updatedDetails);
+
+      toast({
+        title: 'Wedding details updated!',
+        description: 'Your wedding information has been saved successfully.',
+        status: 'success',
+        duration: 3000,
+      });
+
+      onClose();
+    } catch (error) {
+      console.error('Error updating wedding details:', error);
+      toast({
+        title: 'Error updating details',
+        description: 'Please try again later.',
+        status: 'error',
+        duration: 3000,
+      });
+    } finally {
+      setEditDetails(prev => ({ ...prev, loading: false }));
+    }
+  };
+
   const StatCard = ({ icon, label, value, helpText }) => (
     <Card shadow="lg" variant="outline">
       <CardBody>
@@ -140,6 +218,86 @@ export default function PlanningDashboard() {
                 Welcome to your comprehensive wedding planning suite
               </Text>
             </Box>
+
+            {/* Wedding Details Card */}
+            <Card shadow="lg" variant="outline" bg="gradient.subtle">
+              <CardHeader>
+                <HStack justify="space-between" align="center">
+                  <HStack spacing={3}>
+                    <Icon as={InfoIcon} color="brand.500" boxSize={5} />
+                    <Heading size="md" color="brand.500">
+                      Wedding Details
+                    </Heading>
+                  </HStack>
+                  <Button
+                    leftIcon={<EditIcon />}
+                    colorScheme="brand"
+                    variant="outline"
+                    size="sm"
+                    onClick={openEditModal}
+                  >
+                    Edit Details
+                  </Button>
+                </HStack>
+              </CardHeader>
+              <CardBody pt={0}>
+                <SimpleGrid columns={{ base: 1, md: 2, lg: 4 }} spacing={6}>
+                  <VStack align="start" spacing={2}>
+                    <Text fontSize="sm" fontWeight="semibold" color="gray.700">
+                      Couple
+                    </Text>
+                    <Text fontSize="lg" fontWeight="bold" color="brand.600">
+                      {currentWedding?.couple || 'Not set'}
+                    </Text>
+                  </VStack>
+                  <VStack align="start" spacing={2}>
+                    <Text fontSize="sm" fontWeight="semibold" color="gray.700">
+                      Wedding Date
+                    </Text>
+                    <Text fontSize="lg" fontWeight="bold" color="brand.600">
+                      {currentWedding?.date
+                        ? new Date(currentWedding.date).toLocaleDateString('en-US', {
+                            weekday: 'long',
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric'
+                          })
+                        : 'Not set'
+                      }
+                    </Text>
+                  </VStack>
+                  <VStack align="start" spacing={2}>
+                    <Text fontSize="sm" fontWeight="semibold" color="gray.700">
+                      Venue
+                    </Text>
+                    <Text fontSize="lg" fontWeight="bold" color="brand.600">
+                      {currentWedding?.venue || 'Not set'}
+                    </Text>
+                  </VStack>
+                  <VStack align="start" spacing={2}>
+                    <Text fontSize="sm" fontWeight="semibold" color="gray.700">
+                      Total Budget
+                    </Text>
+                    <Text fontSize="lg" fontWeight="bold" color="brand.600">
+                      K{currentWedding?.totalBudget?.toLocaleString() || '0'}
+                    </Text>
+                  </VStack>
+                </SimpleGrid>
+                {currentWedding?.description && (
+                  <>
+                    <Divider my={4} />
+                    <VStack align="start" spacing={2}>
+                      <Text fontSize="sm" fontWeight="semibold" color="gray.700">
+                        Description
+                      </Text>
+                      <Text fontSize="md" color="gray.600" lineHeight="1.6">
+                        {currentWedding.description}
+                      </Text>
+                    </VStack>
+                  </>
+                )}
+              </CardBody>
+            </Card>
 
             {/* Stats Overview */}
             <SimpleGrid
@@ -467,6 +625,96 @@ export default function PlanningDashboard() {
           </>
         )}
       </Stack>
+
+      {/* Edit Wedding Details Modal */}
+      <Modal isOpen={isOpen} onClose={onClose} size="xl">
+        <ModalOverlay />
+        <ModalContent>
+          <ModalHeader>
+            <HStack spacing={3}>
+              <Icon as={EditIcon} color="brand.500" />
+              <Text>Edit Wedding Details</Text>
+            </HStack>
+          </ModalHeader>
+          <ModalCloseButton />
+          <ModalBody>
+            <VStack spacing={6}>
+              <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4} w="full">
+                <FormControl>
+                  <FormLabel fontWeight="semibold">Couple Names</FormLabel>
+                  <Input
+                    value={editDetails.couple}
+                    onChange={(e) => setEditDetails(prev => ({ ...prev, couple: e.target.value }))}
+                    placeholder="e.g., John & Jane Smith"
+                    bg="white"
+                  />
+                </FormControl>
+
+                <FormControl>
+                  <FormLabel fontWeight="semibold">Wedding Date</FormLabel>
+                  <Input
+                    type="date"
+                    value={editDetails.date}
+                    onChange={(e) => setEditDetails(prev => ({ ...prev, date: e.target.value }))}
+                    bg="white"
+                  />
+                </FormControl>
+              </SimpleGrid>
+
+              <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4} w="full">
+                <FormControl>
+                  <FormLabel fontWeight="semibold">Venue</FormLabel>
+                  <Input
+                    value={editDetails.venue}
+                    onChange={(e) => setEditDetails(prev => ({ ...prev, venue: e.target.value }))}
+                    placeholder="Wedding venue location"
+                    bg="white"
+                  />
+                </FormControl>
+
+                <FormControl>
+                  <FormLabel fontWeight="semibold">Total Budget (Kwacha)</FormLabel>
+                  <NumberInput
+                    value={editDetails.totalBudget}
+                    onChange={(valueString) => setEditDetails(prev => ({ ...prev, totalBudget: valueString }))}
+                    min={0}
+                  >
+                    <NumberInputField
+                      placeholder="0"
+                      bg="white"
+                    />
+                  </NumberInput>
+                </FormControl>
+              </SimpleGrid>
+
+              <FormControl>
+                <FormLabel fontWeight="semibold">Wedding Description</FormLabel>
+                <Textarea
+                  value={editDetails.description}
+                  onChange={(e) => setEditDetails(prev => ({ ...prev, description: e.target.value }))}
+                  placeholder="Share details about your special day..."
+                  rows={4}
+                  bg="white"
+                  resize="vertical"
+                />
+              </FormControl>
+            </VStack>
+          </ModalBody>
+          <ModalFooter>
+            <Button variant="ghost" mr={3} onClick={onClose}>
+              Cancel
+            </Button>
+            <Button
+              colorScheme="brand"
+              onClick={handleSaveDetails}
+              isLoading={editDetails.loading}
+              loadingText="Saving..."
+            >
+              Save Details
+            </Button>
+          </ModalFooter>
+        </ModalContent>
+      </Modal>
     </Container>
   );
 }
