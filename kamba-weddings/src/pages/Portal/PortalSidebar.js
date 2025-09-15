@@ -12,6 +12,8 @@ import {
 } from "@chakra-ui/react";
 import { NavLink, useParams } from "react-router-dom";
 import { useGuestAuth } from "../../contexts/GuestAuthContext";
+import { useState, useEffect } from "react";
+import { getFirestore, doc, getDoc } from "firebase/firestore";
 import {
   ViewIcon,
   TimeIcon,
@@ -24,22 +26,70 @@ import {
 export default function PortalSidebar({ onClose, ...rest }) {
   const { guest, logoutGuest } = useGuestAuth();
   const { weddingId } = useParams();
+  const [weddingSettings, setWeddingSettings] = useState(null);
+  const db = getFirestore();
 
-  const linkItems = [
+  useEffect(() => {
+    const loadWeddingSettings = async () => {
+      if (!weddingId) return;
+
+      try {
+        const weddingRef = doc(db, 'weddings', weddingId);
+        const weddingSnap = await getDoc(weddingRef);
+
+        if (weddingSnap.exists()) {
+          setWeddingSettings(weddingSnap.data());
+        }
+      } catch (error) {
+        console.error('Error loading wedding settings:', error);
+      }
+    };
+
+    loadWeddingSettings();
+  }, [weddingId, db]);
+
+  const allLinkItems = [
     {
       name: "Guest Experience",
       icon: StarIcon,
       to: `/portal/${weddingId}/guest-home`,
+      alwaysShow: true,
     },
-    { name: "Gallery", icon: ViewIcon, to: `/portal/${weddingId}/gallery` },
-    { name: "Timeline", icon: TimeIcon, to: `/portal/${weddingId}/timeline` },
-    { name: "Uploads", icon: ArrowUpIcon, to: `/portal/${weddingId}/uploads` },
+    {
+      name: "Gallery",
+      icon: ViewIcon,
+      to: `/portal/${weddingId}/gallery`,
+      requiresSetting: 'allowPhotoViewing',
+    },
+    {
+      name: "Timeline",
+      icon: TimeIcon,
+      to: `/portal/${weddingId}/timeline`,
+      alwaysShow: true,
+    },
+    {
+      name: "Uploads",
+      icon: ArrowUpIcon,
+      to: `/portal/${weddingId}/uploads`,
+      requiresSetting: 'allowPhotoUploads',
+    },
     {
       name: "Wedding Album",
       icon: CalendarIcon,
       to: `/portal/${weddingId}/album`,
+      requiresSetting: 'allowPhotoViewing',
     },
   ];
+
+  // Filter links based on wedding settings
+  const linkItems = allLinkItems.filter(item => {
+    if (item.alwaysShow) return true;
+    if (!weddingSettings) return false; // Hide until settings load
+    if (item.requiresSetting) {
+      return weddingSettings[item.requiresSetting] !== false;
+    }
+    return true;
+  });
 
   // Don't render if no wedding ID is available
   if (!weddingId) {

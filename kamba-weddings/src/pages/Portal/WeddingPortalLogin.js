@@ -1,7 +1,15 @@
-import { useState, useEffect } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { useGuestAuth } from '../../contexts/GuestAuthContext';
-import { getFirestore, collection, query, where, getDocs, doc, getDoc } from 'firebase/firestore';
+import { useState, useEffect } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useGuestAuth } from "../../contexts/GuestAuthContext";
+import {
+  getFirestore,
+  collection,
+  query,
+  where,
+  getDocs,
+  doc,
+  getDoc,
+} from "firebase/firestore";
 import {
   Box,
   Container,
@@ -18,68 +26,157 @@ import {
   TabPanel,
   FormControl,
   FormLabel,
-  PinInput,
-  PinInputField,
-  HStack,
-} from '@chakra-ui/react';
-import { Outlet } from 'react-router-dom';
+  AlertIcon,
+  Alert,
+} from "@chakra-ui/react";
+import { Outlet } from "react-router-dom";
 
 export default function WeddingPortalLogin() {
   const { isAuthenticated, loginGuest } = useGuestAuth();
-  const [pin, setPin] = useState('');
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
+  const [accessCode, setAccessCode] = useState("");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const [loading, setLoading] = useState(false);
+  const [weddingInfo, setWeddingInfo] = useState(null);
+  const [loadingWedding, setLoadingWedding] = useState(true);
   const toast = useToast();
   const location = useLocation();
   const navigate = useNavigate();
-  const { weddingId } = useParams(); // Get weddingId from URL
+  const { weddingId } = useParams();
   const db = getFirestore();
 
-  // Handle token login
+  // Load wedding information and handle token login
   useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const token = params.get('token');
-    if (token) {
-      handleTokenLogin(token);
-    }
-  }, [location, weddingId]);
+    const loadWeddingInfo = async () => {
+      if (!weddingId) {
+        toast({
+          title: "Invalid Wedding Portal",
+          description: "Wedding ID is missing from the URL",
+          status: "error",
+          duration: 5000,
+        });
+        navigate("/");
+        return;
+      }
+
+      try {
+        const weddingRef = doc(db, "weddings", weddingId);
+        const weddingSnap = await getDoc(weddingRef);
+
+        if (!weddingSnap.exists()) {
+          toast({
+            title: "Wedding Not Found",
+            description: "This wedding portal does not exist",
+            status: "error",
+            duration: 5000,
+          });
+          navigate("/");
+          return;
+        }
+
+        const weddingData = weddingSnap.data();
+        setWeddingInfo(weddingData);
+
+        // Check if portal is enabled
+        if (!weddingData.portalEnabled) {
+          toast({
+            title: "Portal Disabled",
+            description:
+              "This wedding portal is currently not accepting guests",
+            status: "warning",
+            duration: 5000,
+          });
+          return;
+        }
+
+        // Handle token login if present
+        const params = new URLSearchParams(location.search);
+        const token = params.get("token");
+        if (token) {
+          handleTokenLogin(token);
+        }
+      } catch (error) {
+        console.error("Error loading wedding info:", error);
+        toast({
+          title: "Error Loading Wedding",
+          description: "Please try again later",
+          status: "error",
+          duration: 5000,
+        });
+      } finally {
+        setLoadingWedding(false);
+      }
+    };
+
+    loadWeddingInfo();
+  }, [weddingId, location, navigate, toast, db]);
 
   const handleTokenLogin = async (token) => {
     setLoading(true);
     try {
-        const guestsRef = collection(db, `weddings/${weddingId}/guests`);
-        const q = query(guestsRef, where("invitationToken", "==", token));
-        const querySnapshot = await getDocs(q);
+      const guestsRef = collection(db, `weddings/${weddingId}/guests`);
+      const q = query(guestsRef, where("invitationToken", "==", token));
+      const querySnapshot = await getDocs(q);
 
-        if (querySnapshot.empty) {
-            toast({ title: "Invalid Invitation Link", status: "error" });
-        } else {
-            const guestDoc = querySnapshot.docs[0];
-            loginGuest({ id: guestDoc.id, weddingId, ...guestDoc.data() });
-            toast({ title: "Welcome!", status: "success" });
-            navigate(`/portal/${weddingId}/gallery`, { replace: true });
-        }
+      if (querySnapshot.empty) {
+        toast({ title: "Invalid Invitation Link", status: "error" });
+      } else {
+        const guestDoc = querySnapshot.docs[0];
+        loginGuest({ id: guestDoc.id, weddingId, ...guestDoc.data() });
+        toast({ title: "Welcome!", status: "success" });
+        navigate(`/portal/${weddingId}/gallery`, { replace: true });
+      }
     } catch (error) {
-        toast({ title: "Error logging in", description: error.message, status: "error" });
+      toast({
+        title: "Error logging in",
+        description: error.message,
+        status: "error",
+      });
     }
     setLoading(false);
   };
 
-  const handlePinLogin = async () => {
+  const handleAccessCodeLogin = async () => {
+    if (!weddingInfo) return;
+
     setLoading(true);
     try {
-        const weddingRef = doc(db, `weddings/${weddingId}`);
-        const weddingSnap = await getDoc(weddingRef);
-        if (weddingSnap.exists() && weddingSnap.data().accessPin === pin) {
-            loginGuest({ name: 'Valued Guest', accessMethod: 'pin', weddingId });
-            toast({ title: "Welcome!", status: "success" });
-            navigate(`/portal/${weddingId}/gallery`, { replace: true });
-        } else {
-            toast({ title: "Invalid PIN", status: "error" });
-        }
+      const userCode = accessCode.trim().toUpperCase();
+      const storedCode = weddingInfo.guestAccessCode?.toUpperCase();
+
+      console.log('Debug - User entered code:', userCode);
+      console.log('Debug - Stored code:', storedCode);
+      console.log('Debug - Wedding info:', weddingInfo);
+
+      // Check against guestAccessCode from wedding settings
+      if (storedCode && userCode === storedCode) {
+        loginGuest({
+          name: "Valued Guest",
+          accessMethod: "accessCode",
+          weddingId,
+          weddingCouple: weddingInfo.couple || "Wedding",
+        });
+        toast({
+          title: `Welcome to ${weddingInfo.couple || "the wedding"}!`,
+          status: "success",
+        });
+        navigate(`/portal/${weddingId}/gallery`, { replace: true });
+      } else {
+        toast({
+          title: "Invalid Access Code",
+          description: storedCode
+            ? "Please check the code and try again"
+            : "No access code has been set for this wedding",
+          status: "error",
+        });
+      }
     } catch (error) {
-        toast({ title: "Error logging in", description: error.message, status: "error" });
+      console.error('Access code login error:', error);
+      toast({
+        title: "Error logging in",
+        description: error.message,
+        status: "error",
+      });
     }
     setLoading(false);
   };
@@ -87,72 +184,176 @@ export default function WeddingPortalLogin() {
   const handleGuestListLogin = async () => {
     setLoading(true);
     try {
-        const guestsRef = collection(db, `weddings/${weddingId}/guests`);
-        const q = query(guestsRef, where("name", "==", name), where("phone", "==", phone));
-        const querySnapshot = await getDocs(q);
+      const guestsRef = collection(db, `weddings/${weddingId}/guests`);
+      const q = query(
+        guestsRef,
+        where("name", "==", name),
+        where("phone", "==", phone)
+      );
+      const querySnapshot = await getDocs(q);
 
-        if (querySnapshot.empty) {
-            toast({ title: "Guest not found", description: "Please check your name and phone number.", status: "error" });
-        } else {
-            const guestDoc = querySnapshot.docs[0];
-            loginGuest({ id: guestDoc.id, weddingId, ...guestDoc.data() });
-            toast({ title: "Welcome!", status: "success" });
-            navigate(`/portal/${weddingId}/gallery`, { replace: true });
-        }
+      if (querySnapshot.empty) {
+        toast({
+          title: "Guest not found",
+          description: "Please check your name and phone number.",
+          status: "error",
+        });
+      } else {
+        const guestDoc = querySnapshot.docs[0];
+        loginGuest({ id: guestDoc.id, weddingId, ...guestDoc.data() });
+        toast({ title: "Welcome!", status: "success" });
+        navigate(`/portal/${weddingId}/gallery`, { replace: true });
+      }
     } catch (error) {
-        toast({ title: "Error logging in", description: error.message, status: "error" });
+      toast({
+        title: "Error logging in",
+        description: error.message,
+        status: "error",
+      });
     }
     setLoading(false);
   };
 
+  if (loadingWedding) {
+    return (
+      <Container maxW="lg" py={{ base: "12", md: "24" }} centerContent>
+        <VStack spacing={4}>
+          <Text>Loading wedding information...</Text>
+        </VStack>
+      </Container>
+    );
+  }
+
+  if (!weddingInfo) {
+    return (
+      <Container maxW="lg" py={{ base: "12", md: "24" }} centerContent>
+        <VStack spacing={4}>
+          <Text color="red.500">Unable to load wedding information</Text>
+        </VStack>
+      </Container>
+    );
+  }
+
   if (isAuthenticated) {
-    // If authenticated, render the portal's nested routes
     return <Outlet />;
   }
 
   return (
-    <Container maxW="lg" py={{ base: '12', md: '24' }} centerContent>
+    <Container maxW="lg" py={{ base: "12", md: "24" }} centerContent>
       <VStack spacing={8} textAlign="center">
-        <Heading size="xl">Wedding Portal</Heading>
-        <Text>Welcome! Please sign in to view the wedding details.</Text>
+        <Heading size="xl" color="brand.500">
+          {weddingInfo.couple || "Wedding"} Portal
+        </Heading>
+        <Text color="gray.600">
+          {weddingInfo.portalMessage ||
+            "Welcome! Please sign in to view the wedding details."}
+        </Text>
+        {!weddingInfo.portalEnabled && (
+          <Alert status="warning" borderRadius="md">
+            <AlertIcon />
+            This portal is currently disabled. Please check back later.
+          </Alert>
+        )}
       </VStack>
 
-      <Box w="full" mt={10}>
-        <Tabs isFitted variant="enclosed">
-          <TabList>
-            <Tab>PIN Access</Tab>
-            <Tab>Guest List</Tab>
-          </TabList>
-          <TabPanels>
-            <TabPanel>
-              <VStack as="form" spacing={4} onSubmit={(e) => { e.preventDefault(); handlePinLogin(); }}>
-                <FormControl>
-                  <FormLabel>Wedding PIN</FormLabel>
-                  <HStack>
-                    <PinInput value={pin} onChange={setPin}>
-                        <PinInputField /><PinInputField /><PinInputField /><PinInputField /><PinInputField /><PinInputField />
-                    </PinInput>
-                  </HStack>
-                </FormControl>
-                <Button type="submit" colorScheme="gold" isLoading={loading} w="full">Enter</Button>
-              </VStack>
-            </TabPanel>
-            <TabPanel>
-              <VStack as="form" spacing={4} onSubmit={(e) => { e.preventDefault(); handleGuestListLogin(); }}>
-                <FormControl>
-                  <FormLabel>Full Name</FormLabel>
-                  <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your full name" />
-                </FormControl>
-                <FormControl>
-                  <FormLabel>Phone Number</FormLabel>
-                  <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Your phone number" />
-                </FormControl>
-                <Button type="submit" colorScheme="gold" isLoading={loading} w="full">Verify</Button>
-              </VStack>
-            </TabPanel>
-          </TabPanels>
-        </Tabs>
-      </Box>
+      {weddingInfo.portalEnabled && (
+        <Box w="full" mt={10}>
+          <Tabs isFitted variant="enclosed">
+            <TabList>
+              {weddingInfo.guestCodeRequired && <Tab>Access Code</Tab>}
+              <Tab>Guest List</Tab>
+            </TabList>
+            <TabPanels>
+              {weddingInfo.guestCodeRequired && (
+                <TabPanel>
+                  <VStack
+                    as="form"
+                    spacing={4}
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      handleAccessCodeLogin();
+                    }}
+                  >
+                    <FormControl>
+                      <FormLabel>Wedding Access Code</FormLabel>
+                      <Input
+                        value={accessCode}
+                        onChange={(e) => setAccessCode(e.target.value.toUpperCase())}
+                        placeholder="Enter access code"
+                        size="lg"
+                        textAlign="center"
+                        letterSpacing="wider"
+                        fontWeight="semibold"
+                        fontSize="lg"
+                        textTransform="uppercase"
+                        maxLength={10}
+                      />
+                      <Text
+                        fontSize="sm"
+                        color="gray.500"
+                        textAlign="center"
+                        mt={2}
+                      >
+                        Enter the access code provided by the couple
+                      </Text>
+                    </FormControl>
+                    <Button
+                      type="submit"
+                      colorScheme="brand"
+                      isLoading={loading}
+                      w="full"
+                      size="lg"
+                      isDisabled={!accessCode.trim()}
+                    >
+                      Enter Portal
+                    </Button>
+                  </VStack>
+                </TabPanel>
+              )}
+              <TabPanel>
+                <VStack
+                  as="form"
+                  spacing={4}
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    handleGuestListLogin();
+                  }}
+                >
+                  <FormControl>
+                    <FormLabel>Full Name</FormLabel>
+                    <Input
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Your full name as on the guest list"
+                      size="lg"
+                    />
+                  </FormControl>
+                  <FormControl>
+                    <FormLabel>Phone Number</FormLabel>
+                    <Input
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="Your phone number"
+                      type="tel"
+                      size="lg"
+                    />
+                  </FormControl>
+                  <Button
+                    type="submit"
+                    colorScheme="gold"
+                    isLoading={loading}
+                    w="full"
+                    size="lg"
+                    isDisabled={!name.trim() || !phone.trim()}
+                  >
+                    Verify Guest
+                  </Button>
+                </VStack>
+              </TabPanel>
+            </TabPanels>
+          </Tabs>
+        </Box>
+      )}
     </Container>
   );
 }

@@ -22,7 +22,7 @@ import {
 } from '@chakra-ui/react';
 import { useParams, Link as RouterLink } from 'react-router-dom';
 import { useState, useEffect } from 'react';
-import { DownloadIcon, StarIcon, EmailIcon } from '@chakra-ui/icons';
+import { DownloadIcon, StarIcon, EmailIcon, LockIcon } from '@chakra-ui/icons';
 import { getWedding, getPhotos, getThankYouNotes, getGuests } from '../../firebase/firestore';
 
 export default function WeddingAlbum() {
@@ -46,7 +46,14 @@ export default function WeddingAlbum() {
         ]);
 
         setWedding(weddingData);
-        setPhotos(photosData);
+
+        // Check if photo viewing is allowed
+        if (weddingData && weddingData.allowPhotoViewing !== false) {
+          setPhotos(photosData);
+        } else {
+          setPhotos([]);
+        }
+
         setThankYouNotes(notesData);
         setGuests(guestsData);
         setError(null);
@@ -119,6 +126,31 @@ export default function WeddingAlbum() {
           <Alert status="error">
             <AlertIcon />
             {error || 'Wedding album not found'}
+          </Alert>
+        </VStack>
+      </Container>
+    );
+  }
+
+  if (wedding && wedding.allowPhotoViewing === false) {
+    return (
+      <Container maxW="md" py={8}>
+        <VStack spacing={6} textAlign="center">
+          <LockIcon boxSize={16} color="gray.400" />
+          <Heading size="lg" color="gray.600">
+            Wedding Album Access Disabled
+          </Heading>
+          <Text color="gray.500" maxW="400px" lineHeight="1.6">
+            Access to the wedding album has been disabled for this portal. Please contact the couple if you believe this is an error.
+          </Text>
+          <Alert status="info" borderRadius="xl">
+            <AlertIcon />
+            <Box>
+              <Text fontWeight="semibold">Alternative Options</Text>
+              <Text fontSize="sm">
+                You can still view the timeline and guest experience for other wedding information.
+              </Text>
+            </Box>
           </Alert>
         </VStack>
       </Container>
