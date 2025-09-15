@@ -14,6 +14,8 @@ import Planning from "./pages/Planning";
 import Login from "./pages/Auth/Login";
 import Register from "./pages/Auth/Register";
 import Portal from "./pages/Portal";
+import Terms from "./pages/Terms";
+import Privacy from "./pages/Privacy";
 
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { WeddingProvider } from "./contexts/WeddingContext";
@@ -36,6 +38,8 @@ function AppContent() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/privacy" element={<Privacy />} />
           <Route
             path="/planning/*"
             element={
