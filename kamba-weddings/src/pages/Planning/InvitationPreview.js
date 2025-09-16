@@ -33,6 +33,9 @@ import {
   AlertIcon,
   AlertTitle,
   AlertDescription,
+  ButtonGroup,
+  RadioGroup,
+  Radio,
 } from "@chakra-ui/react";
 import {
   EditIcon,
@@ -44,13 +47,14 @@ import {
   CalendarIcon,
   ExternalLinkIcon,
 } from "@chakra-ui/icons";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useWedding } from "../../contexts/WeddingContext";
 import WeddingInvitation from "../../components/WeddingInvitation";
 import html2canvas from "html2canvas";
 
 export default function InvitationPreview() {
   const { currentWedding, updateCurrentWedding } = useWedding();
+  const [selectedDesign, setSelectedDesign] = useState("classic");
   const [editDetails, setEditDetails] = useState({
     couple: "",
     date: "",
@@ -66,6 +70,40 @@ export default function InvitationPreview() {
   const invitationRef = useRef();
 
   const bgColor = useColorModeValue("gray.50", "gray.900");
+
+  // Load design from wedding data
+  useEffect(() => {
+    if (currentWedding?.invitationDesign) {
+      setSelectedDesign(currentWedding.invitationDesign);
+    }
+  }, [currentWedding]);
+
+  // Handle design change
+  const handleDesignChange = async (newDesign) => {
+    setSelectedDesign(newDesign);
+
+    if (currentWedding) {
+      try {
+        await updateCurrentWedding({ invitationDesign: newDesign });
+        toast({
+          title: "Design updated!",
+          description: `Your invitation design has been changed to ${newDesign === 'classic' ? 'Classic Garden' : newDesign === 'modern' ? 'Modern Minimal' : 'Elegant Traditional'}.`,
+          status: "success",
+          duration: 2000,
+          isClosable: true,
+        });
+      } catch (error) {
+        console.error("Error updating design:", error);
+        toast({
+          title: "Error updating design",
+          description: "Please try again later.",
+          status: "error",
+          duration: 3000,
+          isClosable: true,
+        });
+      }
+    }
+  };
 
   const openEditModal = () => {
     if (currentWedding) {
@@ -376,6 +414,191 @@ export default function InvitationPreview() {
             </Card>
           </Box>
 
+          {/* Design Selection */}
+          <Card shadow="lg">
+            <CardHeader>
+              <HStack spacing={3}>
+                <Icon as={EditIcon} color="brand.500" />
+                <Heading size="md" color="brand.500">
+                  Choose Your Design
+                </Heading>
+              </HStack>
+            </CardHeader>
+            <CardBody>
+              <VStack spacing={6} align="stretch">
+                <Text color="gray.600" fontSize="lg">
+                  Select from our beautiful invitation designs
+                </Text>
+
+                <RadioGroup value={selectedDesign} onChange={handleDesignChange}>
+                  <SimpleGrid columns={{ base: 1, md: 3 }} spacing={6}>
+                    {/* Classic Design Preview */}
+                    <Card
+                      cursor="pointer"
+                      border="2px solid"
+                      borderColor={selectedDesign === "classic" ? "brand.500" : "gray.200"}
+                      bg={selectedDesign === "classic" ? "brand.50" : "white"}
+                      onClick={() => handleDesignChange("classic")}
+                      transition="all 0.2s"
+                      _hover={{ shadow: "md" }}
+                    >
+                      <CardHeader pb={2}>
+                        <Radio value="classic" colorScheme="brand">
+                          <Text fontWeight="bold" color="brand.600">
+                            Classic Garden
+                          </Text>
+                        </Radio>
+                      </CardHeader>
+                      <CardBody pt={0}>
+                        <VStack spacing={2} align="stretch">
+                          <Box
+                            h="200px"
+                            bg="gray.50"
+                            rounded="md"
+                            display="flex"
+                            alignItems="center"
+                            justifyContent="center"
+                            position="relative"
+                            overflow="hidden"
+                          >
+                            {/* Mini preview of classic design */}
+                            <Box transform="scale(0.4)" transformOrigin="center">
+                              <WeddingInvitation
+                                wedding={{
+                                  couple: "Alice & John",
+                                  date: "2024-06-15",
+                                  time: "14:30",
+                                  venue: "Garden Hall",
+                                  address: "123 Main St"
+                                }}
+                                design="classic"
+                                showRSVP={false}
+                                showPortalLink={false}
+                                showShareLink={false}
+                                isPreview={true}
+                              />
+                            </Box>
+                          </Box>
+                          <Text fontSize="sm" color="gray.600" textAlign="center">
+                            Elegant watercolor elements with gold accents and classic typography
+                          </Text>
+                        </VStack>
+                      </CardBody>
+                    </Card>
+
+                    {/* Modern Design Preview */}
+                    <Card
+                      cursor="pointer"
+                      border="2px solid"
+                      borderColor={selectedDesign === "modern" ? "brand.500" : "gray.200"}
+                      bg={selectedDesign === "modern" ? "brand.50" : "white"}
+                      onClick={() => handleDesignChange("modern")}
+                      transition="all 0.2s"
+                      _hover={{ shadow: "md" }}
+                    >
+                      <CardHeader pb={2}>
+                        <Radio value="modern" colorScheme="brand">
+                          <Text fontWeight="bold" color="brand.600">
+                            Modern Minimal
+                          </Text>
+                        </Radio>
+                      </CardHeader>
+                      <CardBody pt={0}>
+                        <VStack spacing={2} align="stretch">
+                          <Box
+                            h="200px"
+                            bg="gray.50"
+                            rounded="md"
+                            display="flex"
+                            alignItems="center"
+                            justifyContent="center"
+                            position="relative"
+                            overflow="hidden"
+                          >
+                            {/* Mini preview of modern design */}
+                            <Box transform="scale(0.4)" transformOrigin="center">
+                              <WeddingInvitation
+                                wedding={{
+                                  couple: "Alice & John",
+                                  date: "2024-06-15",
+                                  time: "14:30",
+                                  venue: "Garden Hall",
+                                  address: "123 Main St"
+                                }}
+                                design="modern"
+                                showRSVP={false}
+                                showPortalLink={false}
+                                showShareLink={false}
+                                isPreview={true}
+                              />
+                            </Box>
+                          </Box>
+                          <Text fontSize="sm" color="gray.600" textAlign="center">
+                            Clean lines, minimalist typography, and contemporary design
+                          </Text>
+                        </VStack>
+                      </CardBody>
+                    </Card>
+
+                    {/* Elegant Design Preview */}
+                    <Card
+                      cursor="pointer"
+                      border="2px solid"
+                      borderColor={selectedDesign === "elegant" ? "brand.500" : "gray.200"}
+                      bg={selectedDesign === "elegant" ? "brand.50" : "white"}
+                      onClick={() => handleDesignChange("elegant")}
+                      transition="all 0.2s"
+                      _hover={{ shadow: "md" }}
+                    >
+                      <CardHeader pb={2}>
+                        <Radio value="elegant" colorScheme="brand">
+                          <Text fontWeight="bold" color="brand.600">
+                            Elegant Traditional
+                          </Text>
+                        </Radio>
+                      </CardHeader>
+                      <CardBody pt={0}>
+                        <VStack spacing={2} align="stretch">
+                          <Box
+                            h="200px"
+                            bg="gray.50"
+                            rounded="md"
+                            display="flex"
+                            alignItems="center"
+                            justifyContent="center"
+                            position="relative"
+                            overflow="hidden"
+                          >
+                            {/* Mini preview of elegant design */}
+                            <Box transform="scale(0.4)" transformOrigin="center">
+                              <WeddingInvitation
+                                wedding={{
+                                  couple: "Alice & John",
+                                  date: "2024-06-15",
+                                  time: "14:30",
+                                  venue: "Garden Hall",
+                                  address: "123 Main St"
+                                }}
+                                design="elegant"
+                                showRSVP={false}
+                                showPortalLink={false}
+                                showShareLink={false}
+                                isPreview={true}
+                              />
+                            </Box>
+                          </Box>
+                          <Text fontSize="sm" color="gray.600" textAlign="center">
+                            Ornate decorations, gold borders, and classic serif fonts
+                          </Text>
+                        </VStack>
+                      </CardBody>
+                    </Card>
+                  </SimpleGrid>
+                </RadioGroup>
+              </VStack>
+            </CardBody>
+          </Card>
+
           {/* Main Content */}
           <SimpleGrid columns={{ base: 1, xl: 2 }} spacing={8}>
             {/* Invitation Preview */}
@@ -403,6 +626,7 @@ export default function InvitationPreview() {
                   <Box ref={invitationRef}>
                     <WeddingInvitation
                       wedding={currentWedding}
+                      design={selectedDesign}
                       showPortalLink={true}
                       showRSVP={true}
                       showShareLink={true}

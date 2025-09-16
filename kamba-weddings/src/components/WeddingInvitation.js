@@ -23,6 +23,7 @@ const WeddingInvitation = ({
   showRSVP = true,
   showShareLink = false,
   isPreview = false,
+  design = "classic",
 }) => {
   const [isHovered, setIsHovered] = useState(false);
   const toast = useToast();
@@ -208,7 +209,8 @@ const WeddingInvitation = ({
 
   const { firstName, secondName } = extractNames(wedding.couple);
 
-  return (
+  // Classic Design (original)
+  const ClassicDesign = () => (
     <Card
       maxW="500px"
       mx="auto"
@@ -570,6 +572,433 @@ const WeddingInvitation = ({
       />
     </Card>
   );
+
+  // Modern Minimalist Design
+  const ModernDesign = () => (
+    <Card
+      maxW="500px"
+      mx="auto"
+      shadow="xl"
+      bg="white"
+      rounded="none"
+      border="none"
+      position="relative"
+      overflow="hidden"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      transform={isHovered ? "scale(1.02)" : "scale(1)"}
+      transition="all 0.3s ease"
+    >
+      {/* Modern geometric accent */}
+      <Box position="absolute" top="0" left="0" right="0" h="4px" bg={accentGold} />
+
+      <CardBody p={{ base: 8, md: 10 }} position="relative">
+        <VStack spacing={{ base: 6, md: 8 }} textAlign="center">
+          {/* Couple Names */}
+          <VStack spacing={4}>
+            <Text
+              fontSize={{ base: "4xl", md: "5xl" }}
+              fontFamily="sans-serif"
+              color={textPrimary}
+              fontWeight="100"
+              letterSpacing="4px"
+              textTransform="uppercase"
+            >
+              {firstName}
+            </Text>
+            <Box w="40px" h="1px" bg={accentGreen} />
+            <Text
+              fontSize={{ base: "4xl", md: "5xl" }}
+              fontFamily="sans-serif"
+              color={textPrimary}
+              fontWeight="100"
+              letterSpacing="4px"
+              textTransform="uppercase"
+            >
+              {secondName}
+            </Text>
+          </VStack>
+
+          {/* Simple invitation text */}
+          <Text
+            fontSize={{ base: "lg", md: "xl" }}
+            color={textSecondary}
+            fontWeight="300"
+            letterSpacing="2px"
+            lineHeight="1.8"
+          >
+            REQUEST THE PLEASURE OF YOUR COMPANY
+          </Text>
+
+          {/* Date in modern format */}
+          {dateInfo && (
+            <VStack spacing={2}>
+              <Text
+                fontSize={{ base: "2xl", md: "3xl" }}
+                color={accentGreen}
+                fontWeight="200"
+                letterSpacing="3px"
+              >
+                {dateInfo.day}.{String(new Date(wedding.date).getMonth() + 1).padStart(2, '0')}.{dateInfo.year}
+              </Text>
+              <Text
+                fontSize={{ base: "md", md: "lg" }}
+                color={textSecondary}
+                fontWeight="300"
+                letterSpacing="2px"
+              >
+                {weddingTime}
+              </Text>
+            </VStack>
+          )}
+
+          {/* Venue in clean layout */}
+          {wedding.venue && (
+            <VStack spacing={2}>
+              <Text
+                fontSize={{ base: "xl", md: "2xl" }}
+                color={textPrimary}
+                fontWeight="300"
+                letterSpacing="2px"
+                textTransform="uppercase"
+              >
+                {wedding.venue}
+              </Text>
+              {wedding.address && (
+                <Text
+                  fontSize={{ base: "md", md: "lg" }}
+                  color={textSecondary}
+                  fontWeight="300"
+                  textAlign="center"
+                >
+                  {wedding.address}
+                </Text>
+              )}
+            </VStack>
+          )}
+
+          {/* RSVP Section */}
+          {showRSVP && (
+            <VStack spacing={3} pt={4}>
+              <Box w="60px" h="1px" bg={accentGold} />
+              <Text
+                fontSize={{ base: "md", md: "lg" }}
+                color={textPrimary}
+                fontWeight="300"
+                letterSpacing="3px"
+                textTransform="uppercase"
+              >
+                RSVP
+              </Text>
+
+              {wedding.rsvpDate && (
+                <Text fontSize="sm" color={textSecondary} fontWeight="300">
+                  {new Date(wedding.rsvpDate).toLocaleDateString("en-US", {
+                    month: "long",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                </Text>
+              )}
+
+              {wedding.rsvpContact && (
+                <VStack spacing={1}>
+                  {wedding.rsvpContact.split(",").map((contact, index) => (
+                    <Text
+                      key={index}
+                      fontSize="sm"
+                      color={textSecondary}
+                      fontWeight="300"
+                    >
+                      {contact.trim()}
+                    </Text>
+                  ))}
+                </VStack>
+              )}
+            </VStack>
+          )}
+        </VStack>
+      </CardBody>
+    </Card>
+  );
+
+  // Elegant Traditional Design
+  const ElegantDesign = () => (
+    <Card
+      maxW="500px"
+      mx="auto"
+      shadow="2xl"
+      bg="linear-gradient(135deg, #fdfbf7 0%, #f8f6f3 100%)"
+      rounded="lg"
+      border="3px solid"
+      borderColor={accentGold}
+      position="relative"
+      overflow="hidden"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      transform={isHovered ? "translateY(-2px)" : "translateY(0)"}
+      transition="all 0.3s ease"
+    >
+      {/* Ornate border design */}
+      <Box position="absolute" top="10px" left="10px" right="10px" bottom="10px"
+           border="1px solid" borderColor={accentGold} rounded="md" opacity={0.3} />
+
+      {/* Corner decorative elements */}
+      <Box position="absolute" top="20px" left="20px">
+        <svg width="40" height="40" viewBox="0 0 40 40">
+          <path d="M5,5 Q20,5 35,5 Q35,20 35,35 Q20,35 5,35 Q5,20 5,5 Z"
+                stroke={accentGold} strokeWidth="1" fill="none" opacity="0.6"/>
+          <circle cx="20" cy="20" r="8" stroke={accentGold} strokeWidth="1" fill="none" opacity="0.4"/>
+        </svg>
+      </Box>
+      <Box position="absolute" top="20px" right="20px">
+        <svg width="40" height="40" viewBox="0 0 40 40">
+          <path d="M5,5 Q20,5 35,5 Q35,20 35,35 Q20,35 5,35 Q5,20 5,5 Z"
+                stroke={accentGold} strokeWidth="1" fill="none" opacity="0.6"/>
+          <circle cx="20" cy="20" r="8" stroke={accentGold} strokeWidth="1" fill="none" opacity="0.4"/>
+        </svg>
+      </Box>
+      <Box position="absolute" bottom="20px" left="20px">
+        <svg width="40" height="40" viewBox="0 0 40 40">
+          <path d="M5,5 Q20,5 35,5 Q35,20 35,35 Q20,35 5,35 Q5,20 5,5 Z"
+                stroke={accentGold} strokeWidth="1" fill="none" opacity="0.6"/>
+          <circle cx="20" cy="20" r="8" stroke={accentGold} strokeWidth="1" fill="none" opacity="0.4"/>
+        </svg>
+      </Box>
+      <Box position="absolute" bottom="20px" right="20px">
+        <svg width="40" height="40" viewBox="0 0 40 40">
+          <path d="M5,5 Q20,5 35,5 Q35,20 35,35 Q20,35 5,35 Q5,20 5,5 Z"
+                stroke={accentGold} strokeWidth="1" fill="none" opacity="0.6"/>
+          <circle cx="20" cy="20" r="8" stroke={accentGold} strokeWidth="1" fill="none" opacity="0.4"/>
+        </svg>
+      </Box>
+
+      <CardBody p={{ base: 8, md: 10 }} position="relative" zIndex={1}>
+        <VStack spacing={{ base: 5, md: 7 }} textAlign="center">
+          {/* Ornate header */}
+          <VStack spacing={3}>
+            <svg width="100" height="20" viewBox="0 0 100 20">
+              <path d="M10,10 Q25,5 40,10 T70,10 Q85,5 90,10"
+                    stroke={accentGold} strokeWidth="2" fill="none"/>
+              <path d="M15,15 Q30,10 45,15 T75,15"
+                    stroke={accentGold} strokeWidth="1" fill="none" opacity="0.7"/>
+            </svg>
+
+            <Text
+              fontSize={{ base: "sm", md: "md" }}
+              color={textSecondary}
+              fontFamily="serif"
+              fontStyle="italic"
+              letterSpacing="2px"
+            >
+              Together with their families
+            </Text>
+          </VStack>
+
+          {/* Couple Names with elegant styling */}
+          <VStack spacing={3}>
+            <Text
+              fontSize={{ base: "4xl", md: "5xl" }}
+              fontFamily="serif"
+              color={textPrimary}
+              fontWeight="400"
+              fontStyle="italic"
+              textShadow="0 2px 4px rgba(0,0,0,0.1)"
+              position="relative"
+            >
+              {firstName}
+              <Box position="absolute" bottom="-5px" left="50%" transform="translateX(-50%)"
+                   w="80%" h="1px" bg={accentGold} opacity={0.5} />
+            </Text>
+
+            <Box py={2}>
+              <svg width="60" height="30" viewBox="0 0 60 30">
+                <text x="30" y="20" textAnchor="middle" fontSize="24"
+                      fill={accentGold} fontFamily="serif" fontStyle="italic">&amp;</text>
+                <path d="M5,15 Q15,10 25,15 T45,15 Q55,10 55,15"
+                      stroke={accentGold} strokeWidth="1" fill="none" opacity="0.6"/>
+              </svg>
+            </Box>
+
+            <Text
+              fontSize={{ base: "4xl", md: "5xl" }}
+              fontFamily="serif"
+              color={textPrimary}
+              fontWeight="400"
+              fontStyle="italic"
+              textShadow="0 2px 4px rgba(0,0,0,0.1)"
+              position="relative"
+            >
+              {secondName}
+              <Box position="absolute" bottom="-5px" left="50%" transform="translateX(-50%)"
+                   w="80%" h="1px" bg={accentGold} opacity={0.5} />
+            </Text>
+          </VStack>
+
+          {/* Invitation text */}
+          <VStack spacing={2}>
+            <Text
+              fontSize={{ base: "lg", md: "xl" }}
+              color={textSecondary}
+              fontFamily="serif"
+              fontStyle="italic"
+              lineHeight="1.6"
+            >
+              Request the honor of your presence
+            </Text>
+            <Text
+              fontSize={{ base: "lg", md: "xl" }}
+              color={textSecondary}
+              fontFamily="serif"
+              fontStyle="italic"
+              lineHeight="1.6"
+            >
+              at their wedding celebration
+            </Text>
+          </VStack>
+
+          <Divider borderColor={accentGold} opacity={0.4} />
+
+          {/* Date with ornate styling */}
+          {dateInfo && (
+            <VStack spacing={4}>
+              <Box textAlign="center">
+                <Text
+                  fontSize={{ base: "xl", md: "2xl" }}
+                  color={accentGold}
+                  fontFamily="serif"
+                  fontWeight="600"
+                  letterSpacing="3px"
+                >
+                  {dateInfo.dayOfWeek}
+                </Text>
+                <Text
+                  fontSize={{ base: "lg", md: "xl" }}
+                  color={textSecondary}
+                  fontFamily="serif"
+                  letterSpacing="2px"
+                >
+                  {dateInfo.month} {dateInfo.day}, {dateInfo.year}
+                </Text>
+                <Text
+                  fontSize={{ base: "md", md: "lg" }}
+                  color={textSecondary}
+                  fontFamily="serif"
+                  letterSpacing="1px"
+                  mt={2}
+                >
+                  at {weddingTime}
+                </Text>
+              </Box>
+            </VStack>
+          )}
+
+          {/* Venue with elegant presentation */}
+          {wedding.venue && (
+            <VStack spacing={3}>
+              <Box textAlign="center">
+                <Text
+                  fontSize={{ base: "xl", md: "2xl" }}
+                  color={textPrimary}
+                  fontFamily="serif"
+                  fontWeight="500"
+                  letterSpacing="2px"
+                >
+                  {wedding.venue}
+                </Text>
+                {wedding.address && (
+                  <Text
+                    fontSize={{ base: "md", md: "lg" }}
+                    color={textSecondary}
+                    fontFamily="serif"
+                    fontStyle="italic"
+                    mt={2}
+                    maxW="350px"
+                  >
+                    {wedding.address}
+                  </Text>
+                )}
+              </Box>
+            </VStack>
+          )}
+
+          <Divider borderColor={accentGold} opacity={0.4} />
+
+          {/* RSVP Section */}
+          {showRSVP && (
+            <VStack spacing={4}>
+              <svg width="80" height="15" viewBox="0 0 80 15">
+                <path d="M5,7 Q20,3 35,7 T65,7 Q75,3 75,7"
+                      stroke={accentGold} strokeWidth="1.5" fill="none"/>
+              </svg>
+
+              <Text
+                fontSize={{ base: "xl", md: "2xl" }}
+                fontFamily="serif"
+                color={accentGold}
+                fontWeight="500"
+                letterSpacing="3px"
+              >
+                R.S.V.P.
+              </Text>
+
+              {wedding.rsvpDate && (
+                <Text fontSize="md" color={textSecondary} fontFamily="serif">
+                  Kindly respond by{" "}
+                  {new Date(wedding.rsvpDate).toLocaleDateString("en-US", {
+                    month: "long",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                </Text>
+              )}
+
+              {wedding.rsvpContact && (
+                <VStack spacing={1}>
+                  {wedding.rsvpContact.split(",").map((contact, index) => (
+                    <Text
+                      key={index}
+                      fontSize="sm"
+                      color={textSecondary}
+                      fontFamily="serif"
+                      fontStyle="italic"
+                    >
+                      {contact.trim()}
+                    </Text>
+                  ))}
+                </VStack>
+              )}
+            </VStack>
+          )}
+
+          {/* Bottom ornate decoration */}
+          <Box pt={4}>
+            <svg width="120" height="25" viewBox="0 0 120 25">
+              <path d="M10,12 Q30,8 50,12 T90,12 Q110,8 110,12"
+                    stroke={accentGold} strokeWidth="1.5" fill="none"/>
+              <path d="M15,17 Q35,13 55,17 T95,17"
+                    stroke={accentGold} strokeWidth="1" fill="none" opacity="0.7"/>
+              <circle cx="60" cy="12" r="3" fill={accentGold} opacity="0.6"/>
+            </svg>
+          </Box>
+        </VStack>
+      </CardBody>
+    </Card>
+  );
+
+  // Render the selected design
+  const renderDesign = () => {
+    switch(design) {
+      case "modern":
+        return <ModernDesign />;
+      case "elegant":
+        return <ElegantDesign />;
+      default:
+        return <ClassicDesign />;
+    }
+  };
+
+  return renderDesign();
 };
 
 export default WeddingInvitation;
