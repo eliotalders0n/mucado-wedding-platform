@@ -21,6 +21,7 @@ import {
   TimeIcon,
   ViewIcon,
   LinkIcon,
+  EditIcon,
 } from "@chakra-ui/icons";
 
 export default function Sidebar({ onClose, ...rest }) {
@@ -113,6 +114,18 @@ export default function Sidebar({ onClose, ...rest }) {
         >
           <HStack>
             <ChatIcon /> <Text>Guests</Text>
+          </HStack>
+        </Link>
+
+        <Link
+          as={NavLink}
+          to="/planning/invitation"
+          sx={linkStyles}
+          activeStyle={activeLinkStyles}
+          onClick={onClose}
+        >
+          <HStack>
+            <EditIcon /> <Text>Invitation</Text>
           </HStack>
         </Link>
 

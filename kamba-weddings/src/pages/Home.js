@@ -12,23 +12,17 @@ import {
   Icon,
   HStack,
   VStack,
-  List,
-  ListItem,
-  ListIcon,
   Card,
   CardBody,
-  CardHeader,
   Badge,
   Avatar,
 } from "@chakra-ui/react";
 import {
   CheckCircleIcon,
   StarIcon,
-  SunIcon,
   SettingsIcon,
   ViewIcon,
   TimeIcon,
-  AddIcon,
   CalendarIcon,
   LinkIcon,
   ArrowForwardIcon,
@@ -65,120 +59,6 @@ const features = [
   },
 ];
 
-const portalFeatures = [
-  {
-    title: "Live Photo Gallery",
-    description:
-      "Guests can view and upload photos instantly during your celebration with AI-powered organization",
-    icon: ViewIcon,
-    color: "brand",
-    benefits: [
-      "Real-time photo sharing",
-      "AI categorization",
-      "Professional curation",
-      "High-res downloads",
-      "Instant backup",
-      "Mobile optimized",
-    ],
-  },
-  {
-    title: "Interactive Timeline",
-    description:
-      "Live wedding schedule with push notifications and location tracking",
-    icon: TimeIcon,
-    color: "gold",
-    benefits: [
-      "Live event updates",
-      "Push notifications",
-      "Location mapping",
-      "Real-time status",
-      "Guest messaging",
-      "Weather updates",
-    ],
-  },
-  {
-    title: "Memory Sharing",
-    description:
-      "Guests easily upload photos, videos, and messages with one-click simplicity",
-    icon: AddIcon,
-    color: "elegant",
-    benefits: [
-      "One-click uploads",
-      "Video sharing",
-      "Voice messages",
-      "Guest attribution",
-      "Instant processing",
-      "Cloud storage",
-    ],
-  },
-  {
-    title: "Digital Wedding Album",
-    description:
-      "AI-powered album creation with professional layouts and automatic thank-you note generation",
-    icon: CalendarIcon,
-    color: "purple",
-    benefits: [
-      "AI auto-generation",
-      "Professional templates",
-      "Custom thank you cards",
-      "Shareable links",
-      "Print options",
-      "Social media ready",
-    ],
-  },
-];
-
-const services = [
-  {
-    title: "Bridal Styling",
-    price: "From K2,500",
-    description: "Complete bridal styling consultation and coordination",
-    features: [
-      "Personal styling consultation",
-      "Bridal vision board",
-      "Style coordination",
-      "Fitting appointments",
-    ],
-    color: "brand",
-  },
-  {
-    title: "Wedding Gowns",
-    price: "From K5,000",
-    description: "Premium wedding gown selection and customization",
-    features: [
-      "Gown consultation",
-      "Custom alterations",
-      "Fitting sessions",
-      "Delivery & pickup",
-    ],
-    color: "gold",
-  },
-  {
-    title: "Makeup & Hair",
-    price: "From K1,800",
-    description: "Professional bridal makeup and hairstyling",
-    features: [
-      "Makeup trial",
-      "Wedding day makeup",
-      "Hair styling",
-      "Touch-up kit",
-    ],
-    color: "brand",
-  },
-  {
-    title: "Nails & Beauty",
-    price: "From K800",
-    description: "Complete nail care and beauty treatments",
-    features: [
-      "Manicure & pedicure",
-      "Nail art design",
-      "Beauty treatments",
-      "Pre-wedding care",
-    ],
-    color: "gold",
-  },
-];
-
 const testimonials = [
   {
     name: "Thandiwe & Chileshe",
@@ -206,562 +86,105 @@ const testimonials = [
 const Feature = ({ title, text, icon }) => {
   return (
     <Stack
-      p={6}
+      p={{ base: 4, md: 6 }}
       borderWidth="1px"
       borderColor={useColorModeValue("gray.200", "gray.700")}
-      rounded="lg"
+      rounded="xl"
       bg={useColorModeValue("white", "gray.800")}
       shadow="lg"
       align="center"
       textAlign="center"
+      spacing={{ base: 3, md: 4 }}
+      _hover={{
+        transform: "translateY(-4px)",
+        shadow: "xl",
+        borderColor: "gold.300",
+      }}
+      transition="all 0.3s ease"
+      cursor="pointer"
     >
       <Flex
-        w={16}
-        h={16}
+        w={{ base: 12, md: 16 }}
+        h={{ base: 12, md: 16 }}
         align={"center"}
         justify={"center"}
         color={"white"}
         rounded={"full"}
         bg={"gold.500"}
         mb={1}
+        _groupHover={{ bg: "gold.600" }}
+        transition="all 0.3s ease"
       >
-        <Icon as={icon} w={10} h={10} />
+        <Icon
+          as={icon}
+          w={{ base: 6, md: 8, lg: 10 }}
+          h={{ base: 6, md: 8, lg: 10 }}
+        />
       </Flex>
-      <Text fontWeight={600}>{title}</Text>
-      <Text color={useColorModeValue("gray.600", "gray.400")}>{text}</Text>
+      <Text
+        fontWeight={600}
+        fontSize={{ base: "md", md: "lg" }}
+        color="brand.600"
+      >
+        {title}
+      </Text>
+      <Text
+        color={useColorModeValue("gray.600", "gray.400")}
+        fontSize={{ base: "sm", md: "md" }}
+        lineHeight={1.6}
+      >
+        {text}
+      </Text>
     </Stack>
   );
 };
 
 const TestimonialCard = ({ testimonial }) => (
-  <Card>
-    <CardBody>
-      <VStack spacing={4} align="start">
-        <HStack>
-          <Avatar name={testimonial.name} src={testimonial.avatar} />
+  <Card
+    shadow={{ base: "md", md: "lg" }}
+    rounded="xl"
+    _hover={{
+      transform: "translateY(-4px)",
+      shadow: "xl",
+    }}
+    transition="all 0.3s ease"
+    cursor="pointer"
+  >
+    <CardBody p={{ base: 5, md: 6 }}>
+      <VStack spacing={{ base: 3, md: 4 }} align="start">
+        <HStack spacing={{ base: 3, md: 4 }}>
+          <Avatar
+            name={testimonial.name}
+            src={testimonial.avatar}
+            size={{ base: "md", md: "lg" }}
+            border="3px solid"
+            borderColor="gold.300"
+          />
           <Box>
-            <Text fontWeight="bold">{testimonial.name}</Text>
-            <Text fontSize="sm" color="gray.500">
+            <Text
+              fontWeight="bold"
+              fontSize={{ base: "md", md: "lg" }}
+              color="brand.600"
+            >
+              {testimonial.name}
+            </Text>
+            <Text fontSize={{ base: "sm", md: "md" }} color="gray.500">
               {testimonial.role}
             </Text>
           </Box>
         </HStack>
-        <Text fontStyle="italic">"{testimonial.content}"</Text>
+        <Text
+          fontStyle="italic"
+          fontSize={{ base: "md", md: "lg" }}
+          color="gray.700"
+          lineHeight={1.6}
+        >
+          "{testimonial.content}"
+        </Text>
       </VStack>
     </CardBody>
   </Card>
 );
-
-const PortalFeatureCard = ({ feature }) => (
-  <Card
-    shadow="xl"
-    borderWidth="1px"
-    borderColor={`${feature.color}.200`}
-    _hover={{ transform: "translateY(-4px)" }}
-    transition="all 0.3s"
-  >
-    <CardBody p={8}>
-      <VStack spacing={6} align="start">
-        <Flex>
-          <Flex
-            w={16}
-            h={16}
-            align="center"
-            justify="center"
-            color="white"
-            rounded="full"
-            bg={`${feature.color}.500`}
-            mb={1}
-          >
-            <Icon as={feature.icon} w={8} h={8} />
-          </Flex>
-        </Flex>
-
-        <VStack align="start" spacing={3}>
-          <Heading size="md" color={`${feature.color}.600`}>
-            {feature.title}
-          </Heading>
-          <Text color="gray.600" fontSize="md">
-            {feature.description}
-          </Text>
-        </VStack>
-
-        <Box>
-          <Text fontWeight="semibold" mb={3} color="gray.700">
-            Key Benefits:
-          </Text>
-          <List spacing={2}>
-            {feature.benefits.map((benefit, idx) => (
-              <ListItem key={idx} fontSize="sm">
-                <ListIcon as={CheckCircleIcon} color={`${feature.color}.500`} />
-                {benefit}
-              </ListItem>
-            ))}
-          </List>
-        </Box>
-      </VStack>
-    </CardBody>
-  </Card>
-);
-
-function PortalFeaturesSection() {
-  return (
-    <Box bg="white" py={20}>
-      <Container maxW="7xl">
-        <VStack spacing={16} align="stretch">
-          {/* Section Header */}
-          <Box textAlign="center">
-            <Badge
-              colorScheme="gold"
-              variant="subtle"
-              fontSize="sm"
-              mb={4}
-              px={4}
-              py={1}
-            >
-              GUEST PORTAL EXPERIENCE
-            </Badge>
-            <Heading size="2xl" color="brand.500" mb={6}>
-              Revolutionary Guest Experience
-            </Heading>
-            <Text fontSize="xl" color="gray.600" maxW="3xl" mx="auto">
-              Africa's most advanced wedding guest portal transforms
-              celebrations into interactive experiences. Real-time photo
-              sharing, live timeline updates, QR code access, and AI-powered
-              memory creation - all designed to connect every guest to your
-              special moments.
-            </Text>
-          </Box>
-
-          {/* Portal Demo Preview */}
-          <Box bg="gray.50" rounded="2xl" p={10} textAlign="center">
-            <VStack spacing={8}>
-              <HStack justify="center" spacing={6} mb={4} flexWrap="wrap">
-                <Badge
-                  colorScheme="brand"
-                  variant="solid"
-                  fontSize="lg"
-                  px={6}
-                  py={2}
-                >
-                  📱 Mobile Optimized
-                </Badge>
-                <Badge
-                  colorScheme="gold"
-                  variant="solid"
-                  fontSize="lg"
-                  px={6}
-                  py={2}
-                >
-                  🔗 QR Code Access
-                </Badge>
-                <Badge
-                  colorScheme="elegant"
-                  variant="solid"
-                  fontSize="lg"
-                  px={6}
-                  py={2}
-                >
-                  ⚡ Real-time Updates
-                </Badge>
-                <Badge
-                  colorScheme="purple"
-                  variant="solid"
-                  fontSize="lg"
-                  px={6}
-                  py={2}
-                >
-                  🤖 AI Powered
-                </Badge>
-              </HStack>
-
-              <VStack spacing={4}>
-                <Heading size="lg" color="gray.700">
-                  "Welcome to Sarah & John's Wedding Portal!"
-                </Heading>
-                <Text fontSize="md" color="gray.600" maxW="lg">
-                  Live demo showing real guest engagement from an active wedding
-                  celebration
-                </Text>
-              </VStack>
-
-              <SimpleGrid
-                columns={{ base: 2, md: 4 }}
-                spacing={6}
-                maxW="3xl"
-                mx="auto"
-              >
-                <Box
-                  bg="white"
-                  p={6}
-                  rounded="xl"
-                  shadow="lg"
-                  border="2px"
-                  borderColor="brand.100"
-                >
-                  <Text fontSize="3xl" fontWeight="bold" color="brand.600">
-                    247
-                  </Text>
-                  <Text fontSize="sm" color="gray.600" fontWeight="semibold">
-                    Photos Shared
-                  </Text>
-                  <Text fontSize="xs" color="green.500">
-                    +15 in last hour
-                  </Text>
-                </Box>
-                <Box
-                  bg="white"
-                  p={6}
-                  rounded="xl"
-                  shadow="lg"
-                  border="2px"
-                  borderColor="gold.100"
-                >
-                  <Text fontSize="3xl" fontWeight="bold" color="gold.600">
-                    89
-                  </Text>
-                  <Text fontSize="sm" color="gray.600" fontWeight="semibold">
-                    Active Guests
-                  </Text>
-                  <Text fontSize="xs" color="green.500">
-                    95% participation
-                  </Text>
-                </Box>
-                <Box
-                  bg="white"
-                  p={6}
-                  rounded="xl"
-                  shadow="lg"
-                  border="2px"
-                  borderColor="elegant.100"
-                >
-                  <Text fontSize="3xl" fontWeight="bold" color="elegant.600">
-                    12
-                  </Text>
-                  <Text fontSize="sm" color="gray.600" fontWeight="semibold">
-                    Live Events
-                  </Text>
-                  <Text fontSize="xs" color="blue.500">
-                    Next: Reception
-                  </Text>
-                </Box>
-                <Box
-                  bg="white"
-                  p={6}
-                  rounded="xl"
-                  shadow="lg"
-                  border="2px"
-                  borderColor="purple.100"
-                >
-                  <Text fontSize="3xl" fontWeight="bold" color="purple.600">
-                    3
-                  </Text>
-                  <Text fontSize="sm" color="gray.600" fontWeight="semibold">
-                    Albums Created
-                  </Text>
-                  <Text fontSize="xs" color="purple.500">
-                    Auto-generated
-                  </Text>
-                </Box>
-              </SimpleGrid>
-
-              <Box
-                bg="white"
-                p={6}
-                rounded="xl"
-                shadow="md"
-                maxW="2xl"
-                mx="auto"
-              >
-                <Text fontSize="sm" color="gray.600" mb={2}>
-                  Latest Activity:
-                </Text>
-                <VStack spacing={2}>
-                  <Text fontSize="sm" color="gray.700">
-                    <Text as="span" fontWeight="bold" color="brand.600">
-                      Emma
-                    </Text>{" "}
-                    uploaded 8 photos from the ceremony
-                  </Text>
-                  <Text fontSize="sm" color="gray.700">
-                    <Text as="span" fontWeight="bold" color="gold.600">
-                      Michael
-                    </Text>{" "}
-                    shared a video message
-                  </Text>
-                  <Text fontSize="sm" color="gray.700">
-                    <Text as="span" fontWeight="bold" color="elegant.600">
-                      Reception
-                    </Text>{" "}
-                    starting in 30 minutes
-                  </Text>
-                </VStack>
-              </Box>
-            </VStack>
-          </Box>
-
-          {/* Feature Cards */}
-          <SimpleGrid columns={{ base: 1, md: 2 }} spacing={8}>
-            {portalFeatures.map((feature, index) => (
-              <PortalFeatureCard key={index} feature={feature} />
-            ))}
-          </SimpleGrid>
-
-          {/* Portal Value Proposition */}
-          <Box
-            bg="gradient-to-r from-gold.50 to-brand.50"
-            rounded="2xl"
-            p={12}
-            textAlign="center"
-          >
-            <VStack spacing={8}>
-              <VStack spacing={4}>
-                <Badge
-                  colorScheme="gold"
-                  variant="solid"
-                  fontSize="md"
-                  px={4}
-                  py={1}
-                >
-                  ✨ EXCLUSIVE ADVANTAGE
-                </Badge>
-                <Heading size="xl" color="brand.700">
-                  Why Our Portal Changes Everything
-                </Heading>
-                <Text fontSize="lg" color="gray.700" maxW="4xl">
-                  Traditional weddings lose 70% of guest photos forever. Our
-                  portal captures every moment, creating a complete digital
-                  memory that lasts a lifetime.
-                </Text>
-              </VStack>
-
-              <SimpleGrid columns={{ base: 1, md: 3 }} spacing={10} maxW="5xl">
-                <VStack spacing={4} p={6} bg="white" rounded="xl" shadow="lg">
-                  <Box bg="green.500" rounded="full" p={3}>
-                    <Text fontSize="2xl"></Text>
-                  </Box>
-                  <Heading size="md" color="gray.700">
-                    Traditional Weddings
-                  </Heading>
-                  <List spacing={2} fontSize="sm" color="gray.600">
-                    <ListItem>• Photos scattered across phones</ListItem>
-                    <ListItem>• Guests forget to share memories</ListItem>
-                    <ListItem>• No real-time connection</ListItem>
-                    <ListItem>• Missing precious moments</ListItem>
-                  </List>
-                </VStack>
-
-                <VStack
-                  spacing={4}
-                  p={6}
-                  bg="gradient-to-b from-gold.400 to-brand.500"
-                  rounded="xl"
-                  shadow="xl"
-                  color="blackAlpha.800"
-                >
-                  <Box bg="green.200" rounded="full" p={3}>
-                    <Text fontSize="2xl"></Text>
-                  </Box>
-                  <Heading size="md" color="blackAlpha.700">
-                    Kamba Portal
-                  </Heading>
-                  <List spacing={2} fontSize="sm">
-                    <ListItem>• All photos in one place instantly</ListItem>
-                    <ListItem>• 95% guest participation rate</ListItem>
-                    <ListItem>• Live celebration updates</ListItem>
-                    <ListItem>• AI-generated photo albums</ListItem>
-                  </List>
-                </VStack>
-
-                <VStack spacing={4} p={6} bg="white" rounded="xl" shadow="lg">
-                  <Box bg="green.800" rounded="full" p={3}>
-                    <Text fontSize="2xl"></Text>
-                  </Box>
-                  <Heading size="md" color="gray.700">
-                    The Results
-                  </Heading>
-                  <List spacing={2} fontSize="sm" color="gray.600">
-                    <ListItem>• 5x more photos collected</ListItem>
-                    <ListItem>• 100% guest engagement</ListItem>
-                    <ListItem>• Complete digital memory</ListItem>
-                    <ListItem>• Automatic thank-you cards</ListItem>
-                  </List>
-                </VStack>
-              </SimpleGrid>
-            </VStack>
-          </Box>
-
-          {/* How It Works */}
-          <Box bg="brand.50" rounded="2xl" p={10}>
-            <VStack spacing={8}>
-              <Heading size="lg" color="brand.600" textAlign="center">
-                How the Portal Works
-              </Heading>
-
-              <SimpleGrid columns={{ base: 1, md: 3 }} spacing={8}>
-                <VStack spacing={4} textAlign="center">
-                  <Box
-                    bg="brand.500"
-                    rounded="full"
-                    w={12}
-                    h={12}
-                    display="flex"
-                    alignItems="center"
-                    justifyContent="center"
-                  >
-                    <Text color="white" fontWeight="bold" fontSize="xl">
-                      1
-                    </Text>
-                  </Box>
-                  <Heading size="md" color="brand.600">
-                    Share Portal Link
-                  </Heading>
-                  <Text color="gray.600">
-                    Send guests the portal link or QR code before your wedding
-                  </Text>
-                </VStack>
-
-                <VStack spacing={4} textAlign="center">
-                  <Box
-                    bg="gold.500"
-                    rounded="full"
-                    w={12}
-                    h={12}
-                    display="flex"
-                    alignItems="center"
-                    justifyContent="center"
-                  >
-                    <Text color="white" fontWeight="bold" fontSize="xl">
-                      2
-                    </Text>
-                  </Box>
-                  <Heading size="md" color="gold.600">
-                    Live Participation
-                  </Heading>
-                  <Text color="gray.600">
-                    Guests access timeline, upload photos, and get real-time
-                    updates
-                  </Text>
-                </VStack>
-
-                <VStack spacing={4} textAlign="center">
-                  <Box
-                    bg="elegant.500"
-                    rounded="full"
-                    w={12}
-                    h={12}
-                    display="flex"
-                    alignItems="center"
-                    justifyContent="center"
-                  >
-                    <Text color="white" fontWeight="bold" fontSize="xl">
-                      3
-                    </Text>
-                  </Box>
-                  <Heading size="md" color="elegant.600">
-                    Curated Memories
-                  </Heading>
-                  <Text color="gray.600">
-                    We create beautiful albums and thank you notes from shared
-                    content
-                  </Text>
-                </VStack>
-              </SimpleGrid>
-            </VStack>
-          </Box>
-        </VStack>
-      </Container>
-    </Box>
-  );
-}
-
-function BridalServicesSection() {
-  return (
-    <Box
-      id="services-section"
-      bg={useColorModeValue("gray.50", "gray.900")}
-      py={20}
-    >
-      <Container maxW={"7xl"}>
-        <VStack spacing={12} align="stretch">
-          <Box textAlign="center">
-            <Heading size="2xl" color="brand.500" mb={4}>
-              Bridal Services
-            </Heading>
-            <Text fontSize="lg" color="gray.600">
-              Expert bridal styling and beauty services for your perfect day.
-            </Text>
-          </Box>
-
-          <SimpleGrid columns={{ base: 1, md: 2 }} spacing={10}>
-            {services.map((service, index) => (
-              <Card key={index} shadow="xl" borderWidth="1px">
-                <CardHeader>
-                  <Flex justify="space-between" align="center">
-                    <Heading size="md" color={`${service.color}.600`}>
-                      {service.title}
-                    </Heading>
-                    <Badge
-                      colorScheme={service.color}
-                      variant="solid"
-                      fontSize="md"
-                      px={3}
-                      py={1}
-                      rounded="full"
-                    >
-                      {service.price}
-                    </Badge>
-                  </Flex>
-                </CardHeader>
-                <CardBody>
-                  <Text color="gray.600" mb={6}>
-                    {service.description}
-                  </Text>
-                  <List spacing={3}>
-                    {service.features.map((feature, idx) => (
-                      <ListItem key={idx}>
-                        <ListIcon
-                          as={CheckCircleIcon}
-                          color={`${service.color}.500`}
-                        />
-                        {feature}
-                      </ListItem>
-                    ))}
-                  </List>
-                </CardBody>
-              </Card>
-            ))}
-          </SimpleGrid>
-
-          <Box
-            bg="brand.500"
-            p={10}
-            rounded="xl"
-            textAlign="center"
-            color="white"
-          >
-            <Heading size="lg" mb={4}>
-              The Ultimate Bridal Experience
-            </Heading>
-            <Text fontSize="lg" mb={6}>
-              Combine all services for a seamless and luxurious bridal journey
-              with special package pricing.
-            </Text>
-            <Button
-              as={RouterLink}
-              to="/register"
-              colorScheme="gold"
-              size="lg"
-              px={10}
-            >
-              Request a Quote
-            </Button>
-          </Box>
-        </VStack>
-      </Container>
-    </Box>
-  );
-}
 
 export default function Home() {
   const [portalWeddingId, setPortalWeddingId] = useState(null);
@@ -781,18 +204,31 @@ export default function Home() {
 
   return (
     <Box>
-      <Container maxW={"7xl"}>
+      {/* Hero Section - Mobile Optimized */}
+      <Container maxW={"7xl"} px={{ base: 4, md: 8 }}>
         <Stack
           align={"center"}
-          spacing={{ base: 8, md: 10 }}
-          py={{ base: 20, md: 28 }}
-          direction={{ base: "column-reverse", md: "row" }}
+          spacing={{ base: 6, md: 10 }}
+          py={{ base: 12, md: 20, lg: 28 }}
+          direction={{ base: "column", lg: "row" }}
+          minH={{ base: "auto", md: "80vh" }}
         >
-          <Stack flex={1} spacing={{ base: 5, md: 10 }}>
+          <Stack
+            flex={1}
+            spacing={{ base: 4, md: 6, lg: 10 }}
+            textAlign={{ base: "center", lg: "left" }}
+            order={{ base: 2, lg: 1 }}
+          >
             <Heading
               lineHeight={1.1}
               fontWeight={600}
-              fontSize={{ base: "3xl", sm: "4xl", lg: "6xl" }}
+              fontSize={{
+                base: "2xl",
+                sm: "3xl",
+                md: "4xl",
+                lg: "5xl",
+                xl: "6xl",
+              }}
             >
               <Text
                 as={"span"}
@@ -811,39 +247,50 @@ export default function Home() {
                 Kamba Weddings
               </Text>
               <br />
-              <Text as={"span"} color={"brand.500"}>
+              <Text
+                as={"span"}
+                color={"brand.500"}
+                fontSize={{
+                  base: "xl",
+                  sm: "2xl",
+                  md: "3xl",
+                  lg: "4xl",
+                  xl: "5xl",
+                }}
+              >
                 Your Digital Wedding Planner
               </Text>
             </Heading>
-            <Text color={"gray.500"} fontSize={{ base: "md", lg: "lg" }}>
+            <Text
+              color={"gray.600"}
+              fontSize={{ base: "lg", md: "xl", lg: "2xl" }}
+              maxW={{ base: "full", lg: "90%" }}
+              lineHeight={1.6}
+            >
               The premier digital-first wedding experience in Zambia. Expert
               bridal styling meets our revolutionary guest portal technology for
               unforgettable celebrations.
             </Text>
             <Stack
-              spacing={{ base: 4, sm: 6 }}
+              spacing={{ base: 3, sm: 4 }}
               direction={{ base: "column", sm: "row" }}
+              pt={{ base: 2, md: 4 }}
+              justify={{ base: "center", lg: "flex-start" }}
             >
               <Button
                 as={RouterLink}
                 to="/register"
                 rounded={"full"}
-                size={"lg"}
-                px={6}
+                size={{ base: "md", md: "lg" }}
+                px={{ base: 8, md: 10 }}
+                py={{ base: 6, md: 7 }}
+                fontSize={{ base: "md", md: "lg" }}
                 colorScheme={"gold"}
+                shadow="lg"
+                _hover={{ transform: "translateY(-2px)", shadow: "xl" }}
+                transition="all 0.3s ease"
               >
                 Start Planning
-              </Button>
-              <Button
-                as="a"
-                href="#services-section"
-                rounded={"full"}
-                size={"lg"}
-                px={6}
-                variant={"outline"}
-                colorScheme={"brand"}
-              >
-                View Services
               </Button>
             </Stack>
           </Stack>
@@ -853,37 +300,100 @@ export default function Home() {
             align={"center"}
             position={"relative"}
             w={"full"}
+            order={{ base: 1, lg: 2 }}
+            mb={{ base: 4, lg: 0 }}
           >
-            <Card shadow="2xl" rounded="2xl">
-              <CardBody>
-                <VStack spacing={4}>
-                  <Heading size="sm">Plan Your Perfect Day</Heading>
-                  <Box w="full" p={4} bg="gray.100" rounded="lg">
-                    <HStack justify="space-between">
-                      <Text fontWeight="bold">Tasks</Text>
-                      <Badge colorScheme="green">3/10 Done</Badge>
+            <Card
+              shadow={{ base: "lg", md: "2xl" }}
+              rounded="2xl"
+              w={{ base: "full", sm: "400px", md: "450px" }}
+              maxW="90%"
+            >
+              <CardBody p={{ base: 4, md: 6 }}>
+                <VStack spacing={{ base: 3, md: 4 }}>
+                  <Heading
+                    size={{ base: "sm", md: "md" }}
+                    color="brand.600"
+                    textAlign="center"
+                  >
+                    Plan Your Perfect Day
+                  </Heading>
+                  <Box
+                    w="full"
+                    p={{ base: 3, md: 4 }}
+                    bg="gray.50"
+                    rounded="lg"
+                    _hover={{ bg: "gray.100" }}
+                    transition="all 0.2s ease"
+                  >
+                    <HStack justify="space-between" mb={1}>
+                      <Text
+                        fontWeight="bold"
+                        fontSize={{ base: "sm", md: "md" }}
+                      >
+                        Tasks
+                      </Text>
+                      <Badge
+                        colorScheme="green"
+                        fontSize={{ base: "xs", md: "sm" }}
+                      >
+                        3/10 Done
+                      </Badge>
                     </HStack>
-                    <Text fontSize="sm" color="gray.500">
+                    <Text fontSize={{ base: "xs", md: "sm" }} color="gray.500">
                       Book venue, photographer...
                     </Text>
                   </Box>
-                  <Box w="full" p={4} bg="gray.100" rounded="lg">
-                    <HStack justify="space-between">
-                      <Text fontWeight="bold">Budget</Text>
-                      <Text color="green.500" fontWeight="bold">
+                  <Box
+                    w="full"
+                    p={{ base: 3, md: 4 }}
+                    bg="gray.50"
+                    rounded="lg"
+                    _hover={{ bg: "gray.100" }}
+                    transition="all 0.2s ease"
+                  >
+                    <HStack justify="space-between" mb={1}>
+                      <Text
+                        fontWeight="bold"
+                        fontSize={{ base: "sm", md: "md" }}
+                      >
+                        Budget
+                      </Text>
+                      <Text
+                        color="green.500"
+                        fontWeight="bold"
+                        fontSize={{ base: "sm", md: "md" }}
+                      >
                         K12,500 Left
                       </Text>
                     </HStack>
-                    <Text fontSize="sm" color="gray.500">
+                    <Text fontSize={{ base: "xs", md: "sm" }} color="gray.500">
                       Venue, Catering, Dress...
                     </Text>
                   </Box>
-                  <Box w="full" p={4} bg="gray.100" rounded="lg">
-                    <HStack justify="space-between">
-                      <Text fontWeight="bold">Guests</Text>
-                      <Badge colorScheme="blue">120 Attending</Badge>
+                  <Box
+                    w="full"
+                    p={{ base: 3, md: 4 }}
+                    bg="gray.50"
+                    rounded="lg"
+                    _hover={{ bg: "gray.100" }}
+                    transition="all 0.2s ease"
+                  >
+                    <HStack justify="space-between" mb={1}>
+                      <Text
+                        fontWeight="bold"
+                        fontSize={{ base: "sm", md: "md" }}
+                      >
+                        Guests
+                      </Text>
+                      <Badge
+                        colorScheme="blue"
+                        fontSize={{ base: "xs", md: "sm" }}
+                      >
+                        120 Attending
+                      </Badge>
                     </HStack>
-                    <Text fontSize="sm" color="gray.500">
+                    <Text fontSize={{ base: "xs", md: "sm" }} color="gray.500">
                       80% Responded
                     </Text>
                   </Box>
@@ -894,24 +404,41 @@ export default function Home() {
         </Stack>
       </Container>
 
-      <Box bg={useColorModeValue("gray.50", "gray.900")} py={20}>
-        <Container maxW={"6xl"}>
+      {/* Features Section - Mobile Optimized */}
+      <Box
+        bg={useColorModeValue("gray.50", "gray.900")}
+        py={{ base: 12, md: 20 }}
+      >
+        <Container maxW={"6xl"} px={{ base: 4, md: 8 }}>
           <Stack
-            spacing={4}
+            spacing={{ base: 3, md: 4 }}
             as={Container}
-            maxW={"3xl"}
+            maxW={"4xl"}
             textAlign={"center"}
-            mb={12}
+            mb={{ base: 8, md: 12 }}
           >
-            <Heading fontSize={"3xl"} color={"brand.500"}>
+            <Heading
+              fontSize={{ base: "2xl", md: "3xl", lg: "4xl" }}
+              color={"brand.500"}
+              fontWeight="bold"
+            >
               A Complete Digital Wedding Experience
             </Heading>
-            <Text color={"gray.600"} fontSize={"xl"}>
+            <Text
+              color={"gray.600"}
+              fontSize={{ base: "lg", md: "xl" }}
+              lineHeight={1.6}
+              maxW="3xl"
+              mx="auto"
+            >
               From planning to our interactive guest portal, we revolutionize
               every moment of your celebration.
             </Text>
           </Stack>
-          <SimpleGrid columns={{ base: 1, md: 2, lg: 4 }} spacing={10}>
+          <SimpleGrid
+            columns={{ base: 1, sm: 2, lg: 4 }}
+            spacing={{ base: 6, md: 8, lg: 10 }}
+          >
             {features.map((feature) => (
               <Feature key={feature.title} {...feature} />
             ))}
@@ -919,25 +446,38 @@ export default function Home() {
         </Container>
       </Box>
 
-      {/* Enhanced Portal Hero Section */}
-      <Box bg="gradient-to-br from-brand.50 via-gold.25 to-elegant.50" py={24}>
-        <Container maxW="7xl">
-          <VStack spacing={16}>
-            <VStack spacing={6} textAlign="center">
+      {/* Enhanced Portal Hero Section - Mobile Optimized */}
+      <Box
+        bg="gradient-to-br from-brand.50 via-gold.25 to-elegant.50"
+        py={{ base: 12, md: 16, lg: 24 }}
+      >
+        <Container maxW="7xl" px={{ base: 4, md: 8 }}>
+          <VStack spacing={{ base: 8, md: 12, lg: 16 }}>
+            <VStack spacing={{ base: 4, md: 6 }} textAlign="center" maxW="5xl">
               <Badge
                 colorScheme="gold"
                 variant="solid"
-                fontSize="lg"
-                px={6}
-                py={2}
+                fontSize={{ base: "sm", md: "lg" }}
+                px={{ base: 4, md: 6 }}
+                py={{ base: 1, md: 2 }}
                 rounded="full"
               >
-                🌟 REVOLUTIONARY FEATURE
+                REVOLUTIONARY FEATURE
               </Badge>
-              <Heading size="3xl" color="brand.600" maxW="4xl">
+              <Heading
+                fontSize={{ base: "2xl", sm: "3xl", md: "4xl", lg: "5xl" }}
+                color="brand.600"
+                fontWeight="bold"
+                lineHeight={1.1}
+              >
                 Transform Your Wedding with Our Interactive Guest Portal
               </Heading>
-              <Text fontSize="2xl" color="gray.700" maxW="4xl">
+              <Text
+                fontSize={{ base: "lg", md: "xl", lg: "2xl" }}
+                color="gray.700"
+                lineHeight={1.6}
+                maxW="4xl"
+              >
                 The most advanced wedding guest experience platform in Africa.
                 Real-time photo sharing, live updates, and instant memory
                 creation - all accessible via QR code.
@@ -945,155 +485,292 @@ export default function Home() {
             </VStack>
 
             <SimpleGrid
-              columns={{ base: 1, md: 2, lg: 4 }}
-              spacing={8}
+              columns={{ base: 1, sm: 2, lg: 4 }}
+              spacing={{ base: 6, md: 8 }}
               w="full"
             >
               <VStack
-                spacing={4}
-                p={8}
+                spacing={{ base: 3, md: 4 }}
+                p={{ base: 6, md: 8 }}
                 bg="white"
                 rounded="2xl"
                 shadow="xl"
                 textAlign="center"
+                _hover={{
+                  transform: "translateY(-4px)",
+                  shadow: "2xl",
+                }}
+                transition="all 0.3s ease"
+                cursor="pointer"
               >
-                <Box bg="brand.500" rounded="full" p={4}>
-                  <Icon as={ViewIcon} boxSize={8} color="white" />
+                <Box
+                  bg="brand.500"
+                  rounded="full"
+                  p={{ base: 3, md: 4 }}
+                  _hover={{ bg: "brand.600" }}
+                  transition="all 0.3s ease"
+                >
+                  <Icon
+                    as={ViewIcon}
+                    boxSize={{ base: 6, md: 8 }}
+                    color="white"
+                  />
                 </Box>
-                <Heading size="md" color="brand.600">
+                <Heading
+                  fontSize={{ base: "md", md: "lg" }}
+                  color="brand.600"
+                  fontWeight="bold"
+                >
                   Instant Photo Sharing
                 </Heading>
-                <Text color="gray.600">
+                <Text
+                  color="gray.600"
+                  fontSize={{ base: "sm", md: "md" }}
+                  lineHeight={1.6}
+                >
                   Guests upload photos instantly during your ceremony and
                   reception
                 </Text>
-                <Badge colorScheme="brand" variant="outline">
+                <Badge
+                  colorScheme="brand"
+                  variant="outline"
+                  fontSize={{ base: "xs", md: "sm" }}
+                >
                   Live Gallery
                 </Badge>
               </VStack>
 
               <VStack
-                spacing={4}
-                p={8}
+                spacing={{ base: 3, md: 4 }}
+                p={{ base: 6, md: 8 }}
                 bg="white"
                 rounded="2xl"
                 shadow="xl"
                 textAlign="center"
+                _hover={{
+                  transform: "translateY(-4px)",
+                  shadow: "2xl",
+                }}
+                transition="all 0.3s ease"
+                cursor="pointer"
               >
-                <Box bg="gold.500" rounded="full" p={4}>
-                  <Icon as={TimeIcon} boxSize={8} color="white" />
+                <Box
+                  bg="gold.500"
+                  rounded="full"
+                  p={{ base: 3, md: 4 }}
+                  _hover={{ bg: "gold.600" }}
+                  transition="all 0.3s ease"
+                >
+                  <Icon
+                    as={TimeIcon}
+                    boxSize={{ base: 6, md: 8 }}
+                    color="white"
+                  />
                 </Box>
-                <Heading size="md" color="gold.600">
+                <Heading
+                  fontSize={{ base: "md", md: "lg" }}
+                  color="gold.600"
+                  fontWeight="bold"
+                >
                   Real-Time Timeline
                 </Heading>
-                <Text color="gray.600">
+                <Text
+                  color="gray.600"
+                  fontSize={{ base: "sm", md: "md" }}
+                  lineHeight={1.6}
+                >
                   Live updates keep everyone informed of the celebration
                   schedule
                 </Text>
-                <Badge colorScheme="gold" variant="outline">
+                <Badge
+                  colorScheme="gold"
+                  variant="outline"
+                  fontSize={{ base: "xs", md: "sm" }}
+                >
                   Live Updates
                 </Badge>
               </VStack>
 
               <VStack
-                spacing={4}
-                p={8}
+                spacing={{ base: 3, md: 4 }}
+                p={{ base: 6, md: 8 }}
                 bg="white"
                 rounded="2xl"
                 shadow="xl"
                 textAlign="center"
+                _hover={{
+                  transform: "translateY(-4px)",
+                  shadow: "2xl",
+                }}
+                transition="all 0.3s ease"
+                cursor="pointer"
               >
-                <Box bg="elegant.500" rounded="full" p={4}>
-                  <Icon as={LinkIcon} boxSize={8} color="white" />
+                <Box
+                  bg="elegant.500"
+                  rounded="full"
+                  p={{ base: 3, md: 4 }}
+                  _hover={{ bg: "elegant.600" }}
+                  transition="all 0.3s ease"
+                >
+                  <Icon
+                    as={LinkIcon}
+                    boxSize={{ base: 6, md: 8 }}
+                    color="white"
+                  />
                 </Box>
-                <Heading size="md" color="elegant.600">
+                <Heading
+                  fontSize={{ base: "md", md: "lg" }}
+                  color="elegant.600"
+                  fontWeight="bold"
+                >
                   QR Code Access
                 </Heading>
-                <Text color="gray.600">
+                <Text
+                  color="gray.600"
+                  fontSize={{ base: "sm", md: "md" }}
+                  lineHeight={1.6}
+                >
                   Simple QR code gives instant access - no apps or downloads
                   needed
                 </Text>
-                <Badge colorScheme="purple" variant="outline">
+                <Badge
+                  colorScheme="purple"
+                  variant="outline"
+                  fontSize={{ base: "xs", md: "sm" }}
+                >
                   Mobile Optimized
                 </Badge>
               </VStack>
 
               <VStack
-                spacing={4}
-                p={8}
+                spacing={{ base: 3, md: 4 }}
+                p={{ base: 6, md: 8 }}
                 bg="white"
                 rounded="2xl"
                 shadow="xl"
                 textAlign="center"
+                _hover={{
+                  transform: "translateY(-4px)",
+                  shadow: "2xl",
+                }}
+                transition="all 0.3s ease"
+                cursor="pointer"
               >
-                <Box bg="purple.500" rounded="full" p={4}>
-                  <Icon as={CalendarIcon} boxSize={8} color="white" />
+                <Box
+                  bg="purple.500"
+                  rounded="full"
+                  p={{ base: 3, md: 4 }}
+                  _hover={{ bg: "purple.600" }}
+                  transition="all 0.3s ease"
+                >
+                  <Icon
+                    as={CalendarIcon}
+                    boxSize={{ base: 6, md: 8 }}
+                    color="white"
+                  />
                 </Box>
-                <Heading size="md" color="purple.600">
+                <Heading
+                  fontSize={{ base: "md", md: "lg" }}
+                  color="purple.600"
+                  fontWeight="bold"
+                >
                   Auto-Generated Albums
                 </Heading>
-                <Text color="gray.600">
+                <Text
+                  color="gray.600"
+                  fontSize={{ base: "sm", md: "md" }}
+                  lineHeight={1.6}
+                >
                   Beautiful wedding albums created automatically from guest
                   photos
                 </Text>
-                <Badge colorScheme="purple" variant="outline">
+                <Badge
+                  colorScheme="purple"
+                  variant="outline"
+                  fontSize={{ base: "xs", md: "sm" }}
+                >
                   AI Powered
                 </Badge>
               </VStack>
             </SimpleGrid>
 
-            <HStack spacing={6}>
+            <Stack
+              direction={{ base: "column", sm: "row" }}
+              spacing={{ base: 4, md: 6 }}
+              align="center"
+            >
               <Button
                 as={RouterLink}
                 to={portalWeddingId ? `/portal/${portalWeddingId}` : "#"}
                 colorScheme="brand"
-                size="xl"
-                px={12}
-                py={8}
-                fontSize="xl"
+                size={{ base: "lg", md: "xl" }}
+                px={{ base: 8, md: 12 }}
+                py={{ base: 6, md: 8 }}
+                fontSize={{ base: "lg", md: "xl" }}
                 rightIcon={<ArrowForwardIcon />}
                 isDisabled={!portalWeddingId}
                 _hover={{ transform: "translateY(-3px)", boxShadow: "2xl" }}
+                transition="all 0.3s ease"
+                w={{ base: "full", sm: "auto" }}
               >
-                Experience Portal Demo
+                Guest-erience
               </Button>
               <Button
                 as={RouterLink}
                 to="/register"
                 variant="outline"
                 colorScheme="brand"
-                size="xl"
-                px={10}
-                py={8}
-                fontSize="xl"
+                size={{ base: "lg", md: "xl" }}
+                px={{ base: 8, md: 10 }}
+                py={{ base: 6, md: 8 }}
+                fontSize={{ base: "lg", md: "xl" }}
                 border="3px solid"
                 _hover={{ bg: "brand.50", transform: "translateY(-3px)" }}
+                transition="all 0.3s ease"
+                w={{ base: "full", sm: "auto" }}
               >
                 Start Your Wedding Portal
               </Button>
-            </HStack>
+            </Stack>
           </VStack>
         </Container>
       </Box>
 
-      <PortalFeaturesSection />
+      {/* <PortalFeaturesSection /> */}
 
-      <BridalServicesSection />
+      {/* <BridalServicesSection /> */}
 
-      <Box py={20}>
-        <Container maxW={"6xl"}>
+      {/* Testimonials Section - Mobile Optimized */}
+      <Box py={{ base: 12, md: 20 }}>
+        <Container maxW={"6xl"} px={{ base: 4, md: 8 }}>
           <Stack
-            spacing={4}
+            spacing={{ base: 3, md: 4 }}
             as={Container}
-            maxW={"3xl"}
+            maxW={"4xl"}
             textAlign={"center"}
-            mb={12}
+            mb={{ base: 8, md: 12 }}
           >
-            <Heading fontSize={"3xl"} color={"brand.500"}>
+            <Heading
+              fontSize={{ base: "2xl", md: "3xl", lg: "4xl" }}
+              color={"brand.500"}
+              fontWeight="bold"
+            >
               Loved by Couples Across Zambia
             </Heading>
+            <Text
+              fontSize={{ base: "lg", md: "xl" }}
+              color="gray.600"
+              maxW="3xl"
+              mx="auto"
+              lineHeight={1.6}
+            >
+              Real stories from couples who trusted us with their special day
+            </Text>
           </Stack>
-          <SimpleGrid columns={{ base: 1, md: 3 }} spacing={10}>
+          <SimpleGrid
+            columns={{ base: 1, md: 2, lg: 3 }}
+            spacing={{ base: 6, md: 8, lg: 10 }}
+          >
             {testimonials.map((t) => (
               <TestimonialCard key={t.name} testimonial={t} />
             ))}
@@ -1101,132 +778,65 @@ export default function Home() {
         </Container>
       </Box>
 
-      <Box bg="gray.200" color="white" py={20}>
-        <Container maxW={"7xl"}>
-          <VStack spacing={12} align="center" textAlign="center">
-            <VStack spacing={6}>
-              <Badge
-                colorScheme="gold"
-                variant="solid"
-                fontSize="md"
-                bg={"blackAlpha.500"}
-                px={6}
-                py={2}
-              >
-                Try it now
-              </Badge>
-              <Heading
-                fontSize={"4xl"}
-                fontWeight="bold"
-                color={"blackAlpha.700"}
-              >
-                Experience the Portal Yourself
-              </Heading>
-              <Text
-                fontSize={"xl"}
-                maxW="3xl"
-                opacity={0.9}
-                color={"blackAlpha.700"}
-              >
-                See how our interactive wedding portal brings guests together.
-                View live photos, follow the timeline, and experience the magic
-                of connected celebration.
-              </Text>
-            </VStack>
-
-            <SimpleGrid
-              columns={{ base: 1, md: 3 }}
-              spacing={8}
-              w="full"
-              maxW="4xl"
-            >
-              <VStack spacing={3} p={6} bg="blackAlpha.800" rounded="xl">
-                <Icon as={ViewIcon} boxSize={8} color="gold.200" />
-                <Heading size="md">Live Gallery</Heading>
-                <Text fontSize="sm" opacity={0.9}>
-                  Browse real wedding photos
-                </Text>
-              </VStack>
-              <VStack spacing={3} p={6} bg="blackAlpha.800" rounded="xl">
-                <Icon as={TimeIcon} boxSize={8} color="gold.200" />
-                <Heading size="md">Event Timeline</Heading>
-                <Text fontSize="sm" opacity={0.9}>
-                  Follow the wedding schedule
-                </Text>
-              </VStack>
-              <VStack spacing={3} p={6} bg="blackAlpha.800" rounded="xl">
-                <Icon as={AddIcon} boxSize={8} color="gold.200" />
-                <Heading size="md">Memory Sharing</Heading>
-                <Text fontSize="sm" opacity={0.9}>
-                  Upload and share moments
-                </Text>
-              </VStack>
-            </SimpleGrid>
-
-            <HStack spacing={6}>
-              <Button
-                as={RouterLink}
-                to={portalWeddingId ? `/portal/${portalWeddingId}` : "#"}
-                colorScheme={"gold"}
-                size={"lg"}
-                px={10}
-                py={6}
-                fontSize="lg"
-                rightIcon={<ArrowForwardIcon />}
-                isDisabled={!portalWeddingId}
-                _hover={{ transform: "translateY(-2px)", boxShadow: "xl" }}
-              >
-                Try the Portal
-              </Button>
-              <Button
-                as={RouterLink}
-                to="/register"
-                variant="outline"
-                bg={"blackAlpha.700"}
-                color={"white"}
-                size={"lg"}
-                px={8}
-                py={6}
-                fontSize="lg"
-                border="2px solid"
-                borderColor="whiteAlpha.400"
-                _hover={{ bg: "blackAlpha.900", transform: "translateY(-2px)" }}
-              >
-                Start Planning
-              </Button>
-            </HStack>
-
-            {!portalWeddingId && (
-              <Text fontSize="sm" opacity={0.7}>
-                Demo portal is loading... Please try again in a moment.
-              </Text>
-            )}
-          </VStack>
-        </Container>
-      </Box>
-
+      {/* Final CTA Section - Mobile Optimized */}
       <Box bg={useColorModeValue("brand.700", "brand.900")} color="white">
-        <Container maxW={"5xl"} py={20}>
+        <Container
+          maxW={"5xl"}
+          py={{ base: 12, md: 20 }}
+          px={{ base: 4, md: 8 }}
+        >
           <Stack
-            direction={{ base: "column", md: "row" }}
-            spacing={8}
+            direction={{ base: "column", lg: "row" }}
+            spacing={{ base: 6, md: 8 }}
             align={"center"}
             justify={"space-between"}
-            textAlign={{ base: "center", md: "left" }}
+            textAlign={{ base: "center", lg: "left" }}
           >
-            <VStack align={{ base: "center", md: "start" }} spacing={4}>
-              <Heading size={"lg"}>Ready to Plan Your Dream Wedding?</Heading>
-              <Text fontSize={"lg"}>
+            <VStack
+              align={{ base: "center", lg: "start" }}
+              spacing={{ base: 3, md: 4 }}
+              flex={1}
+            >
+              <Heading
+                fontSize={{ base: "xl", md: "2xl", lg: "3xl" }}
+                fontWeight="bold"
+                lineHeight={1.2}
+              >
+                Ready to Plan Your Dream Wedding?
+              </Heading>
+              <Text
+                fontSize={{ base: "lg", md: "xl" }}
+                opacity={0.9}
+                lineHeight={1.6}
+                maxW={{ base: "full", lg: "90%" }}
+              >
                 Join couples who trust Kamba Weddings for their special day.
+                Start planning today and experience the future of wedding
+                celebrations.
               </Text>
             </VStack>
-            <Stack direction={{ base: "column", sm: "row" }} spacing={4}>
+            <Stack
+              direction={{ base: "column", sm: "row" }}
+              spacing={{ base: 3, md: 4 }}
+              w={{ base: "full", sm: "auto" }}
+              flex={{ base: "none", lg: "0 0 auto" }}
+            >
               <Button
                 as={RouterLink}
                 to="/register"
                 colorScheme={"gold"}
-                size={"lg"}
-                px={10}
+                size={{ base: "lg", md: "xl" }}
+                px={{ base: 8, md: 12 }}
+                py={{ base: 6, md: 8 }}
+                fontSize={{ base: "lg", md: "xl" }}
+                w={{ base: "full", sm: "auto" }}
+                _hover={{
+                  transform: "translateY(-2px)",
+                  shadow: "2xl",
+                  bg: "gold.400",
+                }}
+                transition="all 0.3s ease"
+                shadow="lg"
               >
                 Get Started Today
               </Button>

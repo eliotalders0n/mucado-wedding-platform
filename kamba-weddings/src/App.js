@@ -14,6 +14,9 @@ import Planning from "./pages/Planning";
 import Login from "./pages/Auth/Login";
 import Register from "./pages/Auth/Register";
 import Portal from "./pages/Portal";
+import PublicInvitation from "./pages/PublicInvitation";
+import Terms from "./pages/Terms";
+import Privacy from "./pages/Privacy";
 
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { WeddingProvider } from "./contexts/WeddingContext";
@@ -26,7 +29,8 @@ function AppContent() {
 
   const isPlanningPage = location.pathname.startsWith("/planning");
   const isPortalPage = location.pathname.startsWith("/portal");
-  const showNav = (!currentUser || !isPlanningPage) && !isPortalPage;
+  const isInvitationPage = location.pathname.startsWith("/invitation");
+  const showNav = (!currentUser || !isPlanningPage) && !isPortalPage && !isInvitationPage;
 
   return (
     <Box minHeight="100vh" display="flex" flexDirection="column">
@@ -36,6 +40,9 @@ function AppContent() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/invitation/:invitationId" element={<PublicInvitation />} />
           <Route
             path="/planning/*"
             element={

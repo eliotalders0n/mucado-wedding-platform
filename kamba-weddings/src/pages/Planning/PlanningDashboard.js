@@ -40,8 +40,23 @@ import { Link as RouterLink } from "react-router-dom";
 import { useState, useEffect } from "react";
 import WeddingSelector from "../../components/WeddingSelector";
 import { useWedding } from "../../contexts/WeddingContext";
-import { getTasks, getBudgetItems, getGuests, getPhotos, getTimelineEvents } from "../../firebase/firestore";
-import { CalendarIcon, CheckCircleIcon, StarIcon, ViewIcon, TimeIcon, LinkIcon, EditIcon, InfoIcon } from "@chakra-ui/icons";
+import {
+  getTasks,
+  getBudgetItems,
+  getGuests,
+  getPhotos,
+  getTimelineEvents,
+} from "../../firebase/firestore";
+import {
+  CalendarIcon,
+  CheckCircleIcon,
+  StarIcon,
+  ViewIcon,
+  TimeIcon,
+  LinkIcon,
+  EditIcon,
+  InfoIcon,
+} from "@chakra-ui/icons";
 
 export default function PlanningDashboard() {
   const { currentWedding, updateCurrentWedding } = useWedding();
@@ -54,11 +69,15 @@ export default function PlanningDashboard() {
     loading: true,
   });
   const [editDetails, setEditDetails] = useState({
-    couple: '',
-    date: '',
-    venue: '',
-    description: '',
+    couple: "",
+    date: "",
+    venue: "",
+    address: "",
+    time: "",
+    description: "",
     totalBudget: 0,
+    rsvpDate: "",
+    rsvpContact: "",
     loading: false,
   });
   const { isOpen, onOpen, onClose } = useDisclosure();
@@ -80,13 +99,14 @@ export default function PlanningDashboard() {
     const loadDashboardData = async () => {
       try {
         setDashboardData((prev) => ({ ...prev, loading: true }));
-        const [tasks, budgetItems, guests, photos, timelineEvents] = await Promise.all([
-          getTasks(currentWedding.id),
-          getBudgetItems(currentWedding.id),
-          getGuests(currentWedding.id),
-          getPhotos(currentWedding.id),
-          getTimelineEvents(currentWedding.id),
-        ]);
+        const [tasks, budgetItems, guests, photos, timelineEvents] =
+          await Promise.all([
+            getTasks(currentWedding.id),
+            getBudgetItems(currentWedding.id),
+            getGuests(currentWedding.id),
+            getPhotos(currentWedding.id),
+            getTimelineEvents(currentWedding.id),
+          ]);
 
         setDashboardData({
           tasks,
@@ -115,6 +135,22 @@ export default function PlanningDashboard() {
   const confirmedGuests = dashboardData.guests.filter(
     (guest) => guest.rsvpStatus === "attending"
   ).length;
+  const totalGuestsWithPlusOnes = dashboardData.guests.reduce((total, guest) => {
+    let count = 1; // Main guest
+    if (guest.plusOne) {
+      count += 1; // Plus one guest
+    }
+    return total + count;
+  }, 0);
+  const confirmedGuestsWithPlusOnes = dashboardData.guests
+    .filter((guest) => guest.rsvpStatus === "attending")
+    .reduce((total, guest) => {
+      let count = 1; // Main guest
+      if (guest.plusOne) {
+        count += 1; // Plus one guest
+      }
+      return total + count;
+    }, 0);
 
   const daysUntilWedding = currentWedding?.date
     ? Math.ceil(
@@ -129,11 +165,15 @@ export default function PlanningDashboard() {
   const openEditModal = () => {
     if (currentWedding) {
       setEditDetails({
-        couple: currentWedding.couple || '',
-        date: currentWedding.date || '',
-        venue: currentWedding.venue || '',
-        description: currentWedding.description || '',
+        couple: currentWedding.couple || "",
+        date: currentWedding.date || "",
+        venue: currentWedding.venue || "",
+        address: currentWedding.address || "",
+        time: currentWedding.time || "",
+        description: currentWedding.description || "",
         totalBudget: currentWedding.totalBudget || 0,
+        rsvpDate: currentWedding.rsvpDate || "",
+        rsvpContact: currentWedding.rsvpContact || "",
         loading: false,
       });
       onOpen();
@@ -144,36 +184,40 @@ export default function PlanningDashboard() {
     if (!currentWedding) return;
 
     try {
-      setEditDetails(prev => ({ ...prev, loading: true }));
+      setEditDetails((prev) => ({ ...prev, loading: true }));
 
       const updatedDetails = {
         couple: editDetails.couple.trim(),
         date: editDetails.date,
         venue: editDetails.venue.trim(),
+        address: editDetails.address.trim(),
+        time: editDetails.time,
         description: editDetails.description.trim(),
         totalBudget: parseFloat(editDetails.totalBudget) || 0,
+        rsvpDate: editDetails.rsvpDate,
+        rsvpContact: editDetails.rsvpContact.trim(),
       };
 
       await updateCurrentWedding(updatedDetails);
 
       toast({
-        title: 'Wedding details updated!',
-        description: 'Your wedding information has been saved successfully.',
-        status: 'success',
+        title: "Wedding details updated!",
+        description: "Your wedding information has been saved successfully.",
+        status: "success",
         duration: 3000,
       });
 
       onClose();
     } catch (error) {
-      console.error('Error updating wedding details:', error);
+      console.error("Error updating wedding details:", error);
       toast({
-        title: 'Error updating details',
-        description: 'Please try again later.',
-        status: 'error',
+        title: "Error updating details",
+        description: "Please try again later.",
+        status: "error",
         duration: 3000,
       });
     } finally {
-      setEditDetails(prev => ({ ...prev, loading: false }));
+      setEditDetails((prev) => ({ ...prev, loading: false }));
     }
   };
 
@@ -219,85 +263,110 @@ export default function PlanningDashboard() {
               </Text>
             </Box>
 
-            {/* Wedding Details Card */}
-            <Card shadow="lg" variant="outline" bg="gradient.subtle">
-              <CardHeader>
-                <HStack justify="space-between" align="center">
-                  <HStack spacing={3}>
-                    <Icon as={InfoIcon} color="brand.500" boxSize={5} />
-                    <Heading size="md" color="brand.500">
-                      Wedding Details
-                    </Heading>
+            {/* Wedding Details and Invitation Preview */}
+            <SimpleGrid columns={{ base: 1, xl: 1 }} spacing={8}>
+              {/* Wedding Details Card */}
+              <Card shadow="lg" variant="outline" bg="gradient.subtle">
+                <CardHeader>
+                  <HStack justify="space-between" align="center">
+                    <HStack spacing={3}>
+                      <Icon as={InfoIcon} color="brand.500" boxSize={5} />
+                      <Heading size="md" color="brand.500">
+                        Wedding Details
+                      </Heading>
+                    </HStack>
+                    <Button
+                      leftIcon={<EditIcon />}
+                      colorScheme="brand"
+                      variant="outline"
+                      size="sm"
+                      onClick={openEditModal}
+                    >
+                      Edit Details
+                    </Button>
                   </HStack>
-                  <Button
-                    leftIcon={<EditIcon />}
-                    colorScheme="brand"
-                    variant="outline"
-                    size="sm"
-                    onClick={openEditModal}
-                  >
-                    Edit Details
-                  </Button>
-                </HStack>
-              </CardHeader>
-              <CardBody pt={0}>
-                <SimpleGrid columns={{ base: 1, md: 2, lg: 4 }} spacing={6}>
-                  <VStack align="start" spacing={2}>
-                    <Text fontSize="sm" fontWeight="semibold" color="gray.700">
-                      Couple
-                    </Text>
-                    <Text fontSize="lg" fontWeight="bold" color="brand.600">
-                      {currentWedding?.couple || 'Not set'}
-                    </Text>
-                  </VStack>
-                  <VStack align="start" spacing={2}>
-                    <Text fontSize="sm" fontWeight="semibold" color="gray.700">
-                      Wedding Date
-                    </Text>
-                    <Text fontSize="lg" fontWeight="bold" color="brand.600">
-                      {currentWedding?.date
-                        ? new Date(currentWedding.date).toLocaleDateString('en-US', {
-                            weekday: 'long',
-                            year: 'numeric',
-                            month: 'long',
-                            day: 'numeric'
-                          })
-                        : 'Not set'
-                      }
-                    </Text>
-                  </VStack>
-                  <VStack align="start" spacing={2}>
-                    <Text fontSize="sm" fontWeight="semibold" color="gray.700">
-                      Venue
-                    </Text>
-                    <Text fontSize="lg" fontWeight="bold" color="brand.600">
-                      {currentWedding?.venue || 'Not set'}
-                    </Text>
-                  </VStack>
-                  <VStack align="start" spacing={2}>
-                    <Text fontSize="sm" fontWeight="semibold" color="gray.700">
-                      Total Budget
-                    </Text>
-                    <Text fontSize="lg" fontWeight="bold" color="brand.600">
-                      K{currentWedding?.totalBudget?.toLocaleString() || '0'}
-                    </Text>
-                  </VStack>
-                </SimpleGrid>
-                {currentWedding?.description && (
-                  <>
-                    <Divider my={4} />
+                </CardHeader>
+                <CardBody pt={0}>
+                  <SimpleGrid columns={{ base: 1, md: 2 }} spacing={6}>
                     <VStack align="start" spacing={2}>
-                      <Text fontSize="sm" fontWeight="semibold" color="gray.700">
-                        Description
+                      <Text
+                        fontSize="sm"
+                        fontWeight="semibold"
+                        color="gray.700"
+                      >
+                        Couple
                       </Text>
-                      <Text fontSize="md" color="gray.600" lineHeight="1.6">
-                        {currentWedding.description}
+                      <Text fontSize="lg" fontWeight="bold" color="brand.600">
+                        {currentWedding?.couple || "Not set"}
                       </Text>
                     </VStack>
-                  </>
-                )}
-              </CardBody>
-            </Card>
+                    <VStack align="start" spacing={2}>
+                      <Text
+                        fontSize="sm"
+                        fontWeight="semibold"
+                        color="gray.700"
+                      >
+                        Wedding Date
+                      </Text>
+                      <Text fontSize="lg" fontWeight="bold" color="brand.600">
+                        {currentWedding?.date
+                          ? new Date(currentWedding.date).toLocaleDateString(
+                              "en-US",
+                              {
+                                weekday: "long",
+                                year: "numeric",
+                                month: "long",
+                                day: "numeric",
+                              }
+                            )
+                          : "Not set"}
+                      </Text>
+                    </VStack>
+                    <VStack align="start" spacing={2}>
+                      <Text
+                        fontSize="sm"
+                        fontWeight="semibold"
+                        color="gray.700"
+                      >
+                        Venue
+                      </Text>
+                      <Text fontSize="lg" fontWeight="bold" color="brand.600">
+                        {currentWedding?.venue || "Not set"}
+                      </Text>
+                    </VStack>
+                    <VStack align="start" spacing={2}>
+                      <Text
+                        fontSize="sm"
+                        fontWeight="semibold"
+                        color="gray.700"
+                      >
+                        Total Budget
+                      </Text>
+                      <Text fontSize="lg" fontWeight="bold" color="brand.600">
+                        K{currentWedding?.totalBudget?.toLocaleString() || "0"}
+                      </Text>
+                    </VStack>
+                  </SimpleGrid>
+                  {currentWedding?.description && (
+                    <>
+                      <Divider my={4} />
+                      <VStack align="start" spacing={2}>
+                        <Text
+                          fontSize="sm"
+                          fontWeight="semibold"
+                          color="gray.700"
+                        >
+                          Description
+                        </Text>
+                        <Text fontSize="md" color="gray.600" lineHeight="1.6">
+                          {currentWedding.description}
+                        </Text>
+                      </VStack>
+                    </>
+                  )}
+                </CardBody>
+              </Card>
+            </SimpleGrid>
 
             {/* Stats Overview */}
             <SimpleGrid
@@ -433,10 +502,14 @@ export default function PlanningDashboard() {
                           {dashboardData.guests.length} guests
                         </Badge>
                       </HStack>
-                      <Text fontSize="sm" color="gray.600">
-                        {confirmedGuests} confirmed,{" "}
-                        {dashboardData.guests.length - confirmedGuests} pending
-                      </Text>
+                      <VStack spacing={1} align="start">
+                        <Text fontSize="sm" color="gray.600">
+                          {confirmedGuests} confirmed, {dashboardData.guests.length - confirmedGuests} pending
+                        </Text>
+                        <Text fontSize="xs" color="gray.500">
+                          Expected attendance: {confirmedGuestsWithPlusOnes} people (with plus ones)
+                        </Text>
+                      </VStack>
                       <Progress
                         value={
                           dashboardData.guests.length > 0
@@ -476,12 +549,20 @@ export default function PlanningDashboard() {
                         <Heading size="sm" color="brand.500">
                           Portal Settings
                         </Heading>
-                        <Badge colorScheme={currentWedding?.portalEnabled ? "green" : "red"} variant="solid">
-                          {currentWedding?.portalEnabled ? "Active" : "Disabled"}
+                        <Badge
+                          colorScheme={
+                            currentWedding?.portalEnabled ? "green" : "red"
+                          }
+                          variant="solid"
+                        >
+                          {currentWedding?.portalEnabled
+                            ? "Active"
+                            : "Disabled"}
                         </Badge>
                       </HStack>
                       <Text fontSize="sm" color="gray.600">
-                        Configure guest access, codes, and permissions for your wedding portal
+                        Configure guest access, codes, and permissions for your
+                        wedding portal
                       </Text>
                       <Button
                         as={RouterLink}
@@ -509,14 +590,27 @@ export default function PlanningDashboard() {
                         </Badge>
                       </HStack>
                       <Text fontSize="sm" color="gray.600">
-                        {dashboardData.timelineEvents.filter(e => e.status === 'completed').length} completed, {' '}
-                        {dashboardData.timelineEvents.filter(e => e.status === 'scheduled').length} scheduled
+                        {
+                          dashboardData.timelineEvents.filter(
+                            (e) => e.status === "completed"
+                          ).length
+                        }{" "}
+                        completed,{" "}
+                        {
+                          dashboardData.timelineEvents.filter(
+                            (e) => e.status === "scheduled"
+                          ).length
+                        }{" "}
+                        scheduled
                       </Text>
                       <Progress
                         value={
                           dashboardData.timelineEvents.length > 0
-                            ? (dashboardData.timelineEvents.filter(e => e.status === 'completed').length /
-                               dashboardData.timelineEvents.length) * 100
+                            ? (dashboardData.timelineEvents.filter(
+                                (e) => e.status === "completed"
+                              ).length /
+                                dashboardData.timelineEvents.length) *
+                              100
                             : 0
                         }
                         size="sm"
@@ -553,7 +647,14 @@ export default function PlanningDashboard() {
                       </Text>
                       <HStack>
                         <Text fontSize="xs" color="gray.500">
-                          {new Set(dashboardData.photos.map(p => p.uploadedBy).filter(Boolean)).size} contributors
+                          {
+                            new Set(
+                              dashboardData.photos
+                                .map((p) => p.uploadedBy)
+                                .filter(Boolean)
+                            ).size
+                          }{" "}
+                          contributors
                         </Text>
                       </HStack>
                       <Button
@@ -577,15 +678,7 @@ export default function PlanningDashboard() {
               <Heading size="md" mb={6} color="elegant.700">
                 Quick Actions
               </Heading>
-              <SimpleGrid columns={{ base: 2, md: 4 }} spacing={4}>
-                <Button
-                  as={RouterLink}
-                  to="/bridal-services"
-                  colorScheme="brand"
-                  variant="outline"
-                >
-                  Book Bridal Services
-                </Button>
+              <SimpleGrid columns={{ base: 2, md: 3 }} spacing={4}>
                 <Button
                   as={RouterLink}
                   to="/planning/checklist"
@@ -644,7 +737,12 @@ export default function PlanningDashboard() {
                   <FormLabel fontWeight="semibold">Couple Names</FormLabel>
                   <Input
                     value={editDetails.couple}
-                    onChange={(e) => setEditDetails(prev => ({ ...prev, couple: e.target.value }))}
+                    onChange={(e) =>
+                      setEditDetails((prev) => ({
+                        ...prev,
+                        couple: e.target.value,
+                      }))
+                    }
                     placeholder="e.g., John & Jane Smith"
                     bg="white"
                   />
@@ -655,7 +753,12 @@ export default function PlanningDashboard() {
                   <Input
                     type="date"
                     value={editDetails.date}
-                    onChange={(e) => setEditDetails(prev => ({ ...prev, date: e.target.value }))}
+                    onChange={(e) =>
+                      setEditDetails((prev) => ({
+                        ...prev,
+                        date: e.target.value,
+                      }))
+                    }
                     bg="white"
                   />
                 </FormControl>
@@ -663,37 +766,117 @@ export default function PlanningDashboard() {
 
               <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4} w="full">
                 <FormControl>
-                  <FormLabel fontWeight="semibold">Venue</FormLabel>
+                  <FormLabel fontWeight="semibold">Venue Name</FormLabel>
                   <Input
                     value={editDetails.venue}
-                    onChange={(e) => setEditDetails(prev => ({ ...prev, venue: e.target.value }))}
-                    placeholder="Wedding venue location"
+                    onChange={(e) =>
+                      setEditDetails((prev) => ({
+                        ...prev,
+                        venue: e.target.value,
+                      }))
+                    }
+                    placeholder="e.g., Kingdom Hall"
                     bg="white"
                   />
                 </FormControl>
 
                 <FormControl>
-                  <FormLabel fontWeight="semibold">Total Budget (Kwacha)</FormLabel>
-                  <NumberInput
-                    value={editDetails.totalBudget}
-                    onChange={(valueString) => setEditDetails(prev => ({ ...prev, totalBudget: valueString }))}
-                    min={0}
-                  >
-                    <NumberInputField
-                      placeholder="0"
-                      bg="white"
-                    />
-                  </NumberInput>
+                  <FormLabel fontWeight="semibold">Wedding Time</FormLabel>
+                  <Input
+                    type="time"
+                    value={editDetails.time}
+                    onChange={(e) =>
+                      setEditDetails((prev) => ({
+                        ...prev,
+                        time: e.target.value,
+                      }))
+                    }
+                    bg="white"
+                  />
                 </FormControl>
               </SimpleGrid>
+
+              <FormControl>
+                <FormLabel fontWeight="semibold">Venue Address</FormLabel>
+                <Input
+                  value={editDetails.address}
+                  onChange={(e) =>
+                    setEditDetails((prev) => ({
+                      ...prev,
+                      address: e.target.value,
+                    }))
+                  }
+                  placeholder="e.g., opposite kabangwe police post"
+                  bg="white"
+                />
+              </FormControl>
+
+              <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4} w="full">
+                <FormControl>
+                  <FormLabel fontWeight="semibold">
+                    Total Budget (Kwacha)
+                  </FormLabel>
+                  <NumberInput
+                    value={editDetails.totalBudget}
+                    onChange={(valueString) =>
+                      setEditDetails((prev) => ({
+                        ...prev,
+                        totalBudget: valueString,
+                      }))
+                    }
+                    min={0}
+                  >
+                    <NumberInputField placeholder="0" bg="white" />
+                  </NumberInput>
+                </FormControl>
+
+                <FormControl>
+                  <FormLabel fontWeight="semibold">RSVP Deadline</FormLabel>
+                  <Input
+                    type="date"
+                    value={editDetails.rsvpDate}
+                    onChange={(e) =>
+                      setEditDetails((prev) => ({
+                        ...prev,
+                        rsvpDate: e.target.value,
+                      }))
+                    }
+                    bg="white"
+                  />
+                </FormControl>
+              </SimpleGrid>
+
+              <FormControl>
+                <FormLabel fontWeight="semibold">
+                  RSVP Contact Information
+                </FormLabel>
+                <Textarea
+                  value={editDetails.rsvpContact}
+                  onChange={(e) =>
+                    setEditDetails((prev) => ({
+                      ...prev,
+                      rsvpContact: e.target.value,
+                    }))
+                  }
+                  placeholder="e.g., Mrs Kasanda 0977851254, Mr Hosea Chishala 0977248961"
+                  rows={2}
+                  bg="white"
+                  resize="vertical"
+                />
+              </FormControl>
 
               <FormControl>
                 <FormLabel fontWeight="semibold">Wedding Description</FormLabel>
                 <Textarea
                   value={editDetails.description}
-                  onChange={(e) => setEditDetails(prev => ({ ...prev, description: e.target.value }))}
+                  onChange={(e) =>
+                    setEditDetails((prev) => ({
+                      ...prev,
+                      description: e.target.value,
+                    }))
+                  }
                   placeholder="Share details about your special day..."
-                  rows={4}
+                  rows={3}
                   bg="white"
                   resize="vertical"
                 />
