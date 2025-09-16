@@ -245,6 +245,7 @@ export default function PublicInvitation() {
           <Box display="flex" justifyContent="center" py={8}>
             <WeddingInvitation
               wedding={wedding}
+              design={wedding?.invitationDesign || "classic"}
               showPortalLink={false}
               showRSVP={true}
               showShareLink={false}
