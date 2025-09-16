@@ -126,47 +126,6 @@ export default function PublicInvitation() {
     }
   };
 
-  // const handleShareInvitation = async () => {
-  //   const invitationUrl = window.location.href;
-
-  //   if (navigator.share) {
-  //     try {
-  //       await navigator.share({
-  //         title: `${wedding?.couple || "Wedding"} Invitation`,
-  //         text: `You're invited to ${wedding?.couple || "our"} wedding!`,
-  //         url: invitationUrl,
-  //       });
-
-  //       toast({
-  //         title: "Invitation shared!",
-  //         description: "The invitation has been shared successfully.",
-  //         status: "success",
-  //         duration: 3000,
-  //         isClosable: true,
-  //       });
-  //     } catch (err) {
-  //       if (err.name !== "AbortError") {
-  //         // Fallback to copy to clipboard
-  //         handleCopyLink();
-  //       }
-  //     }
-  //   } else {
-  //     // Fallback to copy to clipboard
-  //     handleCopyLink();
-  //   }
-  // };
-
-  // const handleCopyLink = () => {
-  //   navigator.clipboard.writeText(window.location.href);
-  //   toast({
-  //     title: "Link copied!",
-  //     description: "Invitation link has been copied to clipboard.",
-  //     status: "success",
-  //     duration: 3000,
-  //     isClosable: true,
-  //   });
-  // };
-
   const handleAddToCalendar = () => {
     if (!wedding?.date) {
       toast({
@@ -327,7 +286,7 @@ export default function PublicInvitation() {
               <HStack spacing={4} wrap="wrap" justify="center">
                 <Button
                   colorScheme="green"
-                  size="lg"
+                  size="sm"
                   onClick={() => handleRSVP("attending")}
                   isLoading={rsvpLoading}
                   variant={
@@ -342,7 +301,7 @@ export default function PublicInvitation() {
 
                 <Button
                   colorScheme="yellow"
-                  size="lg"
+                  size="sm"
                   onClick={() => handleRSVP("maybe")}
                   isLoading={rsvpLoading}
                   variant={
@@ -357,7 +316,7 @@ export default function PublicInvitation() {
 
                 <Button
                   colorScheme="red"
-                  size="lg"
+                  size="sm"
                   onClick={() => handleRSVP("declined")}
                   isLoading={rsvpLoading}
                   variant={
