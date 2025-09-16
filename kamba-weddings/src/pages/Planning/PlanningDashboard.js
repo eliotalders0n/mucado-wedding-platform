@@ -135,6 +135,22 @@ export default function PlanningDashboard() {
   const confirmedGuests = dashboardData.guests.filter(
     (guest) => guest.rsvpStatus === "attending"
   ).length;
+  const totalGuestsWithPlusOnes = dashboardData.guests.reduce((total, guest) => {
+    let count = 1; // Main guest
+    if (guest.plusOne) {
+      count += 1; // Plus one guest
+    }
+    return total + count;
+  }, 0);
+  const confirmedGuestsWithPlusOnes = dashboardData.guests
+    .filter((guest) => guest.rsvpStatus === "attending")
+    .reduce((total, guest) => {
+      let count = 1; // Main guest
+      if (guest.plusOne) {
+        count += 1; // Plus one guest
+      }
+      return total + count;
+    }, 0);
 
   const daysUntilWedding = currentWedding?.date
     ? Math.ceil(
@@ -486,10 +502,14 @@ export default function PlanningDashboard() {
                           {dashboardData.guests.length} guests
                         </Badge>
                       </HStack>
-                      <Text fontSize="sm" color="gray.600">
-                        {confirmedGuests} confirmed,{" "}
-                        {dashboardData.guests.length - confirmedGuests} pending
-                      </Text>
+                      <VStack spacing={1} align="start">
+                        <Text fontSize="sm" color="gray.600">
+                          {confirmedGuests} confirmed, {dashboardData.guests.length - confirmedGuests} pending
+                        </Text>
+                        <Text fontSize="xs" color="gray.500">
+                          Expected attendance: {confirmedGuestsWithPlusOnes} people (with plus ones)
+                        </Text>
+                      </VStack>
                       <Progress
                         value={
                           dashboardData.guests.length > 0

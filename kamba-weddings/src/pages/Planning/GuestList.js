@@ -148,11 +148,15 @@ export default function GuestList() {
   }, [currentWedding]);
 
   const totalGuests = guests.length;
+  const totalWithPlusOnes = guests.reduce((total, guest) => {
+    let count = 1; // Main guest
+    if (guest.plusOne) {
+      count += 1; // Plus one guest
+    }
+    return total + count;
+  }, 0);
   const attending = guests.filter((g) => g.rsvpStatus === "attending").length;
-  const declined = guests.filter((g) => g.rsvpStatus === "declined").length;
-  const pending = guests.filter((g) => g.rsvpStatus === "pending").length;
-  const maybe = guests.filter((g) => g.rsvpStatus === "maybe").length;
-  const expectedAttendance = guests
+  const attendingWithPlusOnes = guests
     .filter((g) => g.rsvpStatus === "attending")
     .reduce((total, guest) => {
       let count = 1; // Main guest
@@ -161,9 +165,48 @@ export default function GuestList() {
       }
       return total + count;
     }, 0);
+  const declined = guests.filter((g) => g.rsvpStatus === "declined").length;
+  const declinedWithPlusOnes = guests
+    .filter((g) => g.rsvpStatus === "declined")
+    .reduce((total, guest) => {
+      let count = 1; // Main guest
+      if (guest.plusOne) {
+        count += 1; // Plus one guest
+      }
+      return total + count;
+    }, 0);
+  const pending = guests.filter((g) => g.rsvpStatus === "pending").length;
+  const pendingWithPlusOnes = guests
+    .filter((g) => g.rsvpStatus === "pending")
+    .reduce((total, guest) => {
+      let count = 1; // Main guest
+      if (guest.plusOne) {
+        count += 1; // Plus one guest
+      }
+      return total + count;
+    }, 0);
+  const maybe = guests.filter((g) => g.rsvpStatus === "maybe").length;
+  const maybeWithPlusOnes = guests
+    .filter((g) => g.rsvpStatus === "maybe")
+    .reduce((total, guest) => {
+      let count = 1; // Main guest
+      if (guest.plusOne) {
+        count += 1; // Plus one guest
+      }
+      return total + count;
+    }, 0);
+  const expectedAttendance = attendingWithPlusOnes;
   const rsvpRate =
     totalGuests > 0
       ? Math.round(((attending + declined + maybe) / totalGuests) * 100)
+      : 0;
+  const totalRsvpRate =
+    totalWithPlusOnes > 0
+      ? Math.round(
+          ((attendingWithPlusOnes + declinedWithPlusOnes + maybeWithPlusOnes) /
+            totalWithPlusOnes) *
+            100
+        )
       : 0;
 
   const filteredGuests = guests.filter((guest) => {
@@ -840,26 +883,36 @@ ${body}`;
           </Text>
         </Box>
 
-        <SimpleGrid columns={{ base: 2, md: 5 }} spacing={6}>
+        <SimpleGrid columns={{ base: 2, md: 6 }} spacing={6}>
+          <Stat>
+            <StatLabel>Total Attendees</StatLabel>
+            <StatNumber color="brand.500">{totalWithPlusOnes}</StatNumber>
+            <StatHelpText>Including plus ones</StatHelpText>
+          </Stat>
           <Stat>
             <StatLabel>Total Guests</StatLabel>
             <StatNumber color="brand.500">{totalGuests}</StatNumber>
+            <StatHelpText>Primary guests invited</StatHelpText>
           </Stat>
           <Stat>
             <StatLabel>Attending</StatLabel>
             <StatNumber color="green.500">{attending}</StatNumber>
+            <StatHelpText>{attendingWithPlusOnes} total</StatHelpText>
           </Stat>
           <Stat>
             <StatLabel>Declined</StatLabel>
             <StatNumber color="red.500">{declined}</StatNumber>
+            <StatHelpText>{declinedWithPlusOnes} total</StatHelpText>
           </Stat>
           <Stat>
-            <StatLabel>Pending</StatLabel>
-            <StatNumber color="gray.500">{pending}</StatNumber>
+            <StatLabel>Maybe</StatLabel>
+            <StatNumber color="yellow.500">{maybe}</StatNumber>
+            <StatHelpText>{maybeWithPlusOnes} total</StatHelpText>
           </Stat>
           <Stat>
             <StatLabel>RSVP Rate</StatLabel>
             <StatNumber color="gold.500">{rsvpRate}%</StatNumber>
+            <StatHelpText>Guest responses</StatHelpText>
           </Stat>
         </SimpleGrid>
 
@@ -914,22 +967,42 @@ ${body}`;
               mb={4}
             />
             <SimpleGrid columns={{ base: 2, md: 4 }} spacing={4}>
-              <HStack>
-                <Box w={3} h={3} bg="green.500" rounded="full" />
-                <Text fontSize="sm">{attending} Attending</Text>
-              </HStack>
-              <HStack>
-                <Box w={3} h={3} bg="red.500" rounded="full" />
-                <Text fontSize="sm">{declined} Declined</Text>
-              </HStack>
-              <HStack>
-                <Box w={3} h={3} bg="yellow.500" rounded="full" />
-                <Text fontSize="sm">{maybe} Maybe</Text>
-              </HStack>
-              <HStack>
-                <Box w={3} h={3} bg="gray.400" rounded="full" />
-                <Text fontSize="sm">{pending} Pending</Text>
-              </HStack>
+              <VStack spacing={1}>
+                <HStack>
+                  <Box w={3} h={3} bg="green.500" rounded="full" />
+                  <Text fontSize="sm">{attending} Attending</Text>
+                </HStack>
+                <Text fontSize="xs" color="gray.500">
+                  ({attendingWithPlusOnes} with plus ones)
+                </Text>
+              </VStack>
+              <VStack spacing={1}>
+                <HStack>
+                  <Box w={3} h={3} bg="red.500" rounded="full" />
+                  <Text fontSize="sm">{declined} Declined</Text>
+                </HStack>
+                <Text fontSize="xs" color="gray.500">
+                  ({declinedWithPlusOnes} with plus ones)
+                </Text>
+              </VStack>
+              <VStack spacing={1}>
+                <HStack>
+                  <Box w={3} h={3} bg="yellow.500" rounded="full" />
+                  <Text fontSize="sm">{maybe} Maybe</Text>
+                </HStack>
+                <Text fontSize="xs" color="gray.500">
+                  ({maybeWithPlusOnes} with plus ones)
+                </Text>
+              </VStack>
+              <VStack spacing={1}>
+                <HStack>
+                  <Box w={3} h={3} bg="gray.400" rounded="full" />
+                  <Text fontSize="sm">{pending} Pending</Text>
+                </HStack>
+                <Text fontSize="xs" color="gray.500">
+                  ({pendingWithPlusOnes} with plus ones)
+                </Text>
+              </VStack>
             </SimpleGrid>
           </CardBody>
         </Card>

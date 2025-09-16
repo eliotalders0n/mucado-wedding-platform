@@ -256,116 +256,132 @@ export default function PublicInvitation() {
           {invitationData && (
             <VStack spacing={6} align="center">
               <VStack spacing={3} textAlign="center">
-                <Text fontSize="2xl" fontWeight="600" color="brand.500">
-                  Please Respond
-                </Text>
                 {invitationData.rsvpResponse !== "pending" ? (
-                  <VStack spacing={2}>
-                    <Text fontSize="lg" color="gray.600">
-                      You have responded:{" "}
-                      <Text
-                        as="span"
-                        fontWeight="600"
-                        color="brand.600"
-                        textTransform="capitalize"
-                      >
-                        {invitationData.rsvpResponse}
+                  <VStack spacing={4}>
+                    <Text fontSize="2xl" fontWeight="600" color="brand.500">
+                      RSVP Confirmed
+                    </Text>
+                    <VStack spacing={2}>
+                      <Text fontSize="lg" color="gray.600">
+                        Thank you for your response!
                       </Text>
-                    </Text>
-                    <Text fontSize="sm" color="gray.500">
-                      You can update your response below if needed.
-                    </Text>
+                      <Text
+                        fontSize="xl"
+                        fontWeight="600"
+                        color={
+                          invitationData.rsvpResponse === "attending"
+                            ? "green.600"
+                            : invitationData.rsvpResponse === "declined"
+                            ? "red.600"
+                            : "yellow.600"
+                        }
+                      >
+                        {invitationData.rsvpResponse === "attending"
+                          ? "✓ You'll be there!"
+                          : invitationData.rsvpResponse === "declined"
+                          ? "✗ Unable to attend"
+                          : "? Maybe attending"}
+                      </Text>
+                      <Text fontSize="sm" color="gray.500">
+                        Your response has been recorded. Contact the couple
+                        directly if you need to make changes.
+                      </Text>
+                    </VStack>
                   </VStack>
                 ) : (
-                  <Text fontSize="lg" color="gray.600">
-                    Will you be able to join us on this special day?
-                  </Text>
+                  <VStack spacing={4}>
+                    <Text fontSize="2xl" fontWeight="600" color="brand.500">
+                      Please Respond
+                    </Text>
+                    <VStack spacing={2}>
+                      <Text fontSize="lg" color="gray.600">
+                        Will you be able to join us on this special day?
+                      </Text>
+                      <Text fontSize="sm" color="gray.500" textAlign="center">
+                        Additional resources will be available after you accept
+                        the invitation.
+                      </Text>
+                    </VStack>
+
+                    <HStack spacing={4} wrap="wrap" justify="center">
+                      <Button
+                        colorScheme="green"
+                        size="sm"
+                        onClick={() => handleRSVP("attending")}
+                        isLoading={rsvpLoading}
+                        px={8}
+                      >
+                        ✓ Yes, I'll be there!
+                      </Button>
+
+                      <Button
+                        colorScheme="yellow"
+                        size="sm"
+                        onClick={() => handleRSVP("maybe")}
+                        isLoading={rsvpLoading}
+                        px={8}
+                      >
+                        ? Maybe
+                      </Button>
+
+                      <Button
+                        colorScheme="red"
+                        size="sm"
+                        onClick={() => handleRSVP("declined")}
+                        isLoading={rsvpLoading}
+                        px={8}
+                      >
+                        ✗ Sorry, can't make it
+                      </Button>
+                    </HStack>
+                  </VStack>
                 )}
               </VStack>
-
-              <HStack spacing={4} wrap="wrap" justify="center">
-                <Button
-                  colorScheme="green"
-                  size="sm"
-                  onClick={() => handleRSVP("attending")}
-                  isLoading={rsvpLoading}
-                  variant={
-                    invitationData.rsvpResponse === "attending"
-                      ? "solid"
-                      : "outline"
-                  }
-                  px={8}
-                >
-                  ✓ Yes, I'll be there!
-                </Button>
-
-                <Button
-                  colorScheme="yellow"
-                  size="sm"
-                  onClick={() => handleRSVP("maybe")}
-                  isLoading={rsvpLoading}
-                  variant={
-                    invitationData.rsvpResponse === "maybe"
-                      ? "solid"
-                      : "outline"
-                  }
-                  px={8}
-                >
-                  ? Maybe
-                </Button>
-
-                <Button
-                  colorScheme="red"
-                  size="sm"
-                  onClick={() => handleRSVP("declined")}
-                  isLoading={rsvpLoading}
-                  variant={
-                    invitationData.rsvpResponse === "declined"
-                      ? "solid"
-                      : "outline"
-                  }
-                  px={8}
-                >
-                  ✗ Sorry, can't make it
-                </Button>
-              </HStack>
             </VStack>
           )}
 
-          {/* Action Buttons */}
-          <VStack spacing={4} align="center">
-            <HStack spacing={4} wrap="wrap" justify="center">
-              {wedding?.date && (
-                <Tooltip label="Add to your calendar" hasArrow>
+          {/* Action Buttons - Only show after accepting invitation */}
+          {invitationData?.rsvpResponse === "attending" && (
+            <VStack spacing={4} align="center">
+              <VStack spacing={2} textAlign="center">
+                <Text fontSize="sm" color="gray.600">
+                  Here are some helpful resources for the big day:
+                </Text>
+              </VStack>
+
+              <HStack spacing={4} wrap="wrap" justify="center">
+                {wedding?.date && (
+                  <Tooltip label="Add to your calendar" hasArrow>
+                    <Button
+                      leftIcon={<CalendarIcon />}
+                      colorScheme="gold"
+                      onClick={handleAddToCalendar}
+                      size="sm"
+                    >
+                      Add to Calendar
+                    </Button>
+                  </Tooltip>
+                )}
+              </HStack>
+
+              {wedding?.portalEnabled && (
+                <VStack spacing={2}>
+                  <Text fontSize="sm" color="gray.600" textAlign="center">
+                    Want to see more? Visit the interactive wedding portal:
+                  </Text>
                   <Button
-                    leftIcon={<CalendarIcon />}
-                    colorScheme="gold"
-                    onClick={handleAddToCalendar}
+                    as={RouterLink}
+                    to={`/portal/${wedding.id}`}
+                    colorScheme="elegant"
+                    variant="outline"
                     size="sm"
                   >
-                    Add to Calendar
+                    View Wedding Portal
                   </Button>
-                </Tooltip>
+                </VStack>
               )}
-            </HStack>
-
-            {wedding?.portalEnabled && (
-              <VStack spacing={2}>
-                <Text fontSize="sm" color="gray.600" textAlign="center">
-                  Want to see more? Visit the interactive wedding portal:
-                </Text>
-                <Button
-                  as={RouterLink}
-                  to={`/portal/${wedding.id}`}
-                  colorScheme="elegant"
-                  variant="outline"
-                  size="sm"
-                >
-                  View Wedding Portal
-                </Button>
-              </VStack>
-            )}
-          </VStack>
+            </VStack>
+          )}
 
           {/* Footer */}
           <VStack
