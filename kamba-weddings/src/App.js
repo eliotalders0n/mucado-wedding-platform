@@ -42,7 +42,7 @@ function AppContent() {
           <Route path="/register" element={<Register />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
-          <Route path="/invitation/:weddingId" element={<PublicInvitation />} />
+          <Route path="/invitation/:invitationId" element={<PublicInvitation />} />
           <Route
             path="/planning/*"
             element={

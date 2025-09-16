@@ -289,6 +289,158 @@ export const getGuestByAccessCode = async (weddingId, accessCode) => {
   return querySnapshot.empty ? null : { id: querySnapshot.docs[0].id, ...querySnapshot.docs[0].data() };
 };
 
+// Invitation Management
+export const createInvitation = async (weddingId, guestId, invitationData = {}) => {
+  // Generate unique 8-character invitation code
+  const invitationCode = Math.random().toString(36).substring(2, 10).toUpperCase();
+
+  const invitationRef = await addDoc(collection(db, 'weddings', weddingId, 'invitations'), {
+    guestId,
+    invitationCode,
+    status: 'pending',
+    sentDate: null,
+    deliveredDate: null,
+    openedDate: null,
+    rsvpResponse: 'pending',
+    rsvpDate: null,
+    ...invitationData,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  });
+
+  // Update guest with invitation reference
+  await updateDoc(doc(db, 'weddings', weddingId, 'guests', guestId), {
+    invitationId: invitationRef.id,
+    invitationStatus: 'pending',
+    updatedAt: serverTimestamp()
+  });
+
+  return invitationRef.id;
+};
+
+export const getInvitation = async (weddingId, invitationId) => {
+  const invitationDoc = await getDoc(doc(db, 'weddings', weddingId, 'invitations', invitationId));
+  return invitationDoc.exists() ? { id: invitationDoc.id, ...invitationDoc.data() } : null;
+};
+
+export const getInvitationByCode = async (weddingId, invitationCode) => {
+  const q = query(
+    collection(db, 'weddings', weddingId, 'invitations'),
+    where('invitationCode', '==', invitationCode.toUpperCase())
+  );
+  const querySnapshot = await getDocs(q);
+  return querySnapshot.empty ? null : { id: querySnapshot.docs[0].id, ...querySnapshot.docs[0].data() };
+};
+
+export const getWeddingInvitations = async (weddingId) => {
+  const q = query(
+    collection(db, 'weddings', weddingId, 'invitations'),
+    orderBy('createdAt', 'desc')
+  );
+  const querySnapshot = await getDocs(q);
+  return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+};
+
+export const updateInvitationStatus = async (weddingId, invitationId, status, additionalData = {}) => {
+  const updates = {
+    status,
+    updatedAt: serverTimestamp(),
+    ...additionalData
+  };
+
+  // Add timestamp for specific status changes
+  if (status === 'sent') updates.sentDate = serverTimestamp();
+  if (status === 'delivered') updates.deliveredDate = serverTimestamp();
+  if (status === 'opened') updates.openedDate = serverTimestamp();
+
+  await updateDoc(doc(db, 'weddings', weddingId, 'invitations', invitationId), updates);
+};
+
+export const updateInvitationRSVP = async (weddingId, invitationId, rsvpResponse, additionalData = {}) => {
+  const updates = {
+    rsvpResponse,
+    rsvpDate: serverTimestamp(),
+    status: 'responded',
+    updatedAt: serverTimestamp(),
+    ...additionalData
+  };
+
+  await updateDoc(doc(db, 'weddings', weddingId, 'invitations', invitationId), updates);
+
+  // Also update the guest's RSVP status
+  const invitation = await getDoc(doc(db, 'weddings', weddingId, 'invitations', invitationId));
+  if (invitation.exists()) {
+    const { guestId } = invitation.data();
+    await updateDoc(doc(db, 'weddings', weddingId, 'guests', guestId), {
+      rsvpStatus: rsvpResponse,
+      rsvpDate: serverTimestamp(),
+      invitationStatus: 'responded',
+      updatedAt: serverTimestamp()
+    });
+  }
+};
+
+export const deleteInvitation = async (weddingId, invitationId) => {
+  // Get invitation to find associated guest
+  const invitation = await getDoc(doc(db, 'weddings', weddingId, 'invitations', invitationId));
+  if (invitation.exists()) {
+    const { guestId } = invitation.data();
+
+    // Remove invitation reference from guest
+    await updateDoc(doc(db, 'weddings', weddingId, 'guests', guestId), {
+      invitationId: null,
+      invitationStatus: 'pending',
+      updatedAt: serverTimestamp()
+    });
+  }
+
+  await deleteDoc(doc(db, 'weddings', weddingId, 'invitations', invitationId));
+};
+
+// Get invitation with guest details for public view
+export const getInvitationWithGuest = async (invitationId) => {
+  try {
+    // First, find which wedding collection contains this invitation
+    const weddingsSnapshot = await getDocs(collection(db, 'weddings'));
+
+    for (const weddingDoc of weddingsSnapshot.docs) {
+      const weddingId = weddingDoc.id;
+      const invitationDoc = await getDoc(doc(db, 'weddings', weddingId, 'invitations', invitationId));
+
+      if (invitationDoc.exists()) {
+        const invitationData = { id: invitationDoc.id, ...invitationDoc.data() };
+        const weddingData = { id: weddingDoc.id, ...weddingDoc.data() };
+
+        // Get guest details with error handling
+        let guestData = null;
+        if (invitationData.guestId) {
+          try {
+            const guestDoc = await getDoc(doc(db, 'weddings', weddingId, 'guests', invitationData.guestId));
+            if (guestDoc.exists()) {
+              guestData = { id: guestDoc.id, ...guestDoc.data() };
+            } else {
+              console.warn(`Guest not found for invitation ${invitationId}, guestId: ${invitationData.guestId}`);
+            }
+          } catch (guestError) {
+            console.error(`Error fetching guest for invitation ${invitationId}:`, guestError);
+          }
+        }
+
+        return {
+          invitation: invitationData,
+          wedding: weddingData,
+          guest: guestData
+        };
+      }
+    }
+
+    return null;
+  } catch (error) {
+    console.error('Error in getInvitationWithGuest:', error);
+    throw error;
+  }
+};
+
 // Thank You Notes Management
 export const addThankYouNote = async (weddingId, noteData) => {
   const noteRef = await addDoc(collection(db, 'weddings', weddingId, 'thankYouNotes'), {

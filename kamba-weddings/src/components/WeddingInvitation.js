@@ -34,11 +34,17 @@ const WeddingInvitation = ({
   const accentGold = useColorModeValue("#d4af37", "#f7dd43");
   const borderColor = useColorModeValue("gray.200", "gray.600");
 
-  const portalUrl = wedding?.id ? `${window.location.origin}/portal/${wedding.id}` : "";
-  const invitationUrl = wedding?.id ? `${window.location.origin}/invitation/${wedding.id}` : "";
+  const portalUrl = wedding?.id
+    ? `${window.location.origin}/portal/${wedding.id}`
+    : "";
+  const invitationUrl = wedding?.id
+    ? `${window.location.origin}/invitation/${wedding.id}`
+    : "";
 
-  const { hasCopied: portalCopied, onCopy: copyPortalUrl } = useClipboard(portalUrl);
-  const { hasCopied: invitationCopied, onCopy: copyInvitationUrl } = useClipboard(invitationUrl);
+  const { hasCopied: portalCopied, onCopy: copyPortalUrl } =
+    useClipboard(portalUrl);
+  const { hasCopied: invitationCopied, onCopy: copyInvitationUrl } =
+    useClipboard(invitationUrl);
 
   const handleCopyPortalLink = () => {
     copyPortalUrl();
@@ -66,12 +72,12 @@ const WeddingInvitation = ({
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `${wedding?.couple || 'Wedding'} Invitation`,
-          text: `You're invited to ${wedding?.couple || 'our'} wedding!`,
+          title: `${wedding?.couple || "Wedding"} Invitation`,
+          text: `You're invited to ${wedding?.couple || "our"} wedding!`,
           url: invitationUrl,
         });
       } catch (err) {
-        if (err.name !== 'AbortError') {
+        if (err.name !== "AbortError") {
           handleCopyInvitationLink();
         }
       }
@@ -104,29 +110,35 @@ const WeddingInvitation = ({
     if (!dateString) return null;
     const date = new Date(dateString);
     return {
-      month: date.toLocaleDateString('en-US', { month: 'long' }).toUpperCase(),
+      month: date.toLocaleDateString("en-US", { month: "long" }).toUpperCase(),
       day: date.getDate(),
       year: date.getFullYear(),
-      dayOfWeek: date.toLocaleDateString('en-US', { weekday: 'long' }).toUpperCase(),
-      time: date.toLocaleTimeString('en-US', {
-        hour: 'numeric',
-        minute: '2-digit',
-        hour12: true
-      }).toUpperCase(),
+      dayOfWeek: date
+        .toLocaleDateString("en-US", { weekday: "long" })
+        .toUpperCase(),
+      time: date
+        .toLocaleTimeString("en-US", {
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+        })
+        .toUpperCase(),
     };
   };
 
   const formatTime = (timeString) => {
     if (!timeString) return "14:30 PM";
-    const [hours, minutes] = timeString.split(':');
+    const [hours, minutes] = timeString.split(":");
     const hour = parseInt(hours);
-    const ampm = hour >= 12 ? 'PM' : 'AM';
+    const ampm = hour >= 12 ? "PM" : "AM";
     const displayHour = hour % 12 || 12;
     return `${displayHour}:${minutes} ${ampm}`;
   };
 
   const dateInfo = formatDate(wedding.date);
-  const weddingTime = wedding.time ? formatTime(wedding.time) : dateInfo?.time || "AT 14:30 PM";
+  const weddingTime = wedding.time
+    ? formatTime(wedding.time)
+    : dateInfo?.time || "AT 14:30 PM";
 
   // Extract first names from couple string
   const extractNames = (coupleString) => {
@@ -139,7 +151,8 @@ const WeddingInvitation = ({
     const separatorRegex = /\s*(&|and)\s*/i;
     const parts = cleanString.split(separatorRegex);
 
-    if (parts.length >= 3) { // parts[0] = first person, parts[1] = separator, parts[2] = second person
+    if (parts.length >= 3) {
+      // parts[0] = first person, parts[1] = separator, parts[2] = second person
       const firstPersonName = parts[0].trim();
       const secondPersonName = parts[2].trim();
 
@@ -151,14 +164,14 @@ const WeddingInvitation = ({
     }
 
     // If no separator found, try to split by spaces and make educated guess
-    const names = cleanString.split(/\s+/).filter(name => name.length > 0);
+    const names = cleanString.split(/\s+/).filter((name) => name.length > 0);
 
     // If we have exactly 2 names, assume they're both first names
     // This handles: "John Jane"
     if (names.length === 2) {
       return {
         firstName: names[0],
-        secondName: names[1]
+        secondName: names[1],
       };
     }
 
@@ -167,7 +180,7 @@ const WeddingInvitation = ({
     if (names.length === 3) {
       return {
         firstName: names[0],
-        secondName: names[2] // Use the last name as the second person
+        secondName: names[2], // Use the last name as the second person
       };
     }
 
@@ -177,7 +190,7 @@ const WeddingInvitation = ({
       const midpoint = Math.floor(names.length / 2);
       return {
         firstName: names[0], // First name of first person
-        secondName: names[midpoint] // First name of second person
+        secondName: names[midpoint], // First name of second person
       };
     }
 
@@ -185,7 +198,7 @@ const WeddingInvitation = ({
     if (names.length === 1) {
       return {
         firstName: names[0],
-        secondName: "Partner"
+        secondName: "Partner",
       };
     }
 
@@ -314,10 +327,18 @@ const WeddingInvitation = ({
 
           {/* Invitation Text */}
           <VStack spacing={1}>
-            <Text fontSize={{ base: "md", md: "lg" }} color={textSecondary} lineHeight="1.6">
+            <Text
+              fontSize={{ base: "md", md: "lg" }}
+              color={textSecondary}
+              lineHeight="1.6"
+            >
               Together with their families invite you
             </Text>
-            <Text fontSize={{ base: "md", md: "lg" }} color={textSecondary} lineHeight="1.6">
+            <Text
+              fontSize={{ base: "md", md: "lg" }}
+              color={textSecondary}
+              lineHeight="1.6"
+            >
               to their wedding ceremony.
             </Text>
           </VStack>
@@ -431,18 +452,24 @@ const WeddingInvitation = ({
 
               {wedding.rsvpDate && (
                 <Text fontSize="sm" color={textSecondary}>
-                  Please respond by {new Date(wedding.rsvpDate).toLocaleDateString('en-US', {
-                    month: 'long',
-                    day: 'numeric',
-                    year: 'numeric'
+                  Please respond by{" "}
+                  {new Date(wedding.rsvpDate).toLocaleDateString("en-US", {
+                    month: "long",
+                    day: "numeric",
+                    year: "numeric",
                   })}
                 </Text>
               )}
 
               {wedding.rsvpContact && (
                 <VStack spacing={1}>
-                  {wedding.rsvpContact.split(',').map((contact, index) => (
-                    <Text key={index} fontSize="sm" color={textSecondary} fontWeight="500">
+                  {wedding.rsvpContact.split(",").map((contact, index) => (
+                    <Text
+                      key={index}
+                      fontSize="sm"
+                      color={textSecondary}
+                      fontWeight="500"
+                    >
                       {contact.trim()}
                     </Text>
                   ))}
@@ -451,7 +478,7 @@ const WeddingInvitation = ({
             </VStack>
           )}
 
-          {/* Portal Link */}
+          {/* Portal Link
           {showPortalLink && portalUrl && !isPreview && (
             <VStack spacing={3}>
               <Badge colorScheme="brand" fontSize="xs" px={3} py={1} rounded="full">
@@ -488,9 +515,9 @@ const WeddingInvitation = ({
                 Share photos, view timeline updates, and celebrate together through our interactive wedding portal
               </Text>
             </VStack>
-          )}
+          )} */}
 
-          {/* Share Invitation Link */}
+          {/* Share Invitation Link
           {showShareLink && invitationUrl && (
             <VStack spacing={3}>
               <Badge colorScheme="gold" fontSize="xs" px={3} py={1} rounded="full">
@@ -526,7 +553,7 @@ const WeddingInvitation = ({
                 Share this beautiful invitation with friends and family
               </Text>
             </VStack>
-          )}
+          )} */}
         </VStack>
       </CardBody>
 

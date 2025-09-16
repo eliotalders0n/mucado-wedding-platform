@@ -17,48 +17,114 @@ import {
 } from "@chakra-ui/react";
 import { useParams, Link as RouterLink } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "../firebase/config";
+import {
+  getInvitationWithGuest,
+  updateInvitationRSVP,
+  updateInvitationStatus,
+} from "../firebase/firestore";
 import WeddingInvitation from "../components/WeddingInvitation";
 import { CalendarIcon } from "@chakra-ui/icons";
 
 export default function PublicInvitation() {
-  const { weddingId } = useParams();
+  const { invitationId } = useParams();
+  const [invitationData, setInvitationData] = useState(null);
   const [wedding, setWedding] = useState(null);
+  const [guest, setGuest] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [rsvpLoading, setRsvpLoading] = useState(false);
   const [error, setError] = useState(null);
   const toast = useToast();
 
   const bgColor = useColorModeValue("gray.50", "gray.900");
 
   useEffect(() => {
-    const fetchWedding = async () => {
-      if (!weddingId) {
-        setError("No wedding ID provided");
+    const fetchInvitation = async () => {
+      if (!invitationId) {
+        setError("No invitation ID provided");
         setLoading(false);
         return;
       }
 
       try {
         setLoading(true);
-        const weddingDoc = await getDoc(doc(db, "weddings", weddingId));
+        const data = await getInvitationWithGuest(invitationId);
 
-        if (weddingDoc.exists()) {
-          const weddingData = { id: weddingDoc.id, ...weddingDoc.data() };
-          setWedding(weddingData);
+        if (data) {
+          setInvitationData(data.invitation);
+          setWedding(data.wedding);
+          setGuest(data.guest);
+
+          // Log warning if guest data is missing but continue
+          if (!data.guest) {
+            console.warn(`Guest data not found for invitation ${invitationId}`);
+          }
+
+          // Mark invitation as opened if not already
+          if (
+            data.invitation.status !== "opened" &&
+            data.invitation.status !== "responded"
+          ) {
+            await updateInvitationStatus(
+              data.wedding.id,
+              invitationId,
+              "opened"
+            );
+            setInvitationData((prev) => ({ ...prev, status: "opened" }));
+          }
         } else {
           setError("Wedding invitation not found");
         }
       } catch (err) {
-        console.error("Error fetching wedding:", err);
+        console.error("Error fetching invitation:", err);
         setError("Failed to load wedding invitation");
       } finally {
         setLoading(false);
       }
     };
 
-    fetchWedding();
-  }, [weddingId]);
+    fetchInvitation();
+  }, [invitationId]);
+
+  // Handle RSVP response
+  const handleRSVP = async (response) => {
+    if (!invitationData || !wedding) return;
+
+    try {
+      setRsvpLoading(true);
+      await updateInvitationRSVP(wedding.id, invitationId, response);
+
+      setInvitationData((prev) => ({
+        ...prev,
+        rsvpResponse: response,
+        status: "responded",
+      }));
+
+      toast({
+        title: "RSVP Updated!",
+        description: `Thank you for letting us know you will be ${
+          response === "attending"
+            ? "attending"
+            : response === "declined"
+            ? "unable to attend"
+            : "possibly attending"
+        }.`,
+        status: "success",
+        duration: 5000,
+        isClosable: true,
+      });
+    } catch (err) {
+      console.error("Error updating RSVP:", err);
+      toast({
+        title: "Error updating RSVP",
+        description: "Please try again later.",
+        status: "error",
+        duration: 3000,
+        isClosable: true,
+      });
+    } finally {
+      setRsvpLoading(false);
+    }
+  };
 
   // const handleShareInvitation = async () => {
   //   const invitationUrl = window.location.href;
@@ -197,11 +263,23 @@ export default function PublicInvitation() {
             >
               WEDDING INVITATION
             </Badge>
-            <Text color="gray.600" fontSize="lg" maxW="2xl">
-              You have received a beautiful wedding invitation.
-              {wedding?.couple &&
-                ` ${wedding.couple} would love for you to join their special day!`}
-            </Text>
+            {guest?.name ? (
+              <VStack spacing={2}>
+                <Text color="gray.800" fontSize="xl" fontWeight="600">
+                  Dear {guest.name},
+                </Text>
+                <Text color="gray.600" fontSize="lg" maxW="2xl">
+                  {wedding?.couple} cordially invite you to celebrate their
+                  special day!
+                </Text>
+              </VStack>
+            ) : (
+              <Text color="gray.600" fontSize="lg" maxW="2xl">
+                You have received a beautiful wedding invitation.
+                {wedding?.couple &&
+                  ` ${wedding.couple} would love for you to join their special day!`}
+              </Text>
+            )}
           </VStack>
 
           {/* Invitation Display */}
@@ -215,32 +293,89 @@ export default function PublicInvitation() {
             />
           </Box>
 
+          {/* RSVP Section */}
+          {invitationData && (
+            <VStack spacing={6} align="center">
+              <VStack spacing={3} textAlign="center">
+                <Text fontSize="2xl" fontWeight="600" color="brand.500">
+                  Please Respond
+                </Text>
+                {invitationData.rsvpResponse !== "pending" ? (
+                  <VStack spacing={2}>
+                    <Text fontSize="lg" color="gray.600">
+                      You have responded:{" "}
+                      <Text
+                        as="span"
+                        fontWeight="600"
+                        color="brand.600"
+                        textTransform="capitalize"
+                      >
+                        {invitationData.rsvpResponse}
+                      </Text>
+                    </Text>
+                    <Text fontSize="sm" color="gray.500">
+                      You can update your response below if needed.
+                    </Text>
+                  </VStack>
+                ) : (
+                  <Text fontSize="lg" color="gray.600">
+                    Will you be able to join us on this special day?
+                  </Text>
+                )}
+              </VStack>
+
+              <HStack spacing={4} wrap="wrap" justify="center">
+                <Button
+                  colorScheme="green"
+                  size="lg"
+                  onClick={() => handleRSVP("attending")}
+                  isLoading={rsvpLoading}
+                  variant={
+                    invitationData.rsvpResponse === "attending"
+                      ? "solid"
+                      : "outline"
+                  }
+                  px={8}
+                >
+                  ✓ Yes, I'll be there!
+                </Button>
+
+                <Button
+                  colorScheme="yellow"
+                  size="lg"
+                  onClick={() => handleRSVP("maybe")}
+                  isLoading={rsvpLoading}
+                  variant={
+                    invitationData.rsvpResponse === "maybe"
+                      ? "solid"
+                      : "outline"
+                  }
+                  px={8}
+                >
+                  ? Maybe
+                </Button>
+
+                <Button
+                  colorScheme="red"
+                  size="lg"
+                  onClick={() => handleRSVP("declined")}
+                  isLoading={rsvpLoading}
+                  variant={
+                    invitationData.rsvpResponse === "declined"
+                      ? "solid"
+                      : "outline"
+                  }
+                  px={8}
+                >
+                  ✗ Sorry, can't make it
+                </Button>
+              </HStack>
+            </VStack>
+          )}
+
           {/* Action Buttons */}
           <VStack spacing={4} align="center">
             <HStack spacing={4} wrap="wrap" justify="center">
-              {/* <Tooltip label="Share this invitation" hasArrow>
-                <Button
-                  leftIcon={<ExternalLinkIcon />}
-                  colorScheme="brand"
-                  onClick={handleShareInvitation}
-                  size="sm"
-                >
-                  Share Invitation
-                </Button>
-              </Tooltip> */}
-              {/* 
-              <Tooltip label="Copy invitation link" hasArrow>
-                <Button
-                  leftIcon={<CopyIcon />}
-                  variant="outline"
-                  colorScheme="brand"
-                  onClick={handleCopyLink}
-                  size="sm"
-                >
-                  Copy Link
-                </Button>
-              </Tooltip> */}
-
               {wedding?.date && (
                 <Tooltip label="Add to your calendar" hasArrow>
                   <Button
