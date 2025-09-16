@@ -26,6 +26,9 @@ import {
   CalendarIcon,
   LinkIcon,
   ArrowForwardIcon,
+  CheckIcon,
+  LockIcon,
+  UnlockIcon,
 } from "@chakra-ui/icons";
 import { Link as RouterLink } from "react-router-dom";
 import {
@@ -56,6 +59,57 @@ const features = [
     title: "Wedding Memory Albums",
     text: "Curated post-wedding albums and thank-you notes powered by technology.",
     icon: CheckCircleIcon,
+  },
+];
+
+const pricingPlans = [
+  {
+    name: "Starter",
+    price: "K1,000",
+    description: "Perfect for couples starting their wedding journey",
+    features: [
+      "Planning Dashboard Access",
+      "Basic Checklist Management",
+      "Budget Tracking Tools",
+      "Guest List Management",
+      "Mobile-Responsive Design",
+    ],
+    icon: SettingsIcon,
+    colorScheme: "gray",
+    popular: false,
+  },
+  {
+    name: "Basic",
+    price: "K2,500",
+    description: "Enhanced planning with beautiful wedding cards",
+    features: [
+      "Everything in Starter",
+      "Custom Wedding Cards",
+      "Digital Invitations",
+      "RSVP Management",
+      "Advanced Task Categories",
+      "Budget Analytics",
+    ],
+    icon: StarIcon,
+    colorScheme: "brand",
+    popular: true,
+  },
+  {
+    name: "Pro",
+    price: "K3,200",
+    description: "The complete wedding experience with guest portal",
+    features: [
+      "Everything in Basic",
+      "Interactive Guest Portal",
+      "Real-Time Photo Sharing",
+      "QR Code Access",
+      "Live Timeline Updates",
+      "Auto-Generated Albums",
+      "Priority Support",
+    ],
+    icon: UnlockIcon,
+    colorScheme: "gold",
+    popular: false,
   },
 ];
 
@@ -181,6 +235,133 @@ const TestimonialCard = ({ testimonial }) => (
         >
           "{testimonial.content}"
         </Text>
+      </VStack>
+    </CardBody>
+  </Card>
+);
+
+const PricingCard = ({ plan }) => (
+  <Card
+    shadow={{ base: "lg", md: "xl" }}
+    rounded="2xl"
+    position="relative"
+    overflow="hidden"
+    border="2px solid"
+    borderColor={plan.popular ? `${plan.colorScheme}.400` : "gray.200"}
+    _hover={{
+      transform: "translateY(-8px)",
+      shadow: "2xl",
+      borderColor: `${plan.colorScheme}.500`,
+    }}
+    transition="all 0.4s ease"
+    cursor="pointer"
+  >
+    {plan.popular && (
+      <Box
+        position="absolute"
+        top="0"
+        left="50%"
+        transform="translateX(-50%)"
+        bg={`${plan.colorScheme}.500`}
+        color="white"
+        px={4}
+        py={1}
+        borderRadius="0 0 10px 10px"
+        fontSize="sm"
+        fontWeight="bold"
+        zIndex={1}
+      >
+        MOST POPULAR
+      </Box>
+    )}
+
+    <CardBody
+      p={{ base: 6, md: 8 }}
+      pt={plan.popular ? 12 : { base: 6, md: 8 }}
+    >
+      <VStack spacing={{ base: 4, md: 6 }} align="stretch">
+        <VStack spacing={{ base: 2, md: 3 }} textAlign="center">
+          <Flex
+            w={16}
+            h={16}
+            align="center"
+            justify="center"
+            color="white"
+            rounded="full"
+            bg={`${plan.colorScheme}.500`}
+            mb={2}
+            mt={2}
+            mx="auto"
+            _groupHover={{ bg: `${plan.colorScheme}.600` }}
+            transition="all 0.3s ease"
+          >
+            <Icon as={plan.icon} boxSize={8} />
+          </Flex>
+
+          <Heading
+            fontSize={{ base: "xl", md: "2xl" }}
+            color={`${plan.colorScheme}.600`}
+            fontWeight="bold"
+          >
+            {plan.name}
+          </Heading>
+
+          <Text
+            fontSize={{ base: "3xl", md: "4xl" }}
+            fontWeight="bold"
+            color="gray.900"
+            lineHeight={1}
+          >
+            {plan.price}
+          </Text>
+
+          <Text
+            color="gray.600"
+            fontSize={{ base: "sm", md: "md" }}
+            textAlign="center"
+            lineHeight={1.5}
+          >
+            {plan.description}
+          </Text>
+        </VStack>
+
+        <VStack spacing={3} align="stretch">
+          {plan.features.map((feature, index) => (
+            <HStack key={index} spacing={3}>
+              <Icon
+                as={CheckIcon}
+                color={`${plan.colorScheme}.500`}
+                boxSize={5}
+                flexShrink={0}
+              />
+              <Text
+                fontSize={{ base: "sm", md: "md" }}
+                color="gray.700"
+                lineHeight={1.5}
+              >
+                {feature}
+              </Text>
+            </HStack>
+          ))}
+        </VStack>
+
+        <Button
+          as={RouterLink}
+          to="/register"
+          colorScheme={plan.colorScheme}
+          size={{ base: "md", md: "lg" }}
+          fontSize={{ base: "md", md: "lg" }}
+          py={{ base: 6, md: 7 }}
+          mt={{ base: 4, md: 6 }}
+          variant={plan.popular ? "solid" : "outline"}
+          _hover={{
+            transform: "translateY(-2px)",
+            shadow: "lg",
+          }}
+          transition="all 0.3s ease"
+        >
+          Get Started
+        </Button>
       </VStack>
     </CardBody>
   </Card>
@@ -446,6 +627,69 @@ export default function Home() {
         </Container>
       </Box>
 
+      {/* Pricing Section - Mobile Optimized */}
+      <Box py={{ base: 12, md: 20 }}>
+        <Container maxW={"7xl"} px={{ base: 4, md: 8 }}>
+          <Stack
+            spacing={{ base: 3, md: 4 }}
+            as={Container}
+            maxW={"4xl"}
+            textAlign={"center"}
+            mb={{ base: 8, md: 12 }}
+          >
+            <Heading
+              fontSize={{ base: "2xl", md: "3xl", lg: "4xl" }}
+              color={"brand.500"}
+              fontWeight="bold"
+            >
+              Choose Your Perfect Wedding Package
+            </Heading>
+            <Text
+              color={"gray.600"}
+              fontSize={{ base: "lg", md: "xl" }}
+              lineHeight={1.6}
+              maxW="3xl"
+              mx="auto"
+            >
+              From essential planning tools to our revolutionary guest portal
+              experience, find the perfect package for your dream wedding.
+            </Text>
+          </Stack>
+
+          <SimpleGrid
+            columns={{ base: 1, md: 3 }}
+            spacing={{ base: 8, md: 6, lg: 8 }}
+            maxW="6xl"
+            mx="auto"
+          >
+            {pricingPlans.map((plan) => (
+              <PricingCard key={plan.name} plan={plan} />
+            ))}
+          </SimpleGrid>
+
+          <VStack
+            spacing={{ base: 4, md: 6 }}
+            mt={{ base: 8, md: 12 }}
+            textAlign="center"
+          >
+            <Text
+              fontSize={{ base: "md", md: "lg" }}
+              color="gray.600"
+              maxW="2xl"
+              mx="auto"
+              lineHeight={1.6}
+            >
+              All packages include mobile-optimized design, secure data storage,
+              and professional customer support from the Kamba Weddings team.
+            </Text>
+            <HStack spacing={{ base: 2, md: 4 }} color="gray.500" fontSize="sm">
+              <Text>✓ No setup fees</Text>
+              <Text>✓ Cancel anytime</Text>
+            </HStack>
+          </VStack>
+        </Container>
+      </Box>
+
       {/* Enhanced Portal Hero Section - Mobile Optimized */}
       <Box
         bg="gradient-to-br from-brand.50 via-gold.25 to-elegant.50"
@@ -701,22 +945,6 @@ export default function Home() {
             >
               <Button
                 as={RouterLink}
-                to={portalWeddingId ? `/portal/${portalWeddingId}` : "#"}
-                colorScheme="brand"
-                size={{ base: "lg", md: "xl" }}
-                px={{ base: 8, md: 12 }}
-                py={{ base: 6, md: 8 }}
-                fontSize={{ base: "lg", md: "xl" }}
-                rightIcon={<ArrowForwardIcon />}
-                isDisabled={!portalWeddingId}
-                _hover={{ transform: "translateY(-3px)", boxShadow: "2xl" }}
-                transition="all 0.3s ease"
-                w={{ base: "full", sm: "auto" }}
-              >
-                Guest-erience
-              </Button>
-              <Button
-                as={RouterLink}
                 to="/register"
                 variant="outline"
                 colorScheme="brand"
@@ -725,11 +953,15 @@ export default function Home() {
                 py={{ base: 6, md: 8 }}
                 fontSize={{ base: "lg", md: "xl" }}
                 border="3px solid"
-                _hover={{ bg: "brand.50", transform: "translateY(-3px)" }}
+                _hover={{
+                  bg: "blackAlpha.900",
+                  color: "white",
+                  transform: "translateY(-3px)",
+                }}
                 transition="all 0.3s ease"
                 w={{ base: "full", sm: "auto" }}
               >
-                Start Your Wedding Portal
+                Start Your Wedding Journey
               </Button>
             </Stack>
           </VStack>
