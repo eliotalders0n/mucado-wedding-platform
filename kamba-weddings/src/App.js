@@ -24,6 +24,7 @@ import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { WeddingProvider } from "./contexts/WeddingContext";
 import { GuestAuthProvider } from "./contexts/GuestAuthContext";
 import ProtectedRoute from "./components/ProtectedRoute";
+import AdminRoutes from "./pages/Admin";
 
 function AppContent() {
   const { currentUser } = useAuth();
@@ -33,7 +34,13 @@ function AppContent() {
   const isPortalPage = location.pathname.startsWith("/portal");
   const isInvitationPage = location.pathname.startsWith("/invitation");
   const isProjectionPage = location.pathname.startsWith("/projection");
-  const showNav = (!currentUser || !isPlanningPage) && !isPortalPage && !isInvitationPage && !isProjectionPage;
+  const isAdminPage = location.pathname.startsWith("/admin");
+  const showNav =
+    (!currentUser || !isPlanningPage) &&
+    !isPortalPage &&
+    !isInvitationPage &&
+    !isProjectionPage &&
+    !isAdminPage;
 
   return (
     <Box minHeight="100vh" display="flex" flexDirection="column">
@@ -45,7 +52,10 @@ function AppContent() {
           <Route path="/register" element={<Register />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
-          <Route path="/invitation/:invitationId" element={<PublicInvitation />} />
+          <Route
+            path="/invitation/:invitationId"
+            element={<PublicInvitation />}
+          />
           <Route path="/projection" element={<Projection />} />
           <Route path="/projection-guide" element={<ProjectionGuide />} />
           <Route
@@ -53,6 +63,14 @@ function AppContent() {
             element={
               <ProtectedRoute>
                 <Planning />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/*"
+            element={
+              <ProtectedRoute>
+                <AdminRoutes />
               </ProtectedRoute>
             }
           />

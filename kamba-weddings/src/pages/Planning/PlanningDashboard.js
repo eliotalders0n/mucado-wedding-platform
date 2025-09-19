@@ -74,7 +74,6 @@ export default function PlanningDashboard() {
     venue: "",
     address: "",
     time: "",
-    description: "",
     totalBudget: 0,
     rsvpDate: "",
     rsvpContact: "",
@@ -135,13 +134,16 @@ export default function PlanningDashboard() {
   const confirmedGuests = dashboardData.guests.filter(
     (guest) => guest.rsvpStatus === "attending"
   ).length;
-  const totalGuestsWithPlusOnes = dashboardData.guests.reduce((total, guest) => {
-    let count = 1; // Main guest
-    if (guest.plusOne) {
-      count += 1; // Plus one guest
-    }
-    return total + count;
-  }, 0);
+  const totalGuestsWithPlusOnes = dashboardData.guests.reduce(
+    (total, guest) => {
+      let count = 1; // Main guest
+      if (guest.plusOne) {
+        count += 1; // Plus one guest
+      }
+      return total + count;
+    },
+    0
+  );
   const confirmedGuestsWithPlusOnes = dashboardData.guests
     .filter((guest) => guest.rsvpStatus === "attending")
     .reduce((total, guest) => {
@@ -170,7 +172,6 @@ export default function PlanningDashboard() {
         venue: currentWedding.venue || "",
         address: currentWedding.address || "",
         time: currentWedding.time || "",
-        description: currentWedding.description || "",
         totalBudget: currentWedding.totalBudget || 0,
         rsvpDate: currentWedding.rsvpDate || "",
         rsvpContact: currentWedding.rsvpContact || "",
@@ -192,7 +193,6 @@ export default function PlanningDashboard() {
         venue: editDetails.venue.trim(),
         address: editDetails.address.trim(),
         time: editDetails.time,
-        description: editDetails.description.trim(),
         totalBudget: parseFloat(editDetails.totalBudget) || 0,
         rsvpDate: editDetails.rsvpDate,
         rsvpContact: editDetails.rsvpContact.trim(),
@@ -347,23 +347,6 @@ export default function PlanningDashboard() {
                       </Text>
                     </VStack>
                   </SimpleGrid>
-                  {currentWedding?.description && (
-                    <>
-                      <Divider my={4} />
-                      <VStack align="start" spacing={2}>
-                        <Text
-                          fontSize="sm"
-                          fontWeight="semibold"
-                          color="gray.700"
-                        >
-                          Description
-                        </Text>
-                        <Text fontSize="md" color="gray.600" lineHeight="1.6">
-                          {currentWedding.description}
-                        </Text>
-                      </VStack>
-                    </>
-                  )}
                 </CardBody>
               </Card>
             </SimpleGrid>
@@ -504,10 +487,13 @@ export default function PlanningDashboard() {
                       </HStack>
                       <VStack spacing={1} align="start">
                         <Text fontSize="sm" color="gray.600">
-                          {confirmedGuests} confirmed, {dashboardData.guests.length - confirmedGuests} pending
+                          {confirmedGuests} confirmed,{" "}
+                          {dashboardData.guests.length - confirmedGuests}{" "}
+                          pending
                         </Text>
                         <Text fontSize="xs" color="gray.500">
-                          Expected attendance: {confirmedGuestsWithPlusOnes} people (with plus ones)
+                          Expected attendance: {confirmedGuestsWithPlusOnes}{" "}
+                          people (with plus ones)
                         </Text>
                       </VStack>
                       <Progress
@@ -860,23 +846,6 @@ export default function PlanningDashboard() {
                   }
                   placeholder="e.g., Mrs Kasanda 0977851254, Mr Hosea Chishala 0977248961"
                   rows={2}
-                  bg="white"
-                  resize="vertical"
-                />
-              </FormControl>
-
-              <FormControl>
-                <FormLabel fontWeight="semibold">Wedding Description</FormLabel>
-                <Textarea
-                  value={editDetails.description}
-                  onChange={(e) =>
-                    setEditDetails((prev) => ({
-                      ...prev,
-                      description: e.target.value,
-                    }))
-                  }
-                  placeholder="Share details about your special day..."
-                  rows={3}
                   bg="white"
                   resize="vertical"
                 />
