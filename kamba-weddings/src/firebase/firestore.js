@@ -198,6 +198,15 @@ export const updateUserProfile = async (userId, updates) => {
   });
 };
 
+// Delete wedding (admin function)
+export const deleteWedding = async (weddingId) => {
+  // Note: This is a simplified deletion. In production, you'd want to:
+  // 1. Delete all subcollections (tasks, budget, guests, photos, etc.)
+  // 2. Handle file storage cleanup
+  // 3. Log the deletion for audit purposes
+  await deleteDoc(doc(db, 'weddings', weddingId));
+};
+
 // Photo Management
 export const addPhoto = async (weddingId, photoData) => {
   const photoRef = await addDoc(collection(db, 'weddings', weddingId, 'photos'), {

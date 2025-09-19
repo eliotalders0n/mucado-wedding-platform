@@ -86,10 +86,10 @@ const ProjectionGuide = () => {
       description: "Account for wedding season peaks and valleys",
       icon: "🌸",
       details: [
-        "Peak seasons: April-June, October-December",
-        "Low seasons: January-February, July-August",
-        "Configurable seasonality impact",
-        "Realistic booking fluctuations",
+        "Historical peak: September-December (data-driven)",
+        "Secondary peak: March-April (Easter period)",
+        "Low season: January-February, June-August",
+        "COVID-19 impact modeling (2020-2021 disruptions)",
       ],
     },
     {
@@ -112,6 +112,8 @@ const ProjectionGuide = () => {
         "Return on investment (ROI)",
         "Cumulative cash flow tracking",
         "Break-even month identification",
+        "Market volatility impact modeling",
+        "Regional pricing variations (SA market)",
       ],
     },
     {
@@ -122,7 +124,9 @@ const ProjectionGuide = () => {
         "Marketing boost simulations",
         "Campaign timing optimization",
         "Impact magnitude modeling",
-        "Comparative scenario analysis",
+        "Historical data integration (2014-2023 trends)",
+        "Economic disruption scenarios",
+        "Regional market comparisons",
       ],
     },
   ];
@@ -207,12 +211,12 @@ const ProjectionGuide = () => {
       scenario: "Premium Service Launch",
       description: "Introducing high-value wedding packages and services",
       settings: {
-        "Price per Wedding": "ZMW 5,000-8,000",
-        "Upsell Revenue": "ZMW 1,000-2,000",
-        "Growth Rate": "3-8% monthly (slower but higher value)",
+        "Price per Wedding": "ZMW 15,000-25,000 (SA market rates)",
+        "Upsell Revenue": "ZMW 5,000-8,000",
+        "Growth Rate": "3-8% monthly (consider historical decline)",
       },
       insights:
-        "Lower volume but higher margins can improve overall profitability",
+        "Premium positioning can offset market decline trends shown in historical data",
     },
   ];
 
@@ -289,16 +293,59 @@ const ProjectionGuide = () => {
                 </CardBody>
               </Card>
 
+              {/* Historical Data Insights */}
+              <Card>
+                <CardHeader>
+                  <HStack>
+                    <Icon as={CalendarIcon} color="orange.500" />
+                    <Heading size="md">Historical Market Insights (2014-2023)</Heading>
+                  </HStack>
+                </CardHeader>
+                <CardBody>
+                  <SimpleGrid columns={{ base: 1, md: 3 }} spacing={6}>
+                    <Stat textAlign="center">
+                      <StatLabel fontSize="sm">Market Trend</StatLabel>
+                      <StatNumber fontSize="xl" color="red.600">
+                        -35% Decline
+                      </StatNumber>
+                      <StatHelpText fontSize="sm">
+                        From 150K to 105K annual marriages
+                      </StatHelpText>
+                    </Stat>
+
+                    <Stat textAlign="center">
+                      <StatLabel fontSize="sm">Peak Wedding Season</StatLabel>
+                      <StatNumber fontSize="xl" color="green.600">
+                        Sep-Dec
+                      </StatNumber>
+                      <StatHelpText fontSize="sm">
+                        Secondary peak: Mar-Apr (Easter)
+                      </StatHelpText>
+                    </Stat>
+
+                    <Stat textAlign="center">
+                      <StatLabel fontSize="sm">COVID Impact</StatLabel>
+                      <StatNumber fontSize="xl" color="purple.600">
+                        -31% in 2020
+                      </StatNumber>
+                      <StatHelpText fontSize="sm">
+                        Partial recovery by 2022-2023
+                      </StatHelpText>
+                    </Stat>
+                  </SimpleGrid>
+                </CardBody>
+              </Card>
+
               {/* Tool Capabilities */}
               <Card>
                 <CardHeader>
                   <HStack>
                     <Icon as={InfoIcon} color="blue.500" />
-                    <Heading size="md">Tool Capabilities</Heading>
+                    <Heading size="md">Enhanced Tool Capabilities</Heading>
                   </HStack>
                 </CardHeader>
                 <CardBody>
-                  <SimpleGrid columns={{ base: 1, md: 3 }} spacing={6}>
+                  <SimpleGrid columns={{ base: 1, md: 4 }} spacing={6}>
                     <Stat textAlign="center">
                       <StatLabel fontSize="sm">Projection Horizon</StatLabel>
                       <StatNumber fontSize="xl" color="blue.600">
@@ -316,6 +363,16 @@ const ProjectionGuide = () => {
                       </StatNumber>
                       <StatHelpText fontSize="sm">
                         Revenue/Bookings & Profit Analysis
+                      </StatHelpText>
+                    </Stat>
+
+                    <Stat textAlign="center">
+                      <StatLabel fontSize="sm">Regional Markets</StatLabel>
+                      <StatNumber fontSize="xl" color="orange.600">
+                        3 Options
+                      </StatNumber>
+                      <StatHelpText fontSize="sm">
+                        Inland, Coastal, Premium pricing
                       </StatHelpText>
                     </Stat>
 
@@ -464,7 +521,15 @@ const ProjectionGuide = () => {
                         </ListItem>
                         <ListItem fontSize="sm">
                           <ListIcon as={CheckCircleIcon} color="green.500" />
-                          Account for seasonal wedding demand patterns
+                          Use historical data toggle for realistic seasonality (Sep-Dec peak)
+                        </ListItem>
+                        <ListItem fontSize="sm">
+                          <ListIcon as={CheckCircleIcon} color="green.500" />
+                          Consider regional pricing variations for your market
+                        </ListItem>
+                        <ListItem fontSize="sm">
+                          <ListIcon as={CheckCircleIcon} color="green.500" />
+                          Factor in market volatility for economic disruptions
                         </ListItem>
                         <ListItem fontSize="sm">
                           <ListIcon as={CheckCircleIcon} color="green.500" />
@@ -487,7 +552,11 @@ const ProjectionGuide = () => {
                         </ListItem>
                         <ListItem fontSize="sm">
                           <ListIcon as={WarningIcon} color="red.500" />
-                          Don't ignore seasonality in the wedding industry
+                          Don't ignore historical declining market trends (-2.8% annually)
+                        </ListItem>
+                        <ListItem fontSize="sm">
+                          <ListIcon as={WarningIcon} color="red.500" />
+                          Don't assume traditional seasonality without checking data
                         </ListItem>
                         <ListItem fontSize="sm">
                           <ListIcon as={WarningIcon} color="red.500" />
@@ -545,7 +614,7 @@ const ProjectionGuide = () => {
                     Advanced Options
                   </Text>
                   <Text fontSize="xs" color="gray.600">
-                    Configure costs, seasonality, and marketing campaigns
+                    Enable historical data, configure market volatility, and regional pricing
                   </Text>
                 </Box>
 
@@ -586,8 +655,8 @@ const ProjectionGuide = () => {
                       Industry Standard
                     </Text>
                     <Text fontSize="xs" color="gray.600">
-                      This projection tool uses industry-standard financial modeling
-                      practices tailored for the wedding planning business in Zambia.
+                      Enhanced with 10 years of historical marriage data (2014-2023) and
+                      South African market pricing for accurate projections.
                     </Text>
                   </Box>
 

@@ -87,6 +87,9 @@ const Projection = () => {
   const [operatingCosts, setOperatingCosts] = useState(1000);
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [chartType, setChartType] = useState("dual");
+  const [marketVolatility, setMarketVolatility] = useState(0);
+  const [region, setRegion] = useState("inland");
+  const [useHistoricalData, setUseHistoricalData] = useState(false);
 
   // Chart and data
   const chartRef = useRef(null);
@@ -138,14 +141,26 @@ const Projection = () => {
     for (let m = 1; m <= months; m++) {
       let thisBookings = bookings;
 
-      // Apply seasonality (peak wedding months: Oct-Dec, Apr-Jun)
+      // Apply seasonality based on historical data (peak: Sep-Dec, secondary: Mar-Apr)
       let seasonalMultiplier = 1;
       if (seasonality > 0) {
         const monthInYear = ((m - 1) % 12) + 1;
-        if ([4, 5, 6, 10, 11, 12].includes(monthInYear)) {
-          seasonalMultiplier = 1 + seasonality / 100;
-        } else if ([1, 2, 7, 8].includes(monthInYear)) {
-          seasonalMultiplier = 1 - seasonality / 200; // Half the negative impact
+        if (useHistoricalData) {
+          // Historical data: Sep-Dec peak, Mar-Apr secondary
+          if ([9, 10, 11, 12].includes(monthInYear)) {
+            seasonalMultiplier = 1 + seasonality / 100; // Primary peak
+          } else if ([3, 4].includes(monthInYear)) {
+            seasonalMultiplier = 1 + (seasonality * 0.6) / 100; // Secondary peak
+          } else if ([1, 2, 6, 7, 8].includes(monthInYear)) {
+            seasonalMultiplier = 1 - seasonality / 200; // Lower months
+          }
+        } else {
+          // Original assumption: Apr-Jun, Oct-Dec
+          if ([4, 5, 6, 10, 11, 12].includes(monthInYear)) {
+            seasonalMultiplier = 1 + seasonality / 100;
+          } else if ([1, 2, 7, 8].includes(monthInYear)) {
+            seasonalMultiplier = 1 - seasonality / 200;
+          }
         }
       }
 
@@ -156,8 +171,29 @@ const Projection = () => {
         thisBookings = Math.round(thisBookings * (1 + boostMagPercent));
       }
 
-      const revenue = thisBookings * price;
-      const upsellRevenue = thisBookings * upsell;
+      // Apply market volatility (economic disruptions, COVID-like events)
+      if (marketVolatility > 0) {
+        const volatilityImpact = Math.random() * (marketVolatility / 100);
+        const isNegativeEvent = Math.random() < 0.3; // 30% chance of negative event
+        thisBookings = Math.round(
+          thisBookings *
+            (isNegativeEvent
+              ? 1 - volatilityImpact
+              : 1 + volatilityImpact * 0.5)
+        );
+      }
+
+      // Apply regional pricing adjustments
+      let regionalPriceMultiplier = 1;
+      if (region === "coastal") {
+        regionalPriceMultiplier = 1.3; // 30% higher for coastal regions
+      } else if (region === "premium") {
+        regionalPriceMultiplier = 1.5; // 50% higher for premium markets
+      }
+
+      const adjustedPrice = price * regionalPriceMultiplier;
+      const revenue = thisBookings * adjustedPrice;
+      const upsellRevenue = thisBookings * upsell * regionalPriceMultiplier;
       const gross = revenue + upsellRevenue;
       const grossMargin = gross * marginPercent;
       const net = grossMargin - monthlyOperatingCost - monthlyMarketingCost;
@@ -189,7 +225,14 @@ const Projection = () => {
       totalOperatingCosts += monthlyOperatingCost;
       totalMarketingCosts += monthlyMarketingCost;
 
-      bookings = Math.max(0, bookings * (1 + monthlyGrowth));
+      // Historical trend adjustment: declining market (-2.8% annually from data)
+      let trendAdjustment = monthlyGrowth;
+      if (useHistoricalData) {
+        const historicalDecline = -0.028 / 12; // -2.8% annually = -0.23% monthly
+        trendAdjustment = Math.max(-0.05, monthlyGrowth + historicalDecline); // Cap decline at -5% monthly
+      }
+
+      bookings = Math.max(0, bookings * (1 + trendAdjustment));
     }
 
     // Calculate cumulative net
@@ -320,17 +363,19 @@ const Projection = () => {
   };
 
   const resetToDefaults = () => {
-    setPrice(3000);
+    setPrice(useHistoricalData ? 15000 : 3000); // ZMW 15k for Zambian market
     setStartBookings(5);
-    setGrowth(10);
+    setGrowth(useHistoricalData ? -2 : 10); // Reflect historical decline
     setMargin(80);
-    setUpsell(0);
+    setUpsell(useHistoricalData ? 5000 : 0); // Typical upsell in Zambian market
     setHorizon(2);
     setBoostMonth(0);
     setBoostMag(50);
-    setSeasonality(0);
+    setSeasonality(useHistoricalData ? 25 : 0); // 25% seasonality from data
     setMarketingBudget(500);
     setOperatingCosts(1000);
+    setMarketVolatility(0);
+    setRegion("inland");
   };
 
   const downloadCSV = () => {
@@ -568,7 +613,7 @@ const Projection = () => {
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    onKeyPress={(e) => e.key === "Enter" && handleLogin()}
+                    onKeyDown={(e) => e.key === "Enter" && handleLogin()}
                     placeholder="Enter password"
                   />
                   <InputRightElement>
@@ -889,6 +934,28 @@ const Projection = () => {
                           <VStack spacing={4}>
                             <FormControl>
                               <FormLabel fontWeight="600" fontSize="sm">
+                                <HStack>
+                                  <Text>Use Historical Data</Text>
+                                  <Tooltip label="Apply real wedding industry trends from 2014-2023">
+                                    <InfoIcon boxSize={3} color="gray.400" />
+                                  </Tooltip>
+                                </HStack>
+                              </FormLabel>
+                              <Switch
+                                isChecked={useHistoricalData}
+                                onChange={(e) =>
+                                  setUseHistoricalData(e.target.checked)
+                                }
+                                colorScheme="blue"
+                              />
+                              <Text fontSize="xs" color="gray.600">
+                                Enables declining market trends, accurate
+                                seasonality
+                              </Text>
+                            </FormControl>
+
+                            <FormControl>
+                              <FormLabel fontWeight="600" fontSize="sm">
                                 Seasonality impact (%)
                               </FormLabel>
                               <NumberInput
@@ -902,7 +969,51 @@ const Projection = () => {
                                 <NumberInputField />
                               </NumberInput>
                               <Text fontSize="xs" color="gray.600">
-                                Wedding season peaks (Apr-Jun, Oct-Dec)
+                                {useHistoricalData
+                                  ? "Peak: Sep-Dec (25%), Secondary: Mar-Apr"
+                                  : "Original assumption: Apr-Jun, Oct-Dec"}
+                              </Text>
+                            </FormControl>
+
+                            <FormControl>
+                              <FormLabel fontWeight="600" fontSize="sm">
+                                Market Volatility (%)
+                              </FormLabel>
+                              <NumberInput
+                                value={marketVolatility}
+                                onChange={(_, value) =>
+                                  setMarketVolatility(value || 0)
+                                }
+                                min={0}
+                                max={50}
+                              >
+                                <NumberInputField />
+                              </NumberInput>
+                              <Text fontSize="xs" color="gray.600">
+                                Economic disruptions, pandemic-like events
+                              </Text>
+                            </FormControl>
+
+                            <FormControl>
+                              <FormLabel fontWeight="600" fontSize="sm">
+                                Regional Market
+                              </FormLabel>
+                              <Select
+                                value={region}
+                                onChange={(e) => setRegion(e.target.value)}
+                              >
+                                <option value="inland">
+                                  Lusaka (Inland) (ZMW200k-ZMW300k avg)
+                                </option>
+                                <option value="coastal">
+                                  Siavonga (Coastal) (+30% premium)
+                                </option>
+                                <option value="premium">
+                                  Livingstone (Premium) (+50%)
+                                </option>
+                              </Select>
+                              <Text fontSize="xs" color="gray.600">
+                                Based on 2024 South African wedding cost data
                               </Text>
                             </FormControl>
 

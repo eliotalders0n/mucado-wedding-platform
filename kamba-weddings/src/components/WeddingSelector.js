@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from "react";
 import {
   Box,
   Button,
@@ -20,7 +20,6 @@ import {
   Input,
   FormControl,
   FormLabel,
-  Textarea,
   NumberInput,
   NumberInputField,
   NumberInputStepper,
@@ -33,66 +32,65 @@ import {
   MenuList,
   MenuItem,
   IconButton,
-} from '@chakra-ui/react';
-import { AddIcon, ChevronDownIcon, CalendarIcon } from '@chakra-ui/icons';
-import { useWedding } from '../contexts/WeddingContext';
+} from "@chakra-ui/react";
+import { AddIcon, ChevronDownIcon, CalendarIcon } from "@chakra-ui/icons";
+import { useWedding } from "../contexts/WeddingContext";
 
 export default function WeddingSelector() {
-  const { currentWedding, userWeddings, createNewWedding, switchWedding, loading } = useWedding();
+  const {
+    currentWedding,
+    userWeddings,
+    createNewWedding,
+    switchWedding,
+    loading,
+  } = useWedding();
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [newWeddingData, setNewWeddingData] = useState({
-    title: '',
-    partnerNames: '',
-    date: '',
-    venue: '',
+    couple: "",
+    date: "",
+    venue: "",
+    address: "",
+    time: "",
     totalBudget: 50000,
-    description: '',
-    status: 'planning'
+    rsvpDate: "",
+    rsvpContact: "",
+    status: "planning",
   });
   const [isCreating, setIsCreating] = useState(false);
   const toast = useToast();
 
   const handleCreateWedding = async () => {
-    if (!newWeddingData.title.trim()) {
-      toast({
-        title: 'Wedding title required',
-        description: 'Please enter a title for your wedding',
-        status: 'error',
-        duration: 3000,
-        isClosable: true,
-      });
-      return;
-    }
-
     try {
       setIsCreating(true);
       await createNewWedding(newWeddingData);
 
       // Reset form
       setNewWeddingData({
-        title: '',
-        partnerNames: '',
-        date: '',
-        venue: '',
+        couple: "",
+        date: "",
+        venue: "",
+        address: "",
+        time: "",
         totalBudget: 50000,
-        description: '',
-        status: 'planning'
+        rsvpDate: "",
+        rsvpContact: "",
+        status: "planning",
       });
 
       onClose();
       toast({
-        title: 'Wedding created!',
-        description: 'Your new wedding has been created successfully',
-        status: 'success',
+        title: "Wedding created!",
+        description: "Your new wedding has been created successfully",
+        status: "success",
         duration: 3000,
         isClosable: true,
       });
     } catch (error) {
-      console.error('Error creating wedding:', error);
+      console.error("Error creating wedding:", error);
       toast({
-        title: 'Error creating wedding',
+        title: "Error creating wedding",
         description: error.message,
-        status: 'error',
+        status: "error",
         duration: 3000,
         isClosable: true,
       });
@@ -105,18 +103,18 @@ export default function WeddingSelector() {
     try {
       await switchWedding(weddingId);
       toast({
-        title: 'Wedding switched',
-        description: 'You are now managing a different wedding',
-        status: 'success',
+        title: "Wedding switched",
+        description: "You are now managing a different wedding",
+        status: "success",
         duration: 2000,
         isClosable: true,
       });
     } catch (error) {
-      console.error('Error switching wedding:', error);
+      console.error("Error switching wedding:", error);
       toast({
-        title: 'Error switching wedding',
+        title: "Error switching wedding",
         description: error.message,
-        status: 'error',
+        status: "error",
         duration: 3000,
         isClosable: true,
       });
@@ -141,7 +139,8 @@ export default function WeddingSelector() {
               Welcome to Kamba Weddings!
             </Heading>
             <Text color="gray.600" fontSize="lg" mb={6}>
-              Start planning your dream wedding by creating your first wedding event
+              Start planning your dream wedding by creating your first wedding
+              event
             </Text>
           </Box>
 
@@ -152,20 +151,23 @@ export default function WeddingSelector() {
                 Create Your First Wedding
               </Heading>
               <Text color="gray.600" mb={6}>
-                Set up your wedding details and start planning with our comprehensive tools
+                Set up your wedding details and start planning with our
+                comprehensive tools
               </Text>
               <Button
                 leftIcon={<AddIcon />}
                 colorScheme="gold"
                 size="lg"
-                onClick={onOpen}>
+                onClick={onOpen}
+              >
                 Create Wedding Event
               </Button>
             </CardBody>
           </Card>
 
           <Text fontSize="sm" color="gray.500">
-            You can create multiple wedding events and switch between them anytime
+            You can create multiple wedding events and switch between them
+            anytime
           </Text>
         </VStack>
 
@@ -177,21 +179,17 @@ export default function WeddingSelector() {
             <ModalCloseButton />
             <ModalBody>
               <VStack spacing={4}>
-                <FormControl isRequired>
-                  <FormLabel>Wedding Title</FormLabel>
-                  <Input
-                    placeholder="e.g., Sarah & John's Wedding"
-                    value={newWeddingData.title}
-                    onChange={(e) => setNewWeddingData({ ...newWeddingData, title: e.target.value })}
-                  />
-                </FormControl>
-
                 <FormControl>
-                  <FormLabel>Partner Names</FormLabel>
+                  <FormLabel>Couple Names</FormLabel>
                   <Input
                     placeholder="e.g., Sarah Johnson & John Smith"
-                    value={newWeddingData.partnerNames}
-                    onChange={(e) => setNewWeddingData({ ...newWeddingData, partnerNames: e.target.value })}
+                    value={newWeddingData.couple}
+                    onChange={(e) =>
+                      setNewWeddingData({
+                        ...newWeddingData,
+                        couple: e.target.value,
+                      })
+                    }
                   />
                 </FormControl>
 
@@ -201,45 +199,107 @@ export default function WeddingSelector() {
                     <Input
                       type="date"
                       value={newWeddingData.date}
-                      onChange={(e) => setNewWeddingData({ ...newWeddingData, date: e.target.value })}
+                      onChange={(e) =>
+                        setNewWeddingData({
+                          ...newWeddingData,
+                          date: e.target.value,
+                        })
+                      }
                     />
                   </FormControl>
 
                   <FormControl>
-                    <FormLabel>Total Budget (K)</FormLabel>
-                    <NumberInput
-                      value={newWeddingData.totalBudget}
-                      min={0}
-                      onChange={(valueString) => setNewWeddingData({
-                        ...newWeddingData,
-                        totalBudget: parseInt(valueString) || 0
-                      })}>
-                      <NumberInputField placeholder="50000" />
-                      <NumberInputStepper>
-                        <NumberIncrementStepper />
-                        <NumberDecrementStepper />
-                      </NumberInputStepper>
-                    </NumberInput>
+                    <FormLabel>Wedding Time</FormLabel>
+                    <Input
+                      type="time"
+                      value={newWeddingData.time}
+                      onChange={(e) =>
+                        setNewWeddingData({
+                          ...newWeddingData,
+                          time: e.target.value,
+                        })
+                      }
+                    />
                   </FormControl>
                 </HStack>
 
                 <FormControl>
-                  <FormLabel>Venue (Optional)</FormLabel>
+                  <FormLabel>Venue</FormLabel>
                   <Input
-                    placeholder="Wedding venue location"
+                    placeholder="Wedding venue name"
                     value={newWeddingData.venue}
-                    onChange={(e) => setNewWeddingData({ ...newWeddingData, venue: e.target.value })}
+                    onChange={(e) =>
+                      setNewWeddingData({
+                        ...newWeddingData,
+                        venue: e.target.value,
+                      })
+                    }
                   />
                 </FormControl>
 
                 <FormControl>
-                  <FormLabel>Description (Optional)</FormLabel>
-                  <Textarea
-                    placeholder="Any additional details about your wedding..."
-                    value={newWeddingData.description}
-                    onChange={(e) => setNewWeddingData({ ...newWeddingData, description: e.target.value })}
+                  <FormLabel>Venue Address</FormLabel>
+                  <Input
+                    placeholder="Full venue address"
+                    value={newWeddingData.address}
+                    onChange={(e) =>
+                      setNewWeddingData({
+                        ...newWeddingData,
+                        address: e.target.value,
+                      })
+                    }
                   />
                 </FormControl>
+
+                <FormControl>
+                  <FormLabel>Total Budget (K)</FormLabel>
+                  <NumberInput
+                    value={newWeddingData.totalBudget}
+                    min={0}
+                    onChange={(valueString) =>
+                      setNewWeddingData({
+                        ...newWeddingData,
+                        totalBudget: parseInt(valueString) || 0,
+                      })
+                    }
+                  >
+                    <NumberInputField placeholder="50000" />
+                    <NumberInputStepper>
+                      <NumberIncrementStepper />
+                      <NumberDecrementStepper />
+                    </NumberInputStepper>
+                  </NumberInput>
+                </FormControl>
+
+                <HStack w="full" spacing={4}>
+                  <FormControl>
+                    <FormLabel>RSVP Deadline</FormLabel>
+                    <Input
+                      type="date"
+                      value={newWeddingData.rsvpDate}
+                      onChange={(e) =>
+                        setNewWeddingData({
+                          ...newWeddingData,
+                          rsvpDate: e.target.value,
+                        })
+                      }
+                    />
+                  </FormControl>
+
+                  <FormControl>
+                    <FormLabel>RSVP Contact</FormLabel>
+                    <Input
+                      placeholder="Phone/email for RSVPs"
+                      value={newWeddingData.rsvpContact}
+                      onChange={(e) =>
+                        setNewWeddingData({
+                          ...newWeddingData,
+                          rsvpContact: e.target.value,
+                        })
+                      }
+                    />
+                  </FormControl>
+                </HStack>
               </VStack>
             </ModalBody>
             <ModalFooter>
@@ -250,7 +310,8 @@ export default function WeddingSelector() {
                 colorScheme="gold"
                 onClick={handleCreateWedding}
                 isLoading={isCreating}
-                loadingText="Creating...">
+                loadingText="Creating..."
+              >
                 Create Wedding
               </Button>
             </ModalFooter>
@@ -267,7 +328,7 @@ export default function WeddingSelector() {
         <Box>
           <HStack>
             <Heading size="md">
-              {currentWedding?.title || 'Select a Wedding'}
+              {currentWedding?.couple || "Select a Wedding"}
             </Heading>
             {userWeddings.length > 1 && (
               <Menu>
@@ -282,12 +343,17 @@ export default function WeddingSelector() {
                     <MenuItem
                       key={wedding.id}
                       onClick={() => handleSwitchWedding(wedding.id)}
-                      bg={currentWedding?.id === wedding.id ? 'gold.50' : undefined}>
+                      bg={
+                        currentWedding?.id === wedding.id
+                          ? "gold.50"
+                          : undefined
+                      }
+                    >
                       <VStack align="start" spacing={1}>
-                        <Text fontWeight="600">{wedding.title}</Text>
+                        <Text fontWeight="600">{wedding.couple}</Text>
                         <HStack>
                           <Badge size="sm" colorScheme="gold">
-                            {wedding.status || 'planning'}
+                            {wedding.status || "planning"}
                           </Badge>
                           {wedding.date && (
                             <Text fontSize="xs" color="gray.500">
@@ -304,9 +370,9 @@ export default function WeddingSelector() {
           </HStack>
           {currentWedding && (
             <HStack mt={1} spacing={4}>
-              {currentWedding.partnerNames && (
+              {currentWedding.couple && (
                 <Text fontSize="sm" color="gray.600">
-                  {currentWedding.partnerNames}
+                  {currentWedding.couple}
                 </Text>
               )}
               {currentWedding.date && (
@@ -328,7 +394,8 @@ export default function WeddingSelector() {
           colorScheme="gold"
           variant="outline"
           size="sm"
-          onClick={onOpen}>
+          onClick={onOpen}
+        >
           New Wedding
         </Button>
       </HStack>
@@ -341,21 +408,17 @@ export default function WeddingSelector() {
           <ModalCloseButton />
           <ModalBody>
             <VStack spacing={4}>
-              <FormControl isRequired>
-                <FormLabel>Wedding Title</FormLabel>
-                <Input
-                  placeholder="e.g., Sarah & John's Wedding"
-                  value={newWeddingData.title}
-                  onChange={(e) => setNewWeddingData({ ...newWeddingData, title: e.target.value })}
-                />
-              </FormControl>
-
               <FormControl>
-                <FormLabel>Partner Names</FormLabel>
+                <FormLabel>Couple Names</FormLabel>
                 <Input
                   placeholder="e.g., Sarah Johnson & John Smith"
-                  value={newWeddingData.partnerNames}
-                  onChange={(e) => setNewWeddingData({ ...newWeddingData, partnerNames: e.target.value })}
+                  value={newWeddingData.couple}
+                  onChange={(e) =>
+                    setNewWeddingData({
+                      ...newWeddingData,
+                      couple: e.target.value,
+                    })
+                  }
                 />
               </FormControl>
 
@@ -365,45 +428,107 @@ export default function WeddingSelector() {
                   <Input
                     type="date"
                     value={newWeddingData.date}
-                    onChange={(e) => setNewWeddingData({ ...newWeddingData, date: e.target.value })}
+                    onChange={(e) =>
+                      setNewWeddingData({
+                        ...newWeddingData,
+                        date: e.target.value,
+                      })
+                    }
                   />
                 </FormControl>
 
                 <FormControl>
-                  <FormLabel>Total Budget (K)</FormLabel>
-                  <NumberInput
-                    value={newWeddingData.totalBudget}
-                    min={0}
-                    onChange={(valueString) => setNewWeddingData({
-                      ...newWeddingData,
-                      totalBudget: parseInt(valueString) || 0
-                    })}>
-                    <NumberInputField placeholder="50000" />
-                    <NumberInputStepper>
-                      <NumberIncrementStepper />
-                      <NumberDecrementStepper />
-                    </NumberInputStepper>
-                  </NumberInput>
+                  <FormLabel>Wedding Time</FormLabel>
+                  <Input
+                    type="time"
+                    value={newWeddingData.time}
+                    onChange={(e) =>
+                      setNewWeddingData({
+                        ...newWeddingData,
+                        time: e.target.value,
+                      })
+                    }
+                  />
                 </FormControl>
               </HStack>
 
               <FormControl>
-                <FormLabel>Venue (Optional)</FormLabel>
+                <FormLabel>Venue</FormLabel>
                 <Input
-                  placeholder="Wedding venue location"
+                  placeholder="Wedding venue name"
                   value={newWeddingData.venue}
-                  onChange={(e) => setNewWeddingData({ ...newWeddingData, venue: e.target.value })}
+                  onChange={(e) =>
+                    setNewWeddingData({
+                      ...newWeddingData,
+                      venue: e.target.value,
+                    })
+                  }
                 />
               </FormControl>
 
               <FormControl>
-                <FormLabel>Description (Optional)</FormLabel>
-                <Textarea
-                  placeholder="Any additional details about your wedding..."
-                  value={newWeddingData.description}
-                  onChange={(e) => setNewWeddingData({ ...newWeddingData, description: e.target.value })}
+                <FormLabel>Venue Address</FormLabel>
+                <Input
+                  placeholder="Full venue address"
+                  value={newWeddingData.address}
+                  onChange={(e) =>
+                    setNewWeddingData({
+                      ...newWeddingData,
+                      address: e.target.value,
+                    })
+                  }
                 />
               </FormControl>
+
+              <FormControl>
+                <FormLabel>Total Budget (K)</FormLabel>
+                <NumberInput
+                  value={newWeddingData.totalBudget}
+                  min={0}
+                  onChange={(valueString) =>
+                    setNewWeddingData({
+                      ...newWeddingData,
+                      totalBudget: parseInt(valueString) || 0,
+                    })
+                  }
+                >
+                  <NumberInputField placeholder="50000" />
+                  <NumberInputStepper>
+                    <NumberIncrementStepper />
+                    <NumberDecrementStepper />
+                  </NumberInputStepper>
+                </NumberInput>
+              </FormControl>
+
+              <HStack w="full" spacing={4}>
+                <FormControl>
+                  <FormLabel>RSVP Deadline</FormLabel>
+                  <Input
+                    type="date"
+                    value={newWeddingData.rsvpDate}
+                    onChange={(e) =>
+                      setNewWeddingData({
+                        ...newWeddingData,
+                        rsvpDate: e.target.value,
+                      })
+                    }
+                  />
+                </FormControl>
+
+                <FormControl>
+                  <FormLabel>RSVP Contact</FormLabel>
+                  <Input
+                    placeholder="Phone/email for RSVPs"
+                    value={newWeddingData.rsvpContact}
+                    onChange={(e) =>
+                      setNewWeddingData({
+                        ...newWeddingData,
+                        rsvpContact: e.target.value,
+                      })
+                    }
+                  />
+                </FormControl>
+              </HStack>
             </VStack>
           </ModalBody>
           <ModalFooter>
@@ -414,7 +539,8 @@ export default function WeddingSelector() {
               colorScheme="gold"
               onClick={handleCreateWedding}
               isLoading={isCreating}
-              loadingText="Creating...">
+              loadingText="Creating..."
+            >
               Create Wedding
             </Button>
           </ModalFooter>
