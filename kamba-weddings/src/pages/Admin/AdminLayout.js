@@ -33,6 +33,9 @@ import {
   ChevronDownIcon,
   BellIcon,
   ArrowBackIcon,
+  AtSignIcon,
+  AttachmentIcon,
+  ExternalLinkIcon,
 } from "@chakra-ui/icons";
 import { useNavigate, useLocation } from "react-router-dom";
 
@@ -53,22 +56,40 @@ const AdminLayout = ({ children }) => {
       description: "System overview",
     },
     {
+      name: "User Management",
+      icon: AtSignIcon,
+      path: "/admin/users",
+      description: "Couples & accounts",
+    },
+    {
       name: "Wedding Management",
       icon: CalendarIcon,
       path: "/admin/weddings",
       description: "All wedding data",
     },
     {
-      name: "User Management",
+      name: "Vendor Management",
       icon: ArrowBackIcon,
-      path: "/admin/users",
-      description: "Wedding planners & clients",
+      path: "/admin/vendors",
+      description: "Service providers",
+    },
+    {
+      name: "Finance Management",
+      icon: AttachmentIcon,
+      path: "/admin/finance",
+      description: "Revenue & payouts",
     },
     {
       name: "Content Review",
       icon: ViewIcon,
       path: "/admin/content",
       description: "Photo moderation",
+    },
+    {
+      name: "Guest Experience",
+      icon: ExternalLinkIcon,
+      path: "/admin/qr",
+      description: "analytics",
     },
     {
       name: "Analytics",

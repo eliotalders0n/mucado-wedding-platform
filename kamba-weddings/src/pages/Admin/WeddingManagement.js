@@ -65,7 +65,7 @@ import {
   DeleteIcon,
   SettingsIcon,
   CalendarIcon,
-  UsersIcon,
+  AtSignIcon,
   CheckCircleIcon,
   WarningIcon,
   DownloadIcon,
@@ -247,6 +247,9 @@ const WeddingManagement = () => {
     upcoming: weddings.filter((w) => getWeddingStatus(w) === "upcoming").length,
     completed: weddings.filter((w) => getWeddingStatus(w) === "completed").length,
     planning: weddings.filter((w) => getWeddingStatus(w) === "planning").length,
+    activePortals: weddings.filter((w) => w.portalEnabled).length,
+    totalGuests: weddings.reduce((sum, w) => sum + (w.guestCount || 0), 0),
+    totalPhotos: weddings.reduce((sum, w) => sum + (w.photoCount || 0), 0),
   };
 
   if (loading) {
@@ -297,12 +300,13 @@ const WeddingManagement = () => {
           </HStack>
 
           {/* Stats Cards */}
-          <SimpleGrid columns={{ base: 2, md: 4 }} spacing={4}>
+          <SimpleGrid columns={{ base: 2, md: 6 }} spacing={4}>
             <Card bg={cardBg}>
               <CardBody p={4}>
                 <Stat>
                   <StatLabel fontSize="sm">Total Weddings</StatLabel>
                   <StatNumber color="blue.600">{stats.total}</StatNumber>
+                  <StatHelpText>All projects</StatHelpText>
                 </Stat>
               </CardBody>
             </Card>
@@ -327,9 +331,27 @@ const WeddingManagement = () => {
             <Card bg={cardBg}>
               <CardBody p={4}>
                 <Stat>
-                  <StatLabel fontSize="sm">Planning</StatLabel>
-                  <StatNumber color="gray.600">{stats.planning}</StatNumber>
-                  <StatHelpText>In planning</StatHelpText>
+                  <StatLabel fontSize="sm">Active Portals</StatLabel>
+                  <StatNumber color="orange.600">{stats.activePortals}</StatNumber>
+                  <StatHelpText>Guest access enabled</StatHelpText>
+                </Stat>
+              </CardBody>
+            </Card>
+            <Card bg={cardBg}>
+              <CardBody p={4}>
+                <Stat>
+                  <StatLabel fontSize="sm">Total Guests</StatLabel>
+                  <StatNumber color="teal.600">{stats.totalGuests}</StatNumber>
+                  <StatHelpText>Across all weddings</StatHelpText>
+                </Stat>
+              </CardBody>
+            </Card>
+            <Card bg={cardBg}>
+              <CardBody p={4}>
+                <Stat>
+                  <StatLabel fontSize="sm">Total Photos</StatLabel>
+                  <StatNumber color="pink.600">{stats.totalPhotos}</StatNumber>
+                  <StatHelpText>Uploaded memories</StatHelpText>
                 </Stat>
               </CardBody>
             </Card>
@@ -359,7 +381,7 @@ const WeddingManagement = () => {
                   <option value="planning">Planning</option>
                   <option value="upcoming">Upcoming</option>
                   <option value="completed">Completed</option>
-                  <option value="completed">Completed</option>
+                  <option value="active">Active</option>
                 </Select>
 
                 <Spacer />
@@ -385,7 +407,8 @@ const WeddingManagement = () => {
                       <Th>Wedding Date</Th>
                       <Th>Venue</Th>
                       <Th>Status</Th>
-                      <Th>Portal</Th>
+                      <Th>Portal Status</Th>
+                      <Th>Progress</Th>
                       <Th>Created</Th>
                       <Th>Actions</Th>
                     </Tr>
@@ -419,24 +442,49 @@ const WeddingManagement = () => {
                             </Badge>
                           </Td>
                           <Td>
-                            <HStack spacing={1}>
+                            <VStack align="start" spacing={1}>
                               <Badge
                                 colorScheme={wedding.portalEnabled ? "green" : "red"}
                                 size="sm"
                               >
                                 {wedding.portalEnabled ? "Active" : "Disabled"}
                               </Badge>
-                              {wedding.allowPhotoUploads && (
-                                <Tooltip label="Photo uploads enabled">
-                                  <CheckCircleIcon color="green.500" boxSize={3} />
-                                </Tooltip>
-                              )}
-                              {wedding.allowPhotoViewing && (
-                                <Tooltip label="Photo viewing enabled">
-                                  <ViewIcon color="blue.500" boxSize={3} />
-                                </Tooltip>
-                              )}
-                            </HStack>
+                              <HStack spacing={1}>
+                                {wedding.allowPhotoUploads && (
+                                  <Tooltip label="Photo uploads enabled">
+                                    <CheckCircleIcon color="green.500" boxSize={3} />
+                                  </Tooltip>
+                                )}
+                                {wedding.allowPhotoViewing && (
+                                  <Tooltip label="Photo viewing enabled">
+                                    <ViewIcon color="blue.500" boxSize={3} />
+                                  </Tooltip>
+                                )}
+                                {wedding.guestCodeRequired && (
+                                  <Tooltip label="Access code required">
+                                    <Text fontSize="xs" color="orange.500">🔒</Text>
+                                  </Tooltip>
+                                )}
+                              </HStack>
+                            </VStack>
+                          </Td>
+                          <Td>
+                            <VStack align="start" spacing={1}>
+                              <Progress
+                                value={wedding.planningProgress || 0}
+                                size="sm"
+                                colorScheme="blue"
+                                w="60px"
+                              />
+                              <Text fontSize="xs" color="gray.600">
+                                {wedding.planningProgress || 0}% complete
+                              </Text>
+                              <HStack spacing={1}>
+                                <Text fontSize="xs" color="gray.500">
+                                  {wedding.completedTasks || 0}/{wedding.totalTasks || 0} tasks
+                                </Text>
+                              </HStack>
+                            </VStack>
                           </Td>
                           <Td>
                             <Text fontSize="sm" color="gray.600">
@@ -474,6 +522,34 @@ const WeddingManagement = () => {
                                 >
                                   Planning Dashboard
                                 </MenuItem>
+                                <MenuItem
+                                  icon={<AtSignIcon />}
+                                  onClick={() => {
+                                    toast({
+                                      title: "Feature Coming Soon",
+                                      description: "Guest management for this wedding",
+                                      status: "info",
+                                      duration: 2000,
+                                      isClosable: true,
+                                    });
+                                  }}
+                                >
+                                  Manage Guests ({wedding.guestCount || 0})
+                                </MenuItem>
+                                <MenuItem
+                                  icon={<CalendarIcon />}
+                                  onClick={() => {
+                                    toast({
+                                      title: "Feature Coming Soon",
+                                      description: "Wedding timeline and schedule",
+                                      status: "info",
+                                      duration: 2000,
+                                      isClosable: true,
+                                    });
+                                  }}
+                                >
+                                  Timeline & Tasks
+                                </MenuItem>
                                 <Divider />
                                 <MenuItem
                                   icon={<DeleteIcon />}
@@ -492,7 +568,7 @@ const WeddingManagement = () => {
                       ))
                     ) : (
                       <Tr>
-                        <Td colSpan={7} textAlign="center" py={8}>
+                        <Td colSpan={8} textAlign="center" py={8}>
                           <VStack spacing={2}>
                             <CalendarIcon boxSize={8} color="gray.400" />
                             <Text color="gray.500">

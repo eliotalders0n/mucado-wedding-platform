@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from "react";
 import {
   Box,
   Text,
@@ -26,15 +26,25 @@ import {
   useDisclosure,
   IconButton,
   Avatar,
-  Flex,
   Spinner,
   Heading,
-} from '@chakra-ui/react';
-import { useParams } from 'react-router-dom';
-import { getStorage, ref, getDownloadURL } from 'firebase/storage';
-import { getFirestore, doc, getDoc } from 'firebase/firestore';
-import { getPhotos } from '../../firebase/firestore';
-import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon, TimeIcon, LockIcon } from '@chakra-ui/icons';
+  Slider,
+  SliderTrack,
+  SliderFilledTrack,
+  SliderThumb,
+  Progress,
+} from "@chakra-ui/react";
+import { useParams, useNavigate } from "react-router-dom";
+import { getStorage, ref, getDownloadURL } from "firebase/storage";
+import { getFirestore, doc, getDoc } from "firebase/firestore";
+import { getPhotos } from "../../firebase/firestore";
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  TimeIcon,
+  LockIcon,
+  AddIcon,
+} from "@chakra-ui/icons";
 
 const getPhotoUrl = async (storagePath) => {
   try {
@@ -48,21 +58,269 @@ const getPhotoUrl = async (storagePath) => {
 };
 
 const formatDate = (timestamp) => {
-  if (!timestamp) return '';
+  if (!timestamp) return "";
   const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
-  return date.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
   });
+};
+
+const formatTime = (seconds) => {
+  if (isNaN(seconds)) return "0:00";
+  const minutes = Math.floor(seconds / 60);
+  const remainingSeconds = Math.floor(seconds % 60);
+  return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+};
+
+const VideoPlayer = ({ src, contentType }) => {
+  const videoRef = useRef(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [showControls, setShowControls] = useState(true);
+  const [controlsTimeout, setControlsTimeout] = useState(null);
+  const [volume, setVolume] = useState(1);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const updateTime = () => setCurrentTime(video.currentTime);
+    const updateDuration = () => setDuration(video.duration);
+    const handlePlay = () => setIsPlaying(true);
+    const handlePause = () => setIsPlaying(false);
+    const handleEnded = () => setIsPlaying(false);
+
+    video.addEventListener('timeupdate', updateTime);
+    video.addEventListener('loadedmetadata', updateDuration);
+    video.addEventListener('play', handlePlay);
+    video.addEventListener('pause', handlePause);
+    video.addEventListener('ended', handleEnded);
+
+    return () => {
+      video.removeEventListener('timeupdate', updateTime);
+      video.removeEventListener('loadedmetadata', updateDuration);
+      video.removeEventListener('play', handlePlay);
+      video.removeEventListener('pause', handlePause);
+      video.removeEventListener('ended', handleEnded);
+    };
+  }, []);
+
+  const togglePlayPause = () => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (isPlaying) {
+      video.pause();
+    } else {
+      video.play();
+    }
+  };
+
+  const handleSeek = (newTime) => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.currentTime = newTime;
+    setCurrentTime(newTime);
+  };
+
+  const handleRewind = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    const newTime = Math.max(0, video.currentTime - 10);
+    video.currentTime = newTime;
+    setCurrentTime(newTime);
+  };
+
+  const handleFastForward = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    const newTime = Math.min(duration, video.currentTime + 10);
+    video.currentTime = newTime;
+    setCurrentTime(newTime);
+  };
+
+  const handleVolumeChange = (newVolume) => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.volume = newVolume;
+    setVolume(newVolume);
+  };
+
+  const showControlsTemporarily = () => {
+    setShowControls(true);
+    if (controlsTimeout) {
+      clearTimeout(controlsTimeout);
+    }
+    const timeout = setTimeout(() => {
+      if (isPlaying) {
+        setShowControls(false);
+      }
+    }, 5000); // Longer timeout for better UX
+    setControlsTimeout(timeout);
+  };
+
+  const handleMouseMove = () => {
+    showControlsTemporarily();
+  };
+
+  const handleVideoClick = () => {
+    togglePlayPause();
+    showControlsTemporarily();
+  };
+
+  const handleTouchStart = () => {
+    showControlsTemporarily();
+  };
+
+  return (
+    <Box
+      position="relative"
+      w="100%"
+      maxW="100%"
+      maxH="70vh"
+      onMouseMove={handleMouseMove}
+      onMouseEnter={() => setShowControls(true)}
+      onTouchStart={handleTouchStart}
+      onClick={handleVideoClick}
+      cursor="pointer"
+    >
+      <video
+        ref={videoRef}
+        src={src}
+        type={contentType}
+        style={{
+          width: "100%",
+          maxHeight: "70vh",
+          objectFit: "contain",
+        }}
+      />
+
+      {/* Custom Controls Overlay */}
+      <Box
+        position="absolute"
+        bottom={0}
+        left={0}
+        right={0}
+        bg="blackAlpha.900"
+        p={4}
+        opacity={showControls ? 1 : 0}
+        transition="opacity 0.3s"
+        backdropFilter="blur(10px)"
+        borderTopRadius="lg"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Progress Bar */}
+        <Slider
+          aria-label="Video progress"
+          value={currentTime}
+          min={0}
+          max={duration || 100}
+          onChange={handleSeek}
+          mb={3}
+          focusThumbOnChange={false}
+        >
+          <SliderTrack bg="whiteAlpha.300">
+            <SliderFilledTrack bg="white" />
+          </SliderTrack>
+          <SliderThumb bg="white" />
+        </Slider>
+
+        {/* Control Buttons and Time */}
+        <HStack justify="space-between" align="center">
+          <HStack spacing={2}>
+            {/* Rewind 10s */}
+            <IconButton
+              icon={
+                <VStack spacing={0}>
+                  <Text fontSize="xs">⏪</Text>
+                  <Text fontSize="xs">10s</Text>
+                </VStack>
+              }
+              size="sm"
+              variant="ghost"
+              color="white"
+              onClick={handleRewind}
+              aria-label="Rewind 10 seconds"
+              bg="whiteAlpha.100"
+              _hover={{ bg: "whiteAlpha.200" }}
+            />
+
+            {/* Play/Pause */}
+            <IconButton
+              icon={
+                <Box fontSize="xl">
+                  {isPlaying ? "⏸️" : "▶️"}
+                </Box>
+              }
+              size="lg"
+              variant="ghost"
+              color="white"
+              onClick={togglePlayPause}
+              aria-label={isPlaying ? "Pause" : "Play"}
+              bg="whiteAlpha.200"
+              _hover={{ bg: "whiteAlpha.300" }}
+            />
+
+            {/* Fast Forward 10s */}
+            <IconButton
+              icon={
+                <VStack spacing={0}>
+                  <Text fontSize="xs">⏩</Text>
+                  <Text fontSize="xs">10s</Text>
+                </VStack>
+              }
+              size="sm"
+              variant="ghost"
+              color="white"
+              onClick={handleFastForward}
+              aria-label="Fast forward 10 seconds"
+              bg="whiteAlpha.100"
+              _hover={{ bg: "whiteAlpha.200" }}
+            />
+          </HStack>
+
+          {/* Time Display */}
+          <Text color="white" fontSize="sm" fontFamily="mono">
+            {formatTime(currentTime)} / {formatTime(duration)}
+          </Text>
+
+          {/* Volume Control - Hidden on mobile */}
+          <Box w={{ base: "0", md: "100px" }} display={{ base: "none", md: "block" }}>
+            <Slider
+              aria-label="Volume"
+              value={volume}
+              min={0}
+              max={1}
+              step={0.1}
+              onChange={handleVolumeChange}
+              focusThumbOnChange={false}
+            >
+              <SliderTrack bg="whiteAlpha.300">
+                <SliderFilledTrack bg="white" />
+              </SliderTrack>
+              <SliderThumb bg="white" size="12px" />
+            </Slider>
+          </Box>
+        </HStack>
+      </Box>
+    </Box>
+  );
 };
 
 const PhotoCard = ({ photo, imageUrl, onClick }) => {
   if (!imageUrl) {
     return (
       <Card borderRadius="2xl" overflow="hidden" bg="gray.100" minH="400px">
-        <CardBody p={0} display="flex" alignItems="center" justifyContent="center">
+        <CardBody
+          p={0}
+          display="flex"
+          alignItems="center"
+          justifyContent="center"
+        >
           <Spinner size="lg" color="gray.400" />
         </CardBody>
       </Card>
@@ -75,14 +333,14 @@ const PhotoCard = ({ photo, imageUrl, onClick }) => {
       overflow="hidden"
       cursor="pointer"
       onClick={onClick}
-      _hover={{ transform: 'scale(1.02)' }}
+      _hover={{ transform: "scale(1.02)" }}
       transition="all 0.2s"
       boxShadow="lg"
       bg="white"
     >
       <CardBody p={0}>
         <Box position="relative">
-          {photo.type === 'video' ? (
+          {photo.type === "video" ? (
             <Box
               minH="400px"
               bg="gray.900"
@@ -93,13 +351,15 @@ const PhotoCard = ({ photo, imageUrl, onClick }) => {
             >
               <VStack spacing={2}>
                 <Text fontSize="4xl">🎬</Text>
-                <Text fontSize="sm" fontWeight="semibold">Tap to play video</Text>
+                <Text fontSize="sm" fontWeight="semibold">
+                  Tap to play video
+                </Text>
               </VStack>
             </Box>
           ) : (
             <Image
               src={imageUrl}
-              alt={photo.caption || 'Wedding photo'}
+              alt={photo.caption || "Wedding photo"}
               w="full"
               minH="400px"
               maxH="600px"
@@ -122,7 +382,8 @@ const PhotoCard = ({ photo, imageUrl, onClick }) => {
             fontSize="xs"
             backdropFilter="blur(10px)"
           >
-            {getCategoryEmoji(photo.category)} {getCategoryLabel(photo.category)}
+            {getCategoryEmoji(photo.category)}{" "}
+            {getCategoryLabel(photo.category)}
           </Badge>
         </Box>
       </CardBody>
@@ -141,14 +402,14 @@ const PhotoCard = ({ photo, imageUrl, onClick }) => {
             <HStack spacing={3}>
               <Avatar
                 size="sm"
-                name={photo.uploadedBy || 'Guest'}
+                name={photo.uploadedBy || "Guest"}
                 bg="brand.500"
                 color="white"
                 fontSize="xs"
               />
               <VStack align="start" spacing={0}>
                 <Text fontSize="sm" fontWeight="semibold" color="gray.800">
-                  {photo.uploadedBy || 'Anonymous Guest'}
+                  {photo.uploadedBy || "Anonymous Guest"}
                 </Text>
                 {photo.createdAt && (
                   <HStack spacing={1}>
@@ -160,18 +421,6 @@ const PhotoCard = ({ photo, imageUrl, onClick }) => {
                 )}
               </VStack>
             </HStack>
-
-            <IconButton
-              icon={<DownloadIcon />}
-              size="sm"
-              variant="ghost"
-              colorScheme="gray"
-              borderRadius="full"
-              onClick={(e) => {
-                e.stopPropagation();
-                downloadImage(imageUrl, photo.fileName);
-              }}
-            />
           </HStack>
         </VStack>
       </CardFooter>
@@ -181,41 +430,26 @@ const PhotoCard = ({ photo, imageUrl, onClick }) => {
 
 const getCategoryEmoji = (category) => {
   const categoryMap = {
-    engagement: '💍',
-    chilanga_mulilo: '🔥',
-    reception: '🎉',
-    final_day: '👰',
-    other: '✨'
+    engagement: "💍",
+    chilanga_mulilo: "🔥",
+    reception: "🎉",
+    final_day: "👰",
+    other: "✨",
   };
-  return categoryMap[category] || '✨';
+  return categoryMap[category] || "✨";
 };
 
 const getCategoryLabel = (category) => {
   const categoryMap = {
-    engagement: 'Engagement',
-    chilanga_mulilo: 'Chilanga Mulilo',
-    reception: 'Reception',
-    final_day: 'Final Day',
-    other: 'Other Moments'
+    engagement: "Engagement",
+    chilanga_mulilo: "Chilanga Mulilo",
+    reception: "Reception",
+    final_day: "Final Day",
+    other: "Other Moments",
   };
-  return categoryMap[category] || 'Other Moments';
+  return categoryMap[category] || "Other Moments";
 };
 
-const downloadImage = async (url, filename) => {
-  try {
-    const response = await fetch(url);
-    const blob = await response.blob();
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = filename || 'wedding-photo.jpg';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(link.href);
-  } catch (error) {
-    console.error('Error downloading image:', error);
-  }
-};
 
 const AlbumGrid = ({ photos, loading }) => {
   const [imageUrls, setImageUrls] = useState({});
@@ -298,11 +532,19 @@ const AlbumGrid = ({ photos, loading }) => {
   if (!photos || photos.length === 0) {
     return (
       <Box textAlign="center" py={16}>
-        <Text fontSize="4xl" mb={4}>📷</Text>
+        <Text fontSize="4xl" mb={4}>
+          📷
+        </Text>
         <Text fontSize="lg" fontWeight="semibold" mb={2} color="gray.600">
           No memories yet
         </Text>
-        <Text fontSize="sm" color="gray.500" maxW="250px" mx="auto" lineHeight="1.6">
+        <Text
+          fontSize="sm"
+          color="gray.500"
+          maxW="250px"
+          mx="auto"
+          lineHeight="1.6"
+        >
           Be the first to share beautiful moments from this celebration
         </Text>
       </Box>
@@ -343,7 +585,7 @@ const AlbumGrid = ({ photos, loading }) => {
                 zIndex={3}
                 color="white"
                 bg="blackAlpha.600"
-                _hover={{ bg: 'blackAlpha.800' }}
+                _hover={{ bg: "blackAlpha.800" }}
                 borderRadius="full"
                 size="lg"
                 onClick={prevPhoto}
@@ -357,7 +599,7 @@ const AlbumGrid = ({ photos, loading }) => {
                 zIndex={3}
                 color="white"
                 bg="blackAlpha.600"
-                _hover={{ bg: 'blackAlpha.800' }}
+                _hover={{ bg: "blackAlpha.800" }}
                 borderRadius="full"
                 size="lg"
                 onClick={nextPhoto}
@@ -369,22 +611,22 @@ const AlbumGrid = ({ photos, loading }) => {
             {selectedPhoto && (
               <>
                 {/* Image/Video Container */}
-                <Box flex={1} display="flex" alignItems="center" justifyContent="center" p={4}>
-                  {selectedPhoto.type === 'video' ? (
-                    <video
-                      controls
-                      style={{
-                        maxWidth: '100%',
-                        maxHeight: '70vh',
-                        objectFit: 'contain'
-                      }}
-                    >
-                      <source src={imageUrls[selectedPhoto.id]} type={selectedPhoto.contentType} />
-                    </video>
+                <Box
+                  flex={1}
+                  display="flex"
+                  alignItems="center"
+                  justifyContent="center"
+                  p={4}
+                >
+                  {selectedPhoto.type === "video" ? (
+                    <VideoPlayer
+                      src={imageUrls[selectedPhoto.id]}
+                      contentType={selectedPhoto.contentType}
+                    />
                   ) : (
                     <Image
                       src={imageUrls[selectedPhoto.id]}
-                      alt={selectedPhoto.caption || 'Wedding photo'}
+                      alt={selectedPhoto.caption || "Wedding photo"}
                       maxW="100%"
                       maxH="70vh"
                       objectFit="contain"
@@ -415,13 +657,13 @@ const AlbumGrid = ({ photos, loading }) => {
                         <HStack spacing={3}>
                           <Avatar
                             size="md"
-                            name={selectedPhoto.uploadedBy || 'Guest'}
+                            name={selectedPhoto.uploadedBy || "Guest"}
                             bg="brand.500"
                             color="white"
                           />
                           <VStack align="start" spacing={1}>
                             <Text fontSize="md" fontWeight="semibold">
-                              {selectedPhoto.uploadedBy || 'Anonymous Guest'}
+                              {selectedPhoto.uploadedBy || "Anonymous Guest"}
                             </Text>
                             <HStack spacing={2}>
                               <Badge
@@ -430,7 +672,8 @@ const AlbumGrid = ({ photos, loading }) => {
                                 borderRadius="full"
                                 px={2}
                               >
-                                {getCategoryEmoji(selectedPhoto.category)} {getCategoryLabel(selectedPhoto.category)}
+                                {getCategoryEmoji(selectedPhoto.category)}{" "}
+                                {getCategoryLabel(selectedPhoto.category)}
                               </Badge>
                               {selectedPhoto.createdAt && (
                                 <Text fontSize="sm" color="gray.300">
@@ -440,15 +683,6 @@ const AlbumGrid = ({ photos, loading }) => {
                             </HStack>
                           </VStack>
                         </HStack>
-
-                        <IconButton
-                          icon={<DownloadIcon />}
-                          size="md"
-                          variant="solid"
-                          colorScheme="brand"
-                          borderRadius="full"
-                          onClick={() => downloadImage(imageUrls[selectedPhoto.id], selectedPhoto.fileName)}
-                        />
                       </HStack>
 
                       {/* Photo Counter */}
@@ -471,6 +705,7 @@ const AlbumGrid = ({ photos, loading }) => {
 
 export default function Gallery() {
   const { weddingId } = useParams();
+  const navigate = useNavigate();
   const [photos, setPhotos] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -479,12 +714,12 @@ export default function Gallery() {
   const db = getFirestore();
 
   const categories = [
-    { key: 'all', label: '✨ All Memories', emoji: '✨' },
-    { key: 'engagement', label: '💍 Engagement', emoji: '💍' },
-    { key: 'chilanga_mulilo', label: '🔥 Chilanga Mulilo', emoji: '🔥' },
-    { key: 'reception', label: '🎉 Reception', emoji: '🎉' },
-    { key: 'final_day', label: '👰 Final Day', emoji: '👰' },
-    { key: 'other', label: '✨ Other Moments', emoji: '✨' }
+    { key: "all", label: "✨ All Memories", emoji: "✨" },
+    { key: "engagement", label: "💍 Engagement", emoji: "💍" },
+    { key: "chilanga_mulilo", label: "🔥 Chilanga Mulilo", emoji: "🔥" },
+    { key: "reception", label: "🎉 Reception", emoji: "🎉" },
+    { key: "final_day", label: "👰 Final Day", emoji: "👰" },
+    { key: "other", label: "✨ Other Moments", emoji: "✨" },
   ];
 
   useEffect(() => {
@@ -492,14 +727,14 @@ export default function Gallery() {
       if (!weddingId) return;
 
       try {
-        const weddingRef = doc(db, 'weddings', weddingId);
+        const weddingRef = doc(db, "weddings", weddingId);
         const weddingSnap = await getDoc(weddingRef);
 
         if (weddingSnap.exists()) {
           setWeddingSettings(weddingSnap.data());
         }
       } catch (error) {
-        console.error('Error loading wedding settings:', error);
+        console.error("Error loading wedding settings:", error);
       } finally {
         setLoadingSettings(false);
       }
@@ -518,17 +753,19 @@ export default function Gallery() {
 
         // Group photos by category and add 'all' category
         const photosByCategory = { all: allPhotos };
-        categories.slice(1).forEach(cat => {
-          photosByCategory[cat.key] = allPhotos.filter(photo =>
-            photo.category === cat.key || (!photo.category && cat.key === 'other')
+        categories.slice(1).forEach((cat) => {
+          photosByCategory[cat.key] = allPhotos.filter(
+            (photo) =>
+              photo.category === cat.key ||
+              (!photo.category && cat.key === "other")
           );
         });
 
         setPhotos(photosByCategory);
         setError(null);
       } catch (err) {
-        console.error('Error loading photos:', err);
-        setError('Failed to load photos');
+        console.error("Error loading photos:", err);
+        setError("Failed to load photos");
       } finally {
         setLoading(false);
       }
@@ -567,14 +804,16 @@ export default function Gallery() {
             Photo Gallery Disabled
           </Heading>
           <Text color="gray.500" maxW="400px" lineHeight="1.6">
-            Photo viewing has been disabled for this wedding portal. Please contact the couple if you believe this is an error.
+            Photo viewing has been disabled for this wedding portal. Please
+            contact the couple if you believe this is an error.
           </Text>
           <Alert status="info" borderRadius="xl">
             <AlertIcon />
             <Box>
               <Text fontWeight="semibold">Alternative Options</Text>
               <Text fontSize="sm">
-                You can still view the timeline and guest experience to see other wedding information.
+                You can still view the timeline and guest experience to see
+                other wedding information.
               </Text>
             </Box>
           </Alert>
@@ -617,8 +856,8 @@ export default function Gallery() {
             overflowX="auto"
             overflowY="hidden"
             sx={{
-              '&::-webkit-scrollbar': { display: 'none' },
-              scrollbarWidth: 'none',
+              "&::-webkit-scrollbar": { display: "none" },
+              scrollbarWidth: "none",
             }}
           >
             {categories.map((category) => {
@@ -627,9 +866,9 @@ export default function Gallery() {
                 <Tab
                   key={category.key}
                   _selected={{
-                    color: 'brand.600',
-                    borderBottom: '2px solid',
-                    borderColor: 'brand.600'
+                    color: "brand.600",
+                    borderBottom: "2px solid",
+                    borderColor: "brand.600",
                   }}
                   whiteSpace="nowrap"
                   px={4}
@@ -639,8 +878,8 @@ export default function Gallery() {
                 >
                   <HStack spacing={1}>
                     <Text>{category.emoji}</Text>
-                    <Text>{category.label.replace(/^[^\s]+\s/, '')}</Text>
-                    {!loading && count > 0 && category.key !== 'all' && (
+                    <Text>{category.label.replace(/^[^\s]+\s/, "")}</Text>
+                    {!loading && count > 0 && category.key !== "all" && (
                       <Badge
                         colorScheme="brand"
                         variant="solid"
@@ -673,6 +912,30 @@ export default function Gallery() {
           </TabPanels>
         </Tabs>
       </Box>
+
+      {/* Floating Camera Button */}
+      {weddingSettings && weddingSettings.allowPhotoUploads !== false && (
+        <IconButton
+          icon={<AddIcon />}
+          size="lg"
+          colorScheme="brand"
+          position="fixed"
+          bottom={{ base: "110px", md: "30px" }}
+          right="20px"
+          borderRadius="full"
+          boxShadow="2xl"
+          zIndex={100}
+          onClick={() => navigate(`/portal/${weddingId}/uploads`)}
+          _hover={{
+            transform: "scale(1.1)",
+            boxShadow: "3xl",
+          }}
+          transition="all 0.2s"
+          bg="brand.500"
+          color="white"
+          _active={{ transform: "scale(0.95)" }}
+        />
+      )}
     </Container>
   );
 }
