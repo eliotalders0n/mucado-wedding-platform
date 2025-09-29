@@ -2,9 +2,12 @@ import React from "react";
 import { Routes, Route } from "react-router-dom";
 import AdminLayout from "./AdminLayout";
 import AdminDashboard from "./AdminDashboard";
-import WeddingManagement from "./WeddingManagement";
 import UserManagement from "./UserManagement";
+import WeddingManagement from "./WeddingManagement";
+import VendorManagement from "./VendorManagement";
+import FinanceManagement from "./FinanceManagement";
 import ContentReview from "./ContentReview";
+import QRGuestManagement from "./QRGuestManagement";
 import Analytics from "./Analytics";
 import SystemSettings from "./SystemSettings";
 
@@ -13,9 +16,12 @@ const AdminRoutes = () => {
     <AdminLayout>
       <Routes>
         <Route path="/" element={<AdminDashboard />} />
-        <Route path="/weddings" element={<WeddingManagement />} />
         <Route path="/users" element={<UserManagement />} />
+        <Route path="/weddings" element={<WeddingManagement />} />
+        <Route path="/vendors" element={<VendorManagement />} />
+        <Route path="/finance" element={<FinanceManagement />} />
         <Route path="/content" element={<ContentReview />} />
+        <Route path="/qr" element={<QRGuestManagement />} />
         <Route path="/analytics" element={<Analytics />} />
         <Route path="/settings" element={<SystemSettings />} />
       </Routes>

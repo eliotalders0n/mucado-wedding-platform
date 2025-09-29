@@ -34,14 +34,14 @@ export default function PortalSidebar({ onClose, ...rest }) {
       if (!weddingId) return;
 
       try {
-        const weddingRef = doc(db, 'weddings', weddingId);
+        const weddingRef = doc(db, "weddings", weddingId);
         const weddingSnap = await getDoc(weddingRef);
 
         if (weddingSnap.exists()) {
           setWeddingSettings(weddingSnap.data());
         }
       } catch (error) {
-        console.error('Error loading wedding settings:', error);
+        console.error("Error loading wedding settings:", error);
       }
     };
 
@@ -50,16 +50,16 @@ export default function PortalSidebar({ onClose, ...rest }) {
 
   const allLinkItems = [
     {
+      name: "Gallery",
+      icon: ViewIcon,
+      to: `/portal/${weddingId}/gallery`,
+      requiresSetting: "allowPhotoViewing",
+    },
+    {
       name: "Guest Experience",
       icon: StarIcon,
       to: `/portal/${weddingId}/guest-home`,
       alwaysShow: true,
-    },
-    {
-      name: "Gallery",
-      icon: ViewIcon,
-      to: `/portal/${weddingId}/gallery`,
-      requiresSetting: 'allowPhotoViewing',
     },
     {
       name: "Timeline",
@@ -67,22 +67,22 @@ export default function PortalSidebar({ onClose, ...rest }) {
       to: `/portal/${weddingId}/timeline`,
       alwaysShow: true,
     },
-    {
-      name: "Uploads",
-      icon: ArrowUpIcon,
-      to: `/portal/${weddingId}/uploads`,
-      requiresSetting: 'allowPhotoUploads',
-    },
-    {
-      name: "Wedding Album",
-      icon: CalendarIcon,
-      to: `/portal/${weddingId}/album`,
-      requiresSetting: 'allowPhotoViewing',
-    },
+    // {
+    //   name: "Uploads",
+    //   icon: ArrowUpIcon,
+    //   to: `/portal/${weddingId}/uploads`,
+    //   requiresSetting: 'allowPhotoUploads',
+    // },
+    // {
+    //   name: "Wedding Album",
+    //   icon: CalendarIcon,
+    //   to: `/portal/${weddingId}/album`,
+    //   requiresSetting: 'allowPhotoViewing',
+    // },
   ];
 
   // Filter links based on wedding settings
-  const linkItems = allLinkItems.filter(item => {
+  const linkItems = allLinkItems.filter((item) => {
     if (item.alwaysShow) return true;
     if (!weddingSettings) return false; // Hide until settings load
     if (item.requiresSetting) {

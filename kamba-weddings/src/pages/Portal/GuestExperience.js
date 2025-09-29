@@ -306,71 +306,6 @@ export default function GuestExperience() {
           </Alert>
         )}
 
-        {/* Portal Stats */}
-        <SimpleGrid columns={{ base: 2, md: 4 }} spacing={{ base: 4, md: 6 }}>
-          <Stat
-            textAlign="center"
-            bg="white"
-            p={{ base: 4, md: 6 }}
-            rounded="xl"
-            shadow="md"
-          >
-            <StatNumber fontSize={{ base: "2xl", md: "3xl" }} color="brand.600">
-              {totalPhotos}
-            </StatNumber>
-            <StatLabel color="gray.600">Photos Shared</StatLabel>
-            <StatHelpText>by guests</StatHelpText>
-          </Stat>
-
-          <Stat
-            textAlign="center"
-            bg="white"
-            p={{ base: 4, md: 6 }}
-            rounded="xl"
-            shadow="md"
-          >
-            <StatNumber fontSize={{ base: "2xl", md: "3xl" }} color="gold.600">
-              {uniqueContributors}
-            </StatNumber>
-            <StatLabel color="gray.600">Contributors</StatLabel>
-            <StatHelpText>sharing memories</StatHelpText>
-          </Stat>
-
-          <Stat
-            textAlign="center"
-            bg="white"
-            p={{ base: 4, md: 6 }}
-            rounded="xl"
-            shadow="md"
-          >
-            <StatNumber
-              fontSize={{ base: "2xl", md: "3xl" }}
-              color="elegant.600"
-            >
-              {portalData.timelineEvents.length}
-            </StatNumber>
-            <StatLabel color="gray.600">Timeline Events</StatLabel>
-            <StatHelpText>planned</StatHelpText>
-          </Stat>
-
-          <Stat
-            textAlign="center"
-            bg="white"
-            p={{ base: 4, md: 6 }}
-            rounded="xl"
-            shadow="md"
-          >
-            <StatNumber
-              fontSize={{ base: "2xl", md: "3xl" }}
-              color="purple.600"
-            >
-              {portalData.guests.length}
-            </StatNumber>
-            <StatLabel color="gray.600">Guests</StatLabel>
-            <StatHelpText>invited</StatHelpText>
-          </Stat>
-        </SimpleGrid>
-
         {/* Next Event */}
         {nextEvent && (
           <Card
@@ -515,37 +450,6 @@ export default function GuestExperience() {
                     width="full"
                   >
                     Upload Photos
-                  </Button>
-                </CardBody>
-              </Card>
-
-              <Card
-                variant="outline"
-                _hover={{ shadow: "lg", transform: "translateY(-2px)" }}
-                transition="all 0.2s"
-              >
-                <CardBody textAlign="center" py={{ base: 6, md: 8 }}>
-                  <Icon
-                    as={StarIcon}
-                    boxSize={{ base: 10, md: 12 }}
-                    color="purple.500"
-                    mb={4}
-                  />
-                  <Heading size="md" mb={3} color="gray.800">
-                    Wedding Album
-                  </Heading>
-                  <Text fontSize="sm" color="gray.600" mb={4}>
-                    Beautiful curated memories
-                  </Text>
-                  <Button
-                    as={RouterLink}
-                    to={`/portal/${weddingId}/album`}
-                    colorScheme="purple"
-                    variant="outline"
-                    size="sm"
-                    width="full"
-                  >
-                    View Album
                   </Button>
                 </CardBody>
               </Card>

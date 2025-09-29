@@ -22,8 +22,11 @@ import {
   InputGroup,
   InputLeftElement,
   Select,
-  Flex,
-  Spacer,
+  Tabs,
+  TabList,
+  TabPanels,
+  Tab,
+  TabPanel,
   useDisclosure,
   Modal,
   ModalOverlay,
@@ -32,803 +35,758 @@ import {
   ModalFooter,
   ModalBody,
   ModalCloseButton,
-  FormControl,
-  FormLabel,
-  Switch,
-  useToast,
-  AlertDialog,
-  AlertDialogBody,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogContent,
-  AlertDialogOverlay,
-  IconButton,
+  Avatar,
   Menu,
   MenuButton,
   MenuList,
   MenuItem,
-  Tooltip,
+  Icon,
+  useToast,
+  Alert,
+  AlertIcon,
   SimpleGrid,
   Stat,
   StatLabel,
   StatNumber,
   StatHelpText,
-  Progress,
-  Divider,
+  StatArrow,
   useColorModeValue,
-  Avatar,
-  Tag,
-  TagLabel,
-  TagCloseButton,
-  Textarea,
-  NumberInput,
-  NumberInputField,
+  Grid,
 } from "@chakra-ui/react";
 import {
   SearchIcon,
-  ViewIcon,
+  AddIcon,
   EditIcon,
   DeleteIcon,
+  ViewIcon,
   EmailIcon,
   PhoneIcon,
-  CalendarIcon,
-  CheckCircleIcon,
-  WarningIcon,
-  LockIcon,
-  UnlockIcon,
-  DownloadIcon,
   ChevronDownIcon,
-  AddIcon,
+  CalendarIcon,
+  StarIcon,
+  TimeIcon,
 } from "@chakra-ui/icons";
-import { getAllUsers } from "../../firebase/adminFirestore";
-import { updateUserProfile } from "../../firebase/firestore";
+import {
+  getAllUsers,
+  getCouplesData,
+  getGuestsData,
+  getCoupleStats,
+  getGuestStats,
+  getAllVendors,
+  getUserStats,
+  getVendorStats,
+  updateUserStatus,
+  deleteUser,
+  getUserWeddings,
+} from "../../firebase/adminFirestore";
 
 const UserManagement = () => {
   const toast = useToast();
-  const { isOpen, onOpen, onClose } = useDisclosure();
   const {
-    isOpen: isDeleteOpen,
-    onOpen: onDeleteOpen,
-    onClose: onDeleteClose,
+    isOpen: isDetailsOpen,
+    onOpen: onDetailsOpen,
+    onClose: onDetailsClose,
   } = useDisclosure();
 
-  const [users, setUsers] = useState([]);
-  const [filteredUsers, setFilteredUsers] = useState([]);
+  const [couples, setCouples] = useState([]);
+  const [guests, setGuests] = useState([]);
+  const [filteredCouples, setFilteredCouples] = useState([]);
+  const [filteredGuests, setFilteredGuests] = useState([]);
+  const [selectedUser, setSelectedUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [roleFilter, setRoleFilter] = useState("all");
-  const [selectedUser, setSelectedUser] = useState(null);
-  const [deleteUserId, setDeleteUserId] = useState(null);
+  const [coupleStatusFilter, setCoupleStatusFilter] = useState("all");
+  const [guestStatusFilter, setGuestStatusFilter] = useState("all");
+  const [coupleStats, setCoupleStats] = useState({
+    total: 0,
+    active: 0,
+    thisMonth: 0,
+    totalWeddings: 0,
+    withPremium: 0,
+  });
+  const [guestStats, setGuestStats] = useState({
+    total: 0,
+    active: 0,
+    thisMonth: 0,
+    totalInteractions: 0,
+  });
 
   const cardBg = useColorModeValue("white", "gray.800");
   const bgColor = useColorModeValue("gray.50", "gray.900");
 
-  // Load all users
+  // Load users and vendors data
   useEffect(() => {
-    const loadUsers = async () => {
-      try {
-        setLoading(true);
-        const usersData = await getAllUsers();
+    loadUsersData();
+  }, []);
 
-        // Enhance user data with calculated fields
-        const enhancedUsers = usersData.map(user => ({
-          ...user,
-          role: user.role || "planner",
-          status: getUserStatus(user),
-          totalWeddings: user.weddingCount || 0,
-          lastActivity: user.lastLoginAt || user.createdAt,
-        }));
+  const loadUsersData = async () => {
+    try {
+      setLoading(true);
+      const [couplesData, guestsData, coupleStatsData, guestStatsData] = await Promise.all([
+        getCouplesData(),
+        getGuestsData(),
+        getCoupleStats(),
+        getGuestStats(),
+      ]);
+      setCouples(couplesData);
+      setGuests(guestsData);
+      setCoupleStats(coupleStatsData);
+      setGuestStats(guestStatsData);
+    } catch (error) {
+      console.error("Error loading users data:", error);
+      toast({
+        title: "Error",
+        description: "Failed to load user data",
+        status: "error",
+        duration: 3000,
+        isClosable: true,
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
-        setUsers(enhancedUsers);
-        setFilteredUsers(enhancedUsers);
-      } catch (error) {
-        console.error("Error loading users:", error);
-        toast({
-          title: "Error Loading Users",
-          description: "Could not load user data. Please try again.",
-          status: "error",
-          duration: 5000,
-          isClosable: true,
-        });
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadUsers();
-  }, [toast]);
-
-  // Filter users based on search, status, and role
+  // Filter couples
   useEffect(() => {
-    let filtered = users;
+    let filtered = couples;
 
-    // Apply search filter
     if (searchTerm) {
       filtered = filtered.filter(
-        (user) =>
-          user.displayName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          user.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          user.businessName?.toLowerCase().includes(searchTerm.toLowerCase())
+        (couple) =>
+          couple.displayName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          couple.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          couple.firstName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          couple.lastName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          couple.partnerName?.toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
 
-    // Apply status filter
-    if (statusFilter !== "all") {
-      filtered = filtered.filter((user) => user.status === statusFilter);
+    if (coupleStatusFilter !== "all") {
+      filtered = filtered.filter((couple) => {
+        if (coupleStatusFilter === "active") {
+          return couple.lastLoginAt && new Date() - couple.lastLoginAt < 30 * 24 * 60 * 60 * 1000;
+        }
+        if (coupleStatusFilter === "inactive") {
+          return !couple.lastLoginAt || new Date() - couple.lastLoginAt >= 30 * 24 * 60 * 60 * 1000;
+        }
+        if (coupleStatusFilter === "premium") {
+          return couple.plan === "premium";
+        }
+        return true;
+      });
     }
 
-    // Apply role filter
-    if (roleFilter !== "all") {
-      filtered = filtered.filter((user) => user.role === roleFilter);
+    setFilteredCouples(filtered);
+  }, [couples, searchTerm, coupleStatusFilter]);
+
+  // Filter guests
+  useEffect(() => {
+    let filtered = guests;
+
+    if (searchTerm) {
+      filtered = filtered.filter(
+        (guest) =>
+          guest.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          guest.email?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          guest.weddingTitle?.toLowerCase().includes(searchTerm.toLowerCase())
+      );
     }
 
-    setFilteredUsers(filtered);
-  }, [searchTerm, statusFilter, roleFilter, users]);
-
-  // Determine user status
-  const getUserStatus = (user) => {
-    if (user.disabled) return "suspended";
-    if (!user.emailVerified) return "unverified";
-
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-
-    const lastActivity = user.lastLoginAt || user.createdAt;
-    if (lastActivity && new Date(lastActivity) > thirtyDaysAgo) {
-      return "active";
+    if (guestStatusFilter !== "all") {
+      filtered = filtered.filter((guest) => {
+        if (guestStatusFilter === "active") {
+          return guest.lastActivity && new Date() - guest.lastActivity < 7 * 24 * 60 * 60 * 1000;
+        }
+        if (guestStatusFilter === "flagged") {
+          return guest.flagged === true;
+        }
+        return true;
+      });
     }
 
-    return "inactive";
+    setFilteredGuests(filtered);
+  }, [guests, searchTerm, guestStatusFilter]);
+
+  const handleUserAction = async (action, userId) => {
+    try {
+      switch (action) {
+        case "suspend":
+          await updateUserStatus(userId, "suspended");
+          toast({
+            title: "User Suspended",
+            description: "User account has been suspended",
+            status: "warning",
+            duration: 3000,
+            isClosable: true,
+          });
+          break;
+        case "activate":
+          await updateUserStatus(userId, "active");
+          toast({
+            title: "User Activated",
+            description: "User account has been activated",
+            status: "success",
+            duration: 3000,
+            isClosable: true,
+          });
+          break;
+        case "delete":
+          await deleteUser(userId);
+          toast({
+            title: "User Deleted",
+            description: "User account has been permanently deleted",
+            status: "info",
+            duration: 3000,
+            isClosable: true,
+          });
+          break;
+        default:
+          break;
+      }
+      loadUsersData();
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: `Failed to ${action} user`,
+        status: "error",
+        duration: 3000,
+        isClosable: true,
+      });
+    }
   };
 
-  // Get status badge color
-  const getStatusBadge = (status) => {
-    const colorMap = {
-      active: "green",
-      inactive: "yellow",
-      unverified: "orange",
-      suspended: "red",
-    };
-    return colorMap[status] || "gray";
-  };
-
-  // Get role badge color
-  const getRoleBadge = (role) => {
-    const colorMap = {
-      admin: "purple",
-      planner: "blue",
-      vendor: "teal",
-      client: "gray",
-    };
-    return colorMap[role] || "gray";
-  };
-
-  // Format date
-  const formatDate = (date) => {
-    if (!date) return "Never";
-    return new Date(date).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
+  const openUserDetails = async (user) => {
+    setSelectedUser({
+      ...user,
+      weddings: await getUserWeddings(user.id)
     });
+    onDetailsOpen();
   };
 
-  // Handle user update
-  const handleUpdateUser = async (userId, updates) => {
-    try {
-      await updateUserProfile(userId, updates);
+  const formatLastLogin = (date) => {
+    if (!date) return "Never";
+    const now = new Date();
+    const diffMs = now - date;
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 
-      // Update local state
-      setUsers((prev) =>
-        prev.map((u) => (u.id === userId ? { ...u, ...updates } : u))
-      );
-
-      toast({
-        title: "User Updated",
-        description: "User profile has been updated successfully.",
-        status: "success",
-        duration: 3000,
-        isClosable: true,
-      });
-
-      onClose();
-    } catch (error) {
-      console.error("Error updating user:", error);
-      toast({
-        title: "Update Failed",
-        description: "Could not update user profile. Please try again.",
-        status: "error",
-        duration: 5000,
-        isClosable: true,
-      });
-    }
+    if (diffDays === 0) return "Today";
+    if (diffDays === 1) return "Yesterday";
+    if (diffDays < 7) return `${diffDays} days ago`;
+    if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
+    return date.toLocaleDateString();
   };
 
-  // Handle user suspension toggle
-  const handleToggleSuspension = async (userId, currentStatus) => {
-    const newDisabledStatus = currentStatus !== "suspended";
-
-    try {
-      await updateUserProfile(userId, {
-        disabled: newDisabledStatus,
-        suspendedAt: newDisabledStatus ? new Date() : null,
-        suspendedReason: newDisabledStatus ? "Admin suspension" : null,
-      });
-
-      // Update local state
-      setUsers((prev) =>
-        prev.map((u) =>
-          u.id === userId
-            ? {
-                ...u,
-                disabled: newDisabledStatus,
-                status: newDisabledStatus ? "suspended" : getUserStatus({...u, disabled: false})
-              }
-            : u
-        )
-      );
-
-      toast({
-        title: newDisabledStatus ? "User Suspended" : "User Reinstated",
-        description: `User has been ${newDisabledStatus ? "suspended" : "reinstated"} successfully.`,
-        status: "success",
-        duration: 3000,
-        isClosable: true,
-      });
-    } catch (error) {
-      console.error("Error toggling user suspension:", error);
-      toast({
-        title: "Action Failed",
-        description: "Could not update user status. Please try again.",
-        status: "error",
-        duration: 5000,
-        isClosable: true,
-      });
-    }
+  const getUserStatus = (user) => {
+    if (!user.lastLoginAt) return { status: "inactive", color: "gray" };
+    const daysSinceLogin = (new Date() - user.lastLoginAt) / (1000 * 60 * 60 * 24);
+    if (daysSinceLogin <= 7) return { status: "active", color: "green" };
+    if (daysSinceLogin <= 30) return { status: "recent", color: "orange" };
+    return { status: "inactive", color: "gray" };
   };
 
-  // Calculate stats
-  const stats = {
-    total: users.length,
-    active: users.filter((u) => u.status === "active").length,
-    inactive: users.filter((u) => u.status === "inactive").length,
-    suspended: users.filter((u) => u.status === "suspended").length,
-    planners: users.filter((u) => u.role === "planner").length,
-    admins: users.filter((u) => u.role === "admin").length,
-  };
+  const UserDetailsModal = () => (
+    <Modal isOpen={isDetailsOpen} onClose={onDetailsClose} size="xl">
+      <ModalOverlay />
+      <ModalContent>
+        <ModalHeader>
+          <HStack>
+            <Avatar
+              size="md"
+              name={selectedUser?.displayName || selectedUser?.email}
+              src={selectedUser?.photoURL}
+            />
+            <VStack align="start" spacing={0}>
+              <Text>{selectedUser?.displayName || `${selectedUser?.firstName} ${selectedUser?.lastName}`}</Text>
+              <Text fontSize="sm" color="gray.600">
+                {selectedUser?.email}
+              </Text>
+            </VStack>
+          </HStack>
+        </ModalHeader>
+        <ModalCloseButton />
+        <ModalBody>
+          {selectedUser && (
+            <VStack spacing={4} align="stretch">
+              <Grid templateColumns="repeat(2, 1fr)" gap={4}>
+                <Box>
+                  <Text fontWeight="semibold" mb={2}>Account Information</Text>
+                  <VStack align="start" spacing={2}>
+                    <HStack>
+                      <Icon as={CalendarIcon} color="blue.500" />
+                      <Text fontSize="sm">
+                        Joined: {selectedUser.createdAt?.toLocaleDateString()}
+                      </Text>
+                    </HStack>
+                    <HStack>
+                      <Icon as={TimeIcon} color="green.500" />
+                      <Text fontSize="sm">
+                        Last login: {formatLastLogin(selectedUser.lastLoginAt)}
+                      </Text>
+                    </HStack>
+                    <HStack>
+                      <Badge colorScheme={getUserStatus(selectedUser).color}>
+                        {getUserStatus(selectedUser).status}
+                      </Badge>
+                    </HStack>
+                  </VStack>
+                </Box>
+                <Box>
+                  <Text fontWeight="semibold" mb={2}>Wedding Activity</Text>
+                  <VStack align="start" spacing={2}>
+                    <Text fontSize="sm">
+                      Total Weddings: {selectedUser.weddings?.length || 0}
+                    </Text>
+                    {selectedUser.weddings && selectedUser.weddings.length > 0 && (
+                      <VStack align="start" spacing={1}>
+                        {selectedUser.weddings.slice(0, 3).map((wedding, index) => (
+                          <Text key={index} fontSize="xs" color="gray.600">
+                            • {wedding.title || wedding.partnerNames || "Untitled Wedding"}
+                          </Text>
+                        ))}
+                        {selectedUser.weddings.length > 3 && (
+                          <Text fontSize="xs" color="gray.500">
+                            +{selectedUser.weddings.length - 3} more
+                          </Text>
+                        )}
+                      </VStack>
+                    )}
+                  </VStack>
+                </Box>
+              </Grid>
 
-  if (loading) {
-    return (
-      <Box minH="100vh" bg={bgColor} display="flex" alignItems="center" justifyContent="center">
-        <VStack spacing={4}>
-          <Progress isIndeterminate colorScheme="blue" size="lg" w="300px" />
-          <Text fontSize="lg" color="gray.600">Loading user data...</Text>
-        </VStack>
-      </Box>
-    );
-  }
+              {selectedUser.phone && (
+                <Box>
+                  <Text fontWeight="semibold" mb={2}>Contact Information</Text>
+                  <HStack>
+                    <Icon as={PhoneIcon} color="green.500" />
+                    <Text fontSize="sm">{selectedUser.phone}</Text>
+                  </HStack>
+                </Box>
+              )}
+
+              {(selectedUser.bio || selectedUser.about) && (
+                <Box>
+                  <Text fontWeight="semibold" mb={2}>About</Text>
+                  <Text fontSize="sm" color="gray.600">
+                    {selectedUser.bio || selectedUser.about}
+                  </Text>
+                </Box>
+              )}
+            </VStack>
+          )}
+        </ModalBody>
+        <ModalFooter>
+          <HStack spacing={3}>
+            <Button
+              colorScheme="orange"
+              onClick={() => handleUserAction("suspend", selectedUser?.id)}
+            >
+              Suspend Account
+            </Button>
+            <Button
+              colorScheme="red"
+              onClick={() => handleUserAction("delete", selectedUser?.id)}
+            >
+              Delete Account
+            </Button>
+            <Button variant="ghost" onClick={onDetailsClose}>
+              Close
+            </Button>
+          </HStack>
+        </ModalFooter>
+      </ModalContent>
+    </Modal>
+  );
 
   return (
     <Box minH="100vh" bg={bgColor} p={6}>
       <Container maxW="7xl">
-        <VStack spacing={6} align="stretch">
-          {/* Header */}
-          <HStack justify="space-between" align="center">
-            <VStack align="start" spacing={1}>
-              <Heading size="lg">User Management</Heading>
-              <Text color="gray.600" fontSize="sm">
-                Manage wedding planners, vendors, and clients
-              </Text>
-            </VStack>
-            <HStack spacing={3}>
-              <Button
-                leftIcon={<DownloadIcon />}
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  const csvContent = "data:text/csv;charset=utf-8," +
-                    "User ID,Name,Email,Role,Status,Weddings,Last Active,Created\n" +
-                    users.map(u =>
-                      `${u.id},${u.displayName || ''},${u.email || ''},${u.role},${u.status},${u.totalWeddings},${formatDate(u.lastActivity)},${formatDate(u.createdAt)}`
-                    ).join("\n");
-
-                  const encodedUri = encodeURI(csvContent);
-                  const link = document.createElement("a");
-                  link.setAttribute("href", encodedUri);
-                  link.setAttribute("download", `users-export-${new Date().toISOString().slice(0, 10)}.csv`);
-                  document.body.appendChild(link);
-                  link.click();
-                  document.body.removeChild(link);
-                }}
-              >
-                Export Users
-              </Button>
-              <Button
-                leftIcon={<AddIcon />}
-                colorScheme="blue"
-                size="sm"
-                onClick={() => {
-                  // In a real app, this would open a create user modal
-                  toast({
-                    title: "Feature Coming Soon",
-                    description: "User creation will be available in the next update.",
-                    status: "info",
-                    duration: 3000,
-                  });
-                }}
-              >
-                Add User
-              </Button>
-            </HStack>
-          </HStack>
-
-          {/* Stats Cards */}
-          <SimpleGrid columns={{ base: 2, md: 6 }} spacing={4}>
-            <Card bg={cardBg}>
-              <CardBody p={4}>
-                <Stat>
-                  <StatLabel fontSize="sm">Total Users</StatLabel>
-                  <StatNumber color="blue.600">{stats.total}</StatNumber>
-                </Stat>
-              </CardBody>
-            </Card>
-            <Card bg={cardBg}>
-              <CardBody p={4}>
-                <Stat>
-                  <StatLabel fontSize="sm">Active</StatLabel>
-                  <StatNumber color="green.600">{stats.active}</StatNumber>
-                  <StatHelpText>Last 30 days</StatHelpText>
-                </Stat>
-              </CardBody>
-            </Card>
-            <Card bg={cardBg}>
-              <CardBody p={4}>
-                <Stat>
-                  <StatLabel fontSize="sm">Inactive</StatLabel>
-                  <StatNumber color="yellow.600">{stats.inactive}</StatNumber>
-                  <StatHelpText>Dormant users</StatHelpText>
-                </Stat>
-              </CardBody>
-            </Card>
-            <Card bg={cardBg}>
-              <CardBody p={4}>
-                <Stat>
-                  <StatLabel fontSize="sm">Suspended</StatLabel>
-                  <StatNumber color="red.600">{stats.suspended}</StatNumber>
-                  <StatHelpText>Admin action</StatHelpText>
-                </Stat>
-              </CardBody>
-            </Card>
-            <Card bg={cardBg}>
-              <CardBody p={4}>
-                <Stat>
-                  <StatLabel fontSize="sm">Planners</StatLabel>
-                  <StatNumber color="purple.600">{stats.planners}</StatNumber>
-                  <StatHelpText>Wedding pros</StatHelpText>
-                </Stat>
-              </CardBody>
-            </Card>
-            <Card bg={cardBg}>
-              <CardBody p={4}>
-                <Stat>
-                  <StatLabel fontSize="sm">Admins</StatLabel>
-                  <StatNumber color="orange.600">{stats.admins}</StatNumber>
-                  <StatHelpText>System access</StatHelpText>
-                </Stat>
-              </CardBody>
-            </Card>
-          </SimpleGrid>
-
-          {/* Filters */}
-          <Card bg={cardBg}>
-            <CardBody>
-              <Flex gap={4} align="center" wrap="wrap">
-                <InputGroup maxW="300px">
-                  <InputLeftElement pointerEvents="none">
-                    <SearchIcon color="gray.300" />
-                  </InputLeftElement>
-                  <Input
-                    placeholder="Search users..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                  />
-                </InputGroup>
-
-                <Select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                  maxW="200px"
-                >
-                  <option value="all">All Status</option>
-                  <option value="active">Active</option>
-                  <option value="inactive">Inactive</option>
-                  <option value="unverified">Unverified</option>
-                  <option value="suspended">Suspended</option>
-                </Select>
-
-                <Select
-                  value={roleFilter}
-                  onChange={(e) => setRoleFilter(e.target.value)}
-                  maxW="200px"
-                >
-                  <option value="all">All Roles</option>
-                  <option value="admin">Admins</option>
-                  <option value="planner">Planners</option>
-                  <option value="vendor">Vendors</option>
-                  <option value="client">Clients</option>
-                </Select>
-
-                <Spacer />
-
-                <Text fontSize="sm" color="gray.600">
-                  {filteredUsers.length} of {users.length} users
-                </Text>
-              </Flex>
-            </CardBody>
-          </Card>
-
-          {/* Users Table */}
-          <Card bg={cardBg}>
-            <CardHeader>
-              <Heading size="md">All Users</Heading>
-            </CardHeader>
-            <CardBody>
-              <TableContainer>
-                <Table variant="simple" size="sm">
-                  <Thead>
-                    <Tr>
-                      <Th>User</Th>
-                      <Th>Role</Th>
-                      <Th>Status</Th>
-                      <Th>Weddings</Th>
-                      <Th>Last Active</Th>
-                      <Th>Joined</Th>
-                      <Th>Actions</Th>
-                    </Tr>
-                  </Thead>
-                  <Tbody>
-                    {filteredUsers.length > 0 ? (
-                      filteredUsers.map((user) => (
-                        <Tr key={user.id}>
-                          <Td>
-                            <HStack spacing={3}>
-                              <Avatar
-                                size="sm"
-                                name={user.displayName || user.email}
-                                src={user.photoURL}
-                              />
-                              <VStack align="start" spacing={0}>
-                                <Text fontWeight="600" fontSize="sm">
-                                  {user.displayName || "Unnamed User"}
-                                </Text>
-                                <HStack spacing={1}>
-                                  <EmailIcon boxSize={3} color="gray.400" />
-                                  <Text fontSize="xs" color="gray.500">
-                                    {user.email}
-                                  </Text>
-                                </HStack>
-                                {user.businessName && (
-                                  <Text fontSize="xs" color="gray.600">
-                                    {user.businessName}
-                                  </Text>
-                                )}
-                              </VStack>
-                            </HStack>
-                          </Td>
-                          <Td>
-                            <Badge
-                              colorScheme={getRoleBadge(user.role)}
-                              size="sm"
-                              textTransform="capitalize"
-                            >
-                              {user.role}
-                            </Badge>
-                          </Td>
-                          <Td>
-                            <HStack spacing={2}>
-                              <Badge
-                                colorScheme={getStatusBadge(user.status)}
-                                size="sm"
-                                textTransform="capitalize"
-                              >
-                                {user.status}
-                              </Badge>
-                              {!user.emailVerified && (
-                                <Tooltip label="Email not verified">
-                                  <WarningIcon color="orange.500" boxSize={3} />
-                                </Tooltip>
-                              )}
-                            </HStack>
-                          </Td>
-                          <Td>
-                            <Text fontSize="sm" fontWeight="600">
-                              {user.totalWeddings || 0}
-                            </Text>
-                          </Td>
-                          <Td>
-                            <Text fontSize="sm" color="gray.600">
-                              {formatDate(user.lastActivity)}
-                            </Text>
-                          </Td>
-                          <Td>
-                            <Text fontSize="sm" color="gray.600">
-                              {formatDate(user.createdAt)}
-                            </Text>
-                          </Td>
-                          <Td>
-                            <Menu>
-                              <MenuButton
-                                as={IconButton}
-                                icon={<ChevronDownIcon />}
-                                variant="ghost"
-                                size="sm"
-                                aria-label="User actions"
-                              />
-                              <MenuList>
-                                <MenuItem
-                                  icon={<ViewIcon />}
-                                  onClick={() => {
-                                    setSelectedUser(user);
-                                    onOpen();
-                                  }}
-                                >
-                                  View Details
-                                </MenuItem>
-                                <MenuItem
-                                  icon={<EditIcon />}
-                                  onClick={() => {
-                                    setSelectedUser(user);
-                                    onOpen();
-                                  }}
-                                >
-                                  Edit Profile
-                                </MenuItem>
-                                <Divider />
-                                <MenuItem
-                                  icon={user.status === "suspended" ? <UnlockIcon /> : <LockIcon />}
-                                  color={user.status === "suspended" ? "green.500" : "orange.500"}
-                                  onClick={() => handleToggleSuspension(user.id, user.status)}
-                                >
-                                  {user.status === "suspended" ? "Reinstate User" : "Suspend User"}
-                                </MenuItem>
-                                <MenuItem
-                                  icon={<DeleteIcon />}
-                                  color="red.500"
-                                  onClick={() => {
-                                    setDeleteUserId(user.id);
-                                    onDeleteOpen();
-                                  }}
-                                >
-                                  Delete User
-                                </MenuItem>
-                              </MenuList>
-                            </Menu>
-                          </Td>
-                        </Tr>
-                      ))
-                    ) : (
-                      <Tr>
-                        <Td colSpan={7} textAlign="center" py={8}>
-                          <VStack spacing={2}>
-                            <CalendarIcon boxSize={8} color="gray.400" />
-                            <Text color="gray.500">
-                              {searchTerm || statusFilter !== "all" || roleFilter !== "all"
-                                ? "No users match your filters"
-                                : "No users found"}
-                            </Text>
-                          </VStack>
-                        </Td>
-                      </Tr>
-                    )}
-                  </Tbody>
-                </Table>
-              </TableContainer>
-            </CardBody>
-          </Card>
+        {/* Header */}
+        <VStack align="start" spacing={1} mb={6}>
+          <Heading size="lg">User Management</Heading>
+          <Text color="gray.600">
+            Manage wedding couples, guests, and vendor accounts
+          </Text>
         </VStack>
 
-        {/* User Details/Edit Modal */}
-        <Modal isOpen={isOpen} onClose={onClose} size="lg">
-          <ModalOverlay />
-          <ModalContent>
-            <ModalHeader>User Profile</ModalHeader>
-            <ModalCloseButton />
-            <ModalBody>
-              {selectedUser && (
-                <VStack spacing={4} align="stretch">
-                  <HStack spacing={4}>
-                    <Avatar
-                      size="lg"
-                      name={selectedUser.displayName || selectedUser.email}
-                      src={selectedUser.photoURL}
-                    />
-                    <VStack align="start" spacing={1}>
-                      <Text fontSize="lg" fontWeight="600">
-                        {selectedUser.displayName || "Unnamed User"}
-                      </Text>
-                      <Text fontSize="sm" color="gray.600">
-                        {selectedUser.email}
-                      </Text>
-                      <HStack spacing={2}>
-                        <Badge colorScheme={getRoleBadge(selectedUser.role)}>
-                          {selectedUser.role}
-                        </Badge>
-                        <Badge colorScheme={getStatusBadge(selectedUser.status)}>
-                          {selectedUser.status}
-                        </Badge>
-                      </HStack>
-                    </VStack>
-                  </HStack>
+        <Tabs variant="enclosed" colorScheme="blue">
+          <TabList>
+            <Tab>Wedding Couples</Tab>
+            <Tab>Guest Accounts</Tab>
+          </TabList>
 
-                  <Divider />
+          <TabPanels>
+            {/* Wedding Couples Tab */}
+            <TabPanel px={0}>
+              {/* Couple Stats */}
+              <SimpleGrid columns={{ base: 2, md: 4 }} spacing={4} mb={6}>
+                <Card bg={cardBg}>
+                  <CardBody textAlign="center">
+                    <Stat>
+                      <StatLabel>Total Couples</StatLabel>
+                      <StatNumber color="blue.600">{coupleStats.total}</StatNumber>
+                    </Stat>
+                  </CardBody>
+                </Card>
+                <Card bg={cardBg}>
+                  <CardBody textAlign="center">
+                    <Stat>
+                      <StatLabel>Active Couples</StatLabel>
+                      <StatNumber color="green.600">{coupleStats.active}</StatNumber>
+                    </Stat>
+                  </CardBody>
+                </Card>
+                <Card bg={cardBg}>
+                  <CardBody textAlign="center">
+                    <Stat>
+                      <StatLabel>New This Month</StatLabel>
+                      <StatNumber color="purple.600">{coupleStats.thisMonth}</StatNumber>
+                    </Stat>
+                  </CardBody>
+                </Card>
+                <Card bg={cardBg}>
+                  <CardBody textAlign="center">
+                    <Stat>
+                      <StatLabel>Premium Plans</StatLabel>
+                      <StatNumber color="orange.600">{coupleStats.withPremium}</StatNumber>
+                    </Stat>
+                  </CardBody>
+                </Card>
+              </SimpleGrid>
 
-                  <FormControl>
-                    <FormLabel fontWeight="600">Display Name</FormLabel>
-                    <Input
-                      value={selectedUser.displayName || ""}
-                      onChange={(e) =>
-                        setSelectedUser({
-                          ...selectedUser,
-                          displayName: e.target.value,
-                        })
-                      }
-                      placeholder="User's display name"
-                    />
-                  </FormControl>
-
-                  <FormControl>
-                    <FormLabel fontWeight="600">Business Name</FormLabel>
-                    <Input
-                      value={selectedUser.businessName || ""}
-                      onChange={(e) =>
-                        setSelectedUser({
-                          ...selectedUser,
-                          businessName: e.target.value,
-                        })
-                      }
-                      placeholder="Business or company name"
-                    />
-                  </FormControl>
-
-                  <FormControl>
-                    <FormLabel fontWeight="600">Role</FormLabel>
+              {/* User Filters */}
+              <Card bg={cardBg} mb={6}>
+                <CardBody>
+                  <Grid templateColumns={{ base: "1fr", md: "2fr 1fr" }} gap={4}>
+                    <InputGroup>
+                      <InputLeftElement>
+                        <SearchIcon color="gray.400" />
+                      </InputLeftElement>
+                      <Input
+                        placeholder="Search users..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                      />
+                    </InputGroup>
                     <Select
-                      value={selectedUser.role}
-                      onChange={(e) =>
-                        setSelectedUser({
-                          ...selectedUser,
-                          role: e.target.value,
-                        })
-                      }
+                      value={coupleStatusFilter}
+                      onChange={(e) => setCoupleStatusFilter(e.target.value)}
                     >
-                      <option value="client">Client</option>
-                      <option value="planner">Wedding Planner</option>
-                      <option value="vendor">Vendor</option>
-                      <option value="admin">Administrator</option>
+                      <option value="all">All Couples</option>
+                      <option value="active">Active</option>
+                      <option value="inactive">Inactive</option>
+                      <option value="premium">Premium Plans</option>
                     </Select>
-                  </FormControl>
+                  </Grid>
+                </CardBody>
+              </Card>
 
-                  <FormControl>
-                    <FormLabel fontWeight="600">Phone Number</FormLabel>
-                    <Input
-                      value={selectedUser.phoneNumber || ""}
-                      onChange={(e) =>
-                        setSelectedUser({
-                          ...selectedUser,
-                          phoneNumber: e.target.value,
-                        })
-                      }
-                      placeholder="Contact phone number"
-                    />
-                  </FormControl>
+              {/* Users Table */}
+              <Card bg={cardBg}>
+                <CardHeader>
+                  <Heading size="md">Wedding Couples ({filteredCouples.length})</Heading>
+                </CardHeader>
+                <CardBody>
+                  <TableContainer>
+                    <Table variant="simple">
+                      <Thead>
+                        <Tr>
+                          <Th>Couple</Th>
+                          <Th>Contact</Th>
+                          <Th>Wedding Date</Th>
+                          <Th>Plan</Th>
+                          <Th>Progress</Th>
+                          <Th>Actions</Th>
+                        </Tr>
+                      </Thead>
+                      <Tbody>
+                        {loading ? (
+                          <Tr>
+                            <Td colSpan={6} textAlign="center" py={8}>
+                              Loading couples...
+                            </Td>
+                          </Tr>
+                        ) : filteredCouples.length === 0 ? (
+                          <Tr>
+                            <Td colSpan={6} textAlign="center" py={8}>
+                              <Text color="gray.500">No couples found</Text>
+                            </Td>
+                          </Tr>
+                        ) : (
+                          filteredCouples.map((couple) => (
+                            <Tr key={couple.id}>
+                              <Td>
+                                <HStack>
+                                  <Avatar
+                                    size="sm"
+                                    name={couple.displayName || couple.email}
+                                    src={couple.photoURL}
+                                  />
+                                  <VStack align="start" spacing={0}>
+                                    <Text fontWeight="semibold" fontSize="sm">
+                                      {couple.displayName || `${couple.firstName} ${couple.lastName}` || "No Name"}
+                                    </Text>
+                                    <Text fontSize="xs" color="gray.600">
+                                      {couple.partnerName && `& ${couple.partnerName}`}
+                                    </Text>
+                                  </VStack>
+                                </HStack>
+                              </Td>
+                              <Td>
+                                <VStack align="start" spacing={0}>
+                                  <Text fontSize="sm">{couple.email}</Text>
+                                  <Text fontSize="xs" color="gray.600">
+                                    {couple.phone}
+                                  </Text>
+                                </VStack>
+                              </Td>
+                              <Td>
+                                <Text fontSize="sm">
+                                  {couple.weddingDate ? new Date(couple.weddingDate).toLocaleDateString() : "Not set"}
+                                </Text>
+                              </Td>
+                              <Td>
+                                <Badge colorScheme={couple.plan === "premium" ? "purple" : "gray"}>
+                                  {couple.plan || "basic"}
+                                </Badge>
+                              </Td>
+                              <Td>
+                                <Text fontSize="sm">
+                                  {couple.planningProgress || 0}% complete
+                                </Text>
+                              </Td>
+                              <Td>
+                                <Menu>
+                                  <MenuButton
+                                    as={Button}
+                                    size="sm"
+                                    variant="ghost"
+                                    rightIcon={<ChevronDownIcon />}
+                                  >
+                                    Actions
+                                  </MenuButton>
+                                  <MenuList>
+                                    <MenuItem
+                                      icon={<ViewIcon />}
+                                      onClick={() => openUserDetails(couple)}
+                                    >
+                                      View Profile
+                                    </MenuItem>
+                                    <MenuItem
+                                      icon={<EditIcon />}
+                                      onClick={() => handleUserAction("upgrade", couple.id)}
+                                    >
+                                      Upgrade Plan
+                                    </MenuItem>
+                                    <MenuItem
+                                      icon={<EditIcon />}
+                                      onClick={() => handleUserAction("reset_password", couple.id)}
+                                    >
+                                      Reset Password
+                                    </MenuItem>
+                                    <MenuItem
+                                      icon={<DeleteIcon />}
+                                      color="red.500"
+                                      onClick={() => handleUserAction("deactivate", couple.id)}
+                                    >
+                                      Deactivate Account
+                                    </MenuItem>
+                                  </MenuList>
+                                </Menu>
+                              </Td>
+                            </Tr>
+                          ))
+                        )}
+                      </Tbody>
+                    </Table>
+                  </TableContainer>
+                </CardBody>
+              </Card>
+            </TabPanel>
 
-                  <FormControl>
-                    <FormLabel fontWeight="600">Bio/Notes</FormLabel>
-                    <Textarea
-                      value={selectedUser.bio || ""}
-                      onChange={(e) =>
-                        setSelectedUser({
-                          ...selectedUser,
-                          bio: e.target.value,
-                        })
-                      }
-                      placeholder="User bio or admin notes..."
-                      size="sm"
-                      rows={3}
-                    />
-                  </FormControl>
+            {/* Guest Accounts Tab */}
+            <TabPanel px={0}>
+              {/* Guest Stats */}
+              <SimpleGrid columns={{ base: 2, md: 4 }} spacing={4} mb={6}>
+                <Card bg={cardBg}>
+                  <CardBody textAlign="center">
+                    <Stat>
+                      <StatLabel>Total Guests</StatLabel>
+                      <StatNumber color="blue.600">{guestStats.total}</StatNumber>
+                    </Stat>
+                  </CardBody>
+                </Card>
+                <Card bg={cardBg}>
+                  <CardBody textAlign="center">
+                    <Stat>
+                      <StatLabel>Active Guests</StatLabel>
+                      <StatNumber color="green.600">{guestStats.active}</StatNumber>
+                    </Stat>
+                  </CardBody>
+                </Card>
+                <Card bg={cardBg}>
+                  <CardBody textAlign="center">
+                    <Stat>
+                      <StatLabel>New This Month</StatLabel>
+                      <StatNumber color="purple.600">{guestStats.thisMonth}</StatNumber>
+                    </Stat>
+                  </CardBody>
+                </Card>
+                <Card bg={cardBg}>
+                  <CardBody textAlign="center">
+                    <Stat>
+                      <StatLabel>Total Interactions</StatLabel>
+                      <StatNumber color="orange.600">{guestStats.totalInteractions}</StatNumber>
+                    </Stat>
+                  </CardBody>
+                </Card>
+              </SimpleGrid>
 
-                  <Divider />
+              {/* Guest Filters */}
+              <Card bg={cardBg} mb={6}>
+                <CardBody>
+                  <Grid templateColumns={{ base: "1fr", md: "2fr 1fr" }} gap={4}>
+                    <InputGroup>
+                      <InputLeftElement>
+                        <SearchIcon color="gray.400" />
+                      </InputLeftElement>
+                      <Input
+                        placeholder="Search guests..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                      />
+                    </InputGroup>
+                    <Select
+                      value={guestStatusFilter}
+                      onChange={(e) => setGuestStatusFilter(e.target.value)}
+                    >
+                      <option value="all">All Guests</option>
+                      <option value="active">Recently Active</option>
+                      <option value="flagged">Flagged/Reported</option>
+                    </Select>
+                  </Grid>
+                </CardBody>
+              </Card>
 
-                  <SimpleGrid columns={2} spacing={4}>
-                    <FormControl>
-                      <FormLabel fontSize="sm">Account Created</FormLabel>
-                      <Text fontSize="sm" color="gray.600">
-                        {formatDate(selectedUser.createdAt)}
-                      </Text>
-                    </FormControl>
-                    <FormControl>
-                      <FormLabel fontSize="sm">Last Active</FormLabel>
-                      <Text fontSize="sm" color="gray.600">
-                        {formatDate(selectedUser.lastActivity)}
-                      </Text>
-                    </FormControl>
-                    <FormControl>
-                      <FormLabel fontSize="sm">Total Weddings</FormLabel>
-                      <Text fontSize="sm" fontWeight="600" color="blue.600">
-                        {selectedUser.totalWeddings || 0}
-                      </Text>
-                    </FormControl>
-                    <FormControl>
-                      <FormLabel fontSize="sm">Email Verified</FormLabel>
-                      <Badge colorScheme={selectedUser.emailVerified ? "green" : "red"}>
-                        {selectedUser.emailVerified ? "Verified" : "Unverified"}
-                      </Badge>
-                    </FormControl>
-                  </SimpleGrid>
-                </VStack>
-              )}
-            </ModalBody>
-            <ModalFooter>
-              <Button variant="ghost" mr={3} onClick={onClose}>
-                Cancel
-              </Button>
-              <Button
-                colorScheme="blue"
-                onClick={() => handleUpdateUser(selectedUser.id, selectedUser)}
-              >
-                Save Changes
-              </Button>
-            </ModalFooter>
-          </ModalContent>
-        </Modal>
+              {/* Guests Table */}
+              <Card bg={cardBg}>
+                <CardHeader>
+                  <Heading size="md">Guest Accounts ({filteredGuests.length})</Heading>
+                </CardHeader>
+                <CardBody>
+                  <TableContainer>
+                    <Table variant="simple">
+                      <Thead>
+                        <Tr>
+                          <Th>Guest</Th>
+                          <Th>Wedding</Th>
+                          <Th>Last Activity</Th>
+                          <Th>Interactions</Th>
+                          <Th>Status</Th>
+                          <Th>Actions</Th>
+                        </Tr>
+                      </Thead>
+                      <Tbody>
+                        {loading ? (
+                          <Tr>
+                            <Td colSpan={6} textAlign="center" py={8}>
+                              Loading guests...
+                            </Td>
+                          </Tr>
+                        ) : filteredGuests.length === 0 ? (
+                          <Tr>
+                            <Td colSpan={6} textAlign="center" py={8}>
+                              <Text color="gray.500">No guests found</Text>
+                            </Td>
+                          </Tr>
+                        ) : (
+                          filteredGuests.map((guest) => (
+                            <Tr key={guest.id}>
+                              <Td>
+                                <HStack>
+                                  <Avatar
+                                    size="sm"
+                                    name={guest.name || guest.email}
+                                  />
+                                  <VStack align="start" spacing={0}>
+                                    <Text fontWeight="semibold" fontSize="sm">
+                                      {guest.name || "Anonymous Guest"}
+                                    </Text>
+                                    <Text fontSize="xs" color="gray.600">
+                                      {guest.email}
+                                    </Text>
+                                  </VStack>
+                                </HStack>
+                              </Td>
+                              <Td>
+                                <Text fontSize="sm">
+                                  {guest.weddingTitle || "Unknown Wedding"}
+                                </Text>
+                              </Td>
+                              <Td>
+                                <Text fontSize="sm">
+                                  {guest.lastActivity ? formatLastLogin(guest.lastActivity) : "Never"}
+                                </Text>
+                              </Td>
+                              <Td>
+                                <Text fontSize="sm">
+                                  {guest.photoUploads || 0} photos, {guest.qrScans || 0} scans
+                                </Text>
+                              </Td>
+                              <Td>
+                                <Badge colorScheme={guest.flagged ? "red" : "green"}>
+                                  {guest.flagged ? "Flagged" : "Active"}
+                                </Badge>
+                              </Td>
+                              <Td>
+                                <Menu>
+                                  <MenuButton
+                                    as={Button}
+                                    size="sm"
+                                    variant="ghost"
+                                    rightIcon={<ChevronDownIcon />}
+                                  >
+                                    Actions
+                                  </MenuButton>
+                                  <MenuList>
+                                    <MenuItem
+                                      icon={<ViewIcon />}
+                                      onClick={() => openUserDetails(guest)}
+                                    >
+                                      View Activity
+                                    </MenuItem>
+                                    {guest.flagged && (
+                                      <MenuItem
+                                        icon={<EditIcon />}
+                                        onClick={() => handleUserAction("unflag", guest.id)}
+                                      >
+                                        Remove Flag
+                                      </MenuItem>
+                                    )}
+                                    <MenuItem
+                                      icon={<DeleteIcon />}
+                                      color="red.500"
+                                      onClick={() => handleUserAction("remove", guest.id)}
+                                    >
+                                      Remove Guest
+                                    </MenuItem>
+                                  </MenuList>
+                                </Menu>
+                              </Td>
+                            </Tr>
+                          ))
+                        )}
+                      </Tbody>
+                    </Table>
+                  </TableContainer>
+                </CardBody>
+              </Card>
+            </TabPanel>
+          </TabPanels>
+        </Tabs>
 
-        {/* Delete Confirmation Dialog */}
-        <AlertDialog
-          isOpen={isDeleteOpen}
-          onClose={onDeleteClose}
-          leastDestructiveRef={undefined}
-        >
-          <AlertDialogOverlay>
-            <AlertDialogContent>
-              <AlertDialogHeader fontSize="lg" fontWeight="bold">
-                Delete User Account
-              </AlertDialogHeader>
-              <AlertDialogBody>
-                <VStack align="start" spacing={3}>
-                  <Text>Are you sure you want to delete this user account?</Text>
-                  <Box p={3} bg="red.50" borderRadius="md" w="full">
-                    <HStack>
-                      <WarningIcon color="red.500" />
-                      <Text fontSize="sm" color="red.700">
-                        This action cannot be undone. The user will lose access to all their weddings and data.
-                      </Text>
-                    </HStack>
-                  </Box>
-                </VStack>
-              </AlertDialogBody>
-              <AlertDialogFooter>
-                <Button onClick={onDeleteClose}>Cancel</Button>
-                <Button
-                  colorScheme="red"
-                  onClick={() => {
-                    toast({
-                      title: "Feature Coming Soon",
-                      description: "User deletion will be available in the next update.",
-                      status: "info",
-                      duration: 3000,
-                    });
-                    onDeleteClose();
-                  }}
-                  ml={3}
-                >
-                  Delete
-                </Button>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialogOverlay>
-        </AlertDialog>
+        {/* User Details Modal */}
+        <UserDetailsModal />
       </Container>
     </Box>
   );

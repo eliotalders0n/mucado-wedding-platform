@@ -37,17 +37,17 @@ import {
   useToast,
 } from "@chakra-ui/react";
 import {
-  getTotalWeddingsCount,
-  getActiveUsersCount,
+  getActiveWeddingsCount,
+  getTotalUsersCount,
+  getCouplesCount,
+  getTotalGuestsCount,
   getTotalPhotosCount,
-  getPortalViewsCount,
-  getWeddingsThisMonth,
-  getUsersThisWeek,
-  getPhotosThisMonth,
+  getQRScansCount,
   getRecentActivity,
   getStorageUsage,
   getMonthlyRevenue,
   getSystemHealth,
+  getVendorStats,
   subscribeToAdminDashboard,
 } from "../../firebase/adminFirestore";
 import {
@@ -67,18 +67,28 @@ const AdminDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [systemData, setSystemData] = useState({
-    totalWeddings: 0,
-    activeUsers: 0,
-    guestPortalViews: 0,
+    // Core metrics from spec
+    activeWeddings: 0,
+    totalRegisteredUsers: 0,
+    totalCouples: 0,
+    totalGuests: 0,
+    vendorStats: {
+      active: 0,
+      pending: 0,
+      total: 0
+    },
+    revenueStats: {
+      total: 0,
+      monthly: 0,
+      growth: 0
+    },
+    // Additional metrics
     totalPhotos: 0,
     storageUsed: 0,
-    monthlyRevenue: 0,
     systemHealth: 95,
     recentActivity: [],
-    weddingsGrowth: 0,
-    usersGrowth: 0,
-    photosGrowth: 0,
-    portalGrowth: 0,
+    qrScans: 0,
+    completedWeddings: 0,
   });
 
   const bgColor = useColorModeValue("gray.50", "gray.900");
@@ -91,69 +101,50 @@ const AdminDashboard = () => {
         setLoading(true);
         setError(null);
 
-        // Load all data in parallel for better performance
+        // Load all data in parallel for better performance according to spec
         const [
-          totalWeddings,
-          activeUsers,
+          activeWeddings,
+          totalUsers,
+          totalCouples,
+          totalGuests,
+          vendorStats,
           totalPhotos,
-          portalViews,
-          weddingsThisMonth,
-          usersThisWeek,
-          photosThisMonth,
+          qrScans,
           recentActivity,
           storageUsage,
           monthlyRevenue,
           systemHealth,
         ] = await Promise.all([
-          getTotalWeddingsCount(),
-          getActiveUsersCount(),
+          getActiveWeddingsCount(),
+          getTotalUsersCount(),
+          getCouplesCount(),
+          getTotalGuestsCount(),
+          getVendorStats(),
           getTotalPhotosCount(),
-          getPortalViewsCount(),
-          getWeddingsThisMonth(),
-          getUsersThisWeek(),
-          getPhotosThisMonth(),
+          getQRScansCount(),
           getRecentActivity(),
           getStorageUsage(),
           getMonthlyRevenue(),
           getSystemHealth(),
         ]);
 
-        // Calculate growth percentages (simplified - in real app you'd compare with previous periods)
-        const weddingsGrowth =
-          weddingsThisMonth > 0
-            ? Math.round(
-                (weddingsThisMonth /
-                  Math.max(totalWeddings - weddingsThisMonth, 1)) *
-                  100
-              )
-            : 0;
-        const usersGrowth =
-          usersThisWeek > 0
-            ? Math.round(
-                (usersThisWeek / Math.max(activeUsers - usersThisWeek, 1)) * 100
-              )
-            : 0;
-        const photosGrowth =
-          photosThisMonth > 0
-            ? Math.round(
-                (photosThisMonth / Math.max(totalPhotos - photosThisMonth, 1)) *
-                  100
-              )
-            : 0;
-
         setSystemData({
-          totalWeddings,
-          activeUsers,
-          guestPortalViews: portalViews,
+          activeWeddings,
+          totalRegisteredUsers: totalUsers,
+          totalCouples,
+          totalGuests,
+          vendorStats,
+          revenueStats: {
+            total: monthlyRevenue.amount * 12, // Estimate annual from monthly
+            monthly: monthlyRevenue.amount,
+            growth: 15.2 // Simplified - would calculate from historical data
+          },
           totalPhotos,
-          storageUsed: storageUsage.percentage * 10,
-          monthlyRevenue: monthlyRevenue.amount,
+          storageUsed: storageUsage.percentage,
           systemHealth: systemHealth.score,
           recentActivity,
-          weddingsGrowth: Math.min(weddingsGrowth, 100),
-          usersGrowth: Math.min(usersGrowth, 100),
-          photosGrowth: Math.min(photosGrowth, 100),
-          portalGrowth: 23, // Estimated
+          qrScans,
+          completedWeddings: activeWeddings * 0.7, // Estimate completed vs active
         });
       } catch (error) {
         console.error("Error loading admin dashboard data:", error);
@@ -192,32 +183,32 @@ const AdminDashboard = () => {
 
   const quickActions = [
     {
-      title: "System Settings",
-      description: "Configure global platform settings",
-      icon: SettingsIcon,
+      title: "User Management",
+      description: "Manage wedding couples and accounts",
+      icon: ArrowBackIcon,
       color: "blue",
-      action: () => navigate("/admin/settings"),
+      action: () => navigate("/admin/users"),
     },
     {
-      title: "User Management",
-      description: "Manage wedding planners and clients",
-      icon: ArrowBackIcon,
+      title: "Vendor Management",
+      description: "Approve vendors and manage marketplace",
+      icon: ViewIcon,
       color: "green",
-      action: () => navigate("/admin/users"),
+      action: () => navigate("/admin/vendors"),
+    },
+    {
+      title: "Finance Management",
+      description: "Revenue tracking and vendor payouts",
+      icon: InfoIcon,
+      color: "purple",
+      action: () => navigate("/admin/finance"),
     },
     {
       title: "Content Review",
       description: "Moderate uploaded photos and content",
       icon: ViewIcon,
-      color: "purple",
-      action: () => navigate("/admin/content"),
-    },
-    {
-      title: "Wedding Analytics",
-      description: "View detailed wedding statistics",
-      icon: CalendarIcon,
       color: "orange",
-      action: () => navigate("/admin/analytics"),
+      action: () => navigate("/admin/content"),
     },
   ];
 
@@ -305,69 +296,56 @@ const AdminDashboard = () => {
               <SimpleGrid columns={{ base: 2, md: 4 }} spacing={6}>
                 <Stat textAlign="center">
                   <StatLabel fontSize="sm" color="gray.600">
-                    Total Weddings
+                    Active Weddings
                   </StatLabel>
                   <StatNumber fontSize="2xl" color="blue.600">
-                    {systemData.totalWeddings}
+                    {systemData.activeWeddings}
                   </StatNumber>
                   <StatHelpText>
-                    <StatArrow
-                      type={
-                        systemData.weddingsGrowth > 0 ? "increase" : "decrease"
-                      }
-                    />
-                    {systemData.weddingsGrowth}% this month
+                    <Text fontSize="xs" color="gray.500">
+                      {systemData.completedWeddings} completed
+                    </Text>
                   </StatHelpText>
                 </Stat>
 
                 <Stat textAlign="center">
                   <StatLabel fontSize="sm" color="gray.600">
-                    Active Users
+                    Registered Users
                   </StatLabel>
                   <StatNumber fontSize="2xl" color="green.600">
-                    {systemData.activeUsers}
+                    {systemData.totalRegisteredUsers?.toLocaleString()}
                   </StatNumber>
                   <StatHelpText>
-                    <StatArrow
-                      type={
-                        systemData.usersGrowth > 0 ? "increase" : "decrease"
-                      }
-                    />
-                    {systemData.usersGrowth}% this week
+                    <Text fontSize="xs" color="gray.500">
+                      {systemData.totalCouples} couples, {systemData.totalGuests} guests
+                    </Text>
                   </StatHelpText>
                 </Stat>
 
                 <Stat textAlign="center">
                   <StatLabel fontSize="sm" color="gray.600">
-                    Portal Views
+                    Active Vendors
                   </StatLabel>
                   <StatNumber fontSize="2xl" color="purple.600">
-                    {systemData.guestPortalViews.toLocaleString()}
+                    {systemData.vendorStats?.active || 0}
                   </StatNumber>
                   <StatHelpText>
-                    <StatArrow
-                      type={
-                        systemData.portalGrowth > 0 ? "increase" : "decrease"
-                      }
-                    />
-                    {systemData.portalGrowth}% this month
+                    <Text fontSize="xs" color="orange.500">
+                      {systemData.vendorStats?.pending || 0} pending approval
+                    </Text>
                   </StatHelpText>
                 </Stat>
 
                 <Stat textAlign="center">
                   <StatLabel fontSize="sm" color="gray.600">
-                    Photos Uploaded
+                    Monthly Revenue
                   </StatLabel>
-                  <StatNumber fontSize="2xl" color="orange.600">
-                    {systemData.totalPhotos.toLocaleString()}
+                  <StatNumber fontSize="2xl" color="green.600">
+                    {formatCurrency(systemData.revenueStats?.monthly || 0)}
                   </StatNumber>
                   <StatHelpText>
-                    <StatArrow
-                      type={
-                        systemData.photosGrowth > 0 ? "increase" : "decrease"
-                      }
-                    />
-                    {systemData.photosGrowth}% this month
+                    <StatArrow type="increase" />
+                    {systemData.revenueStats?.growth || 0}%
                   </StatHelpText>
                 </Stat>
               </SimpleGrid>
@@ -430,27 +408,31 @@ const AdminDashboard = () => {
 
                     <Box w="full">
                       <Text fontSize="md" fontWeight="600" mb={3}>
-                        Monthly Revenue
+                        Revenue Summary
                       </Text>
-                      <HStack justify="space-between" mb={2}>
-                        <Text
-                          fontSize="2xl"
-                          fontWeight="bold"
-                          color="green.600"
-                        >
-                          {formatCurrency(systemData.monthlyRevenue)}
+                      <VStack spacing={3} align="stretch">
+                        <HStack justify="space-between">
+                          <Text fontSize="sm" color="gray.600">Monthly Revenue</Text>
+                          <Text fontSize="lg" fontWeight="bold" color="green.600">
+                            {formatCurrency(systemData.revenueStats?.monthly || 0)}
+                          </Text>
+                        </HStack>
+                        <HStack justify="space-between">
+                          <Text fontSize="sm" color="gray.600">Annual Projection</Text>
+                          <Text fontSize="md" fontWeight="600" color="blue.600">
+                            {formatCurrency(systemData.revenueStats?.total || 0)}
+                          </Text>
+                        </HStack>
+                        <Progress
+                          value={((systemData.revenueStats?.monthly || 0) / 60000) * 100}
+                          colorScheme="green"
+                          size="lg"
+                          borderRadius="md"
+                        />
+                        <Text fontSize="xs" color="gray.500">
+                          {(((systemData.revenueStats?.monthly || 0) / 60000) * 100).toFixed(1)}% of monthly target (ZMW 60,000)
                         </Text>
-                        <Badge colorScheme="green">+15% vs last month</Badge>
-                      </HStack>
-                      <Progress
-                        value={75}
-                        colorScheme="green"
-                        size="lg"
-                        borderRadius="md"
-                      />
-                      <Text fontSize="xs" color="gray.500" mt={1}>
-                        75% of monthly target (ZMW 60,000)
-                      </Text>
+                      </VStack>
                     </Box>
                   </VStack>
                 </CardBody>

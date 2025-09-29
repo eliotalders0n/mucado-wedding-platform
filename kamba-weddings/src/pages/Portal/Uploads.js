@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from "react";
 import {
   Box,
   Button,
@@ -25,21 +25,33 @@ import {
   AlertIcon,
   Container,
   Heading,
-} from '@chakra-ui/react';
-import { useParams } from 'react-router-dom';
-import { getStorage, ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
-import { getFirestore, doc, getDoc } from 'firebase/firestore';
-import { useGuestAuth } from '../../contexts/GuestAuthContext';
-import { addPhoto } from '../../firebase/firestore';
-import { AddIcon, ViewIcon, DeleteIcon, AtSignIcon, LockIcon } from '@chakra-ui/icons';
+} from "@chakra-ui/react";
+import { useParams, useNavigate } from "react-router-dom";
+import {
+  getStorage,
+  ref,
+  uploadBytesResumable,
+  getDownloadURL,
+} from "firebase/storage";
+import { getFirestore, doc, getDoc } from "firebase/firestore";
+import { useGuestAuth } from "../../contexts/GuestAuthContext";
+import { addPhoto } from "../../firebase/firestore";
+import {
+  AddIcon,
+  ViewIcon,
+  DeleteIcon,
+  AtSignIcon,
+  LockIcon,
+} from "@chakra-ui/icons";
 
 export default function Uploads() {
   const { weddingId } = useParams();
+  const navigate = useNavigate();
   const [selectedImages, setSelectedImages] = useState([]);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
-  const [category, setCategory] = useState('other');
-  const [caption, setCaption] = useState('');
+  const [category, setCategory] = useState("other");
+  const [caption, setCaption] = useState("");
   const [previewImage, setPreviewImage] = useState(null);
   const [weddingSettings, setWeddingSettings] = useState(null);
   const [loadingSettings, setLoadingSettings] = useState(true);
@@ -55,14 +67,14 @@ export default function Uploads() {
       if (!weddingId) return;
 
       try {
-        const weddingRef = doc(db, 'weddings', weddingId);
+        const weddingRef = doc(db, "weddings", weddingId);
         const weddingSnap = await getDoc(weddingRef);
 
         if (weddingSnap.exists()) {
           setWeddingSettings(weddingSnap.data());
         }
       } catch (error) {
-        console.error('Error loading wedding settings:', error);
+        console.error("Error loading wedding settings:", error);
       } finally {
         setLoadingSettings(false);
       }
@@ -72,33 +84,31 @@ export default function Uploads() {
   }, [weddingId, db]);
 
   const categories = [
-    { value: 'engagement', label: '💍 Engagement', emoji: '💍' },
-    { value: 'chilanga_mulilo', label: '🔥 Chilanga Mulilo', emoji: '🔥' },
-    { value: 'reception', label: '🎉 Reception', emoji: '🎉' },
-    { value: 'final_day', label: '👰 Final Day', emoji: '👰' },
-    { value: 'other', label: '✨ Other Moments', emoji: '✨' }
+    { value: "engagement", label: "💍 Engagement", emoji: "💍" },
+    { value: "chilanga_mulilo", label: "🔥 Chilanga Mulilo", emoji: "🔥" },
+    { value: "reception", label: "🎉 Reception", emoji: "🎉" },
+    { value: "final_day", label: "👰 Final Day", emoji: "👰" },
+    { value: "other", label: "✨ Other Moments", emoji: "✨" },
   ];
 
   const handleCameraCapture = () => {
     cameraInputRef.current?.click();
   };
 
-  const handleFileSelect = () => {
-    fileInputRef.current?.click();
-  };
-
   const processFiles = (files) => {
     const fileArray = Array.from(files);
-    const imageFiles = fileArray.filter(file => file.type.startsWith('image/') || file.type.startsWith('video/'));
+    const imageFiles = fileArray.filter(
+      (file) => file.type.startsWith("image/") || file.type.startsWith("video/")
+    );
 
     const newImages = imageFiles.map((file, index) => ({
       id: Date.now() + index,
       file,
       preview: URL.createObjectURL(file),
-      type: file.type.startsWith('video/') ? 'video' : 'image'
+      type: file.type.startsWith("video/") ? "video" : "image",
     }));
 
-    setSelectedImages(prev => [...prev, ...newImages]);
+    setSelectedImages((prev) => [...prev, ...newImages]);
   };
 
   const handleFileChange = (e) => {
@@ -108,9 +118,9 @@ export default function Uploads() {
   };
 
   const removeImage = (id) => {
-    setSelectedImages(prev => {
-      const updated = prev.filter(img => img.id !== id);
-      const toRemove = prev.find(img => img.id === id);
+    setSelectedImages((prev) => {
+      const updated = prev.filter((img) => img.id !== id);
+      const toRemove = prev.find((img) => img.id === id);
       if (toRemove) {
         URL.revokeObjectURL(toRemove.preview);
       }
@@ -127,9 +137,9 @@ export default function Uploads() {
     if (selectedImages.length === 0) return;
     if (!weddingId) {
       toast({
-        title: '❌ Error',
-        description: 'Wedding ID not found',
-        status: 'error',
+        title: "❌ Error",
+        description: "Wedding ID not found",
+        status: "error",
         duration: 3000,
       });
       return;
@@ -145,26 +155,48 @@ export default function Uploads() {
         const imageData = selectedImages[i];
         const file = imageData.file;
         const timestamp = Date.now();
-        const fileName = `${timestamp}_${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
-        const storagePath = `weddings/${weddingId}/photos/${guest?.id || 'anonymous'}/${fileName}`;
+        const fileName = `${timestamp}_${file.name.replace(
+          /[^a-zA-Z0-9.]/g,
+          "_"
+        )}`;
+
+        // Generate a consistent guest identifier for storage path
+        // Priority: 1. invitationId (when available), 2. guest.id, 3. access code format, 4. anonymous
+        const guestIdentifier =
+          guest?.invitationId ||
+          guest?.id ||
+          (guest?.accessMethod === "accessCode"
+            ? `access_${weddingId}_${
+                guest?.name?.replace(/\s+/g, "_").toLowerCase() || "guest"
+              }`
+            : null) ||
+          "anonymous";
+
+        const storagePath = `weddings/${weddingId}/photos/${guestIdentifier}/${fileName}`;
         const storageRef = ref(storage, storagePath);
 
         try {
           const uploadTask = uploadBytesResumable(storageRef, file);
 
           await new Promise((resolve, reject) => {
-            uploadTask.on('state_changed',
+            uploadTask.on(
+              "state_changed",
               (snapshot) => {
-                const progress = ((i * 100) + (snapshot.bytesTransferred / snapshot.totalBytes) * 100) / selectedImages.length;
+                const progress =
+                  (i * 100 +
+                    (snapshot.bytesTransferred / snapshot.totalBytes) * 100) /
+                  selectedImages.length;
                 setUploadProgress(progress);
               },
               (error) => {
-                console.error('Upload failed:', error);
+                console.error("Upload failed:", error);
                 reject(error);
               },
               async () => {
                 try {
-                  const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
+                  const downloadURL = await getDownloadURL(
+                    uploadTask.snapshot.ref
+                  );
 
                   await addPhoto(weddingId, {
                     storagePath,
@@ -172,17 +204,18 @@ export default function Uploads() {
                     fileName: file.name,
                     category,
                     caption: caption.trim() || null,
-                    uploadedBy: guest?.name || guest?.id || 'Anonymous Guest',
-                    guestId: guest?.id || null,
+                    uploadedBy: guest?.name || "Anonymous Guest",
+                    guestId: guestIdentifier,
+                    guestType: guest?.accessMethod || "invitation",
                     fileSize: file.size,
                     contentType: file.type,
-                    type: imageData.type
+                    type: imageData.type,
                   });
 
                   successCount++;
                   resolve();
                 } catch (error) {
-                  console.error('Error saving photo metadata:', error);
+                  console.error("Error saving photo metadata:", error);
                   failCount++;
                   reject(error);
                 }
@@ -190,41 +223,49 @@ export default function Uploads() {
             );
           });
         } catch (error) {
-          console.error('Error uploading file:', file.name, error);
+          console.error("Error uploading file:", file.name, error);
           failCount++;
         }
       }
 
       if (successCount > 0) {
         toast({
-          title: '🎉 Upload Successful!',
-          description: `${successCount} ${selectedImages.length > 1 ? 'memories' : 'memory'} shared with everyone!`,
-          status: 'success',
-          duration: 5000,
+          title: "🎉 Memories Added!",
+          description: `${successCount} ${
+            selectedImages.length > 1 ? "memories" : "memory"
+          } added to the gallery successfully!`,
+          status: "success",
+          duration: 3000,
         });
+
+        // Navigate to gallery after successful upload
+        setTimeout(() => {
+          navigate(`/portal/${weddingId}/gallery`);
+        }, 1500);
       }
 
       if (failCount > 0) {
         toast({
-          title: '⚠️ Some uploads failed',
-          description: `${failCount} ${failCount > 1 ? 'items' : 'item'} failed to upload`,
-          status: 'warning',
+          title: "⚠️ Some uploads failed",
+          description: `${failCount} ${
+            failCount > 1 ? "items" : "item"
+          } failed to upload`,
+          status: "warning",
           duration: 5000,
         });
       }
 
       // Clean up and reset
-      selectedImages.forEach(img => URL.revokeObjectURL(img.preview));
+      selectedImages.forEach((img) => URL.revokeObjectURL(img.preview));
       setSelectedImages([]);
-      setCaption('');
+      setCaption("");
       setUploadProgress(0);
-
     } catch (error) {
-      console.error('Upload process error:', error);
+      console.error("Upload process error:", error);
       toast({
-        title: '❌ Upload Failed',
-        description: 'Something went wrong. Please try again!',
-        status: 'error',
+        title: "❌ Upload Failed",
+        description: "Something went wrong. Please try again!",
+        status: "error",
         duration: 5000,
       });
     } finally {
@@ -262,14 +303,16 @@ export default function Uploads() {
             Photo Uploads Disabled
           </Heading>
           <Text color="gray.500" maxW="400px" lineHeight="1.6">
-            Photo uploads have been disabled for this wedding portal. Please contact the couple if you believe this is an error.
+            Photo uploads have been disabled for this wedding portal. Please
+            contact the couple if you believe this is an error.
           </Text>
           <Alert status="info" borderRadius="xl">
             <AlertIcon />
             <Box>
               <Text fontWeight="semibold">Alternative Options</Text>
               <Text fontSize="sm">
-                You can still view the gallery and timeline to see shared memories from this celebration.
+                You can still view the gallery and timeline to see shared
+                memories from this celebration.
               </Text>
             </Box>
           </Alert>
@@ -279,7 +322,7 @@ export default function Uploads() {
   }
 
   return (
-    <Container maxW="md" p={0} minH="100vh">
+    <Container maxW="md" p={0} minH="50vh">
       {/* Header */}
       <Box
         bg="white"
@@ -310,25 +353,10 @@ export default function Uploads() {
                 leftIcon={<AddIcon />}
                 borderRadius="full"
                 boxShadow="lg"
-                _hover={{ transform: 'translateY(-2px)', boxShadow: 'xl' }}
+                _hover={{ transform: "translateY(-2px)", boxShadow: "xl" }}
                 transition="all 0.2s"
               >
                 Take Photo
-              </Button>
-
-              {/* Gallery Select Button */}
-              <Button
-                flex={1}
-                size="lg"
-                variant="outline"
-                colorScheme="gray"
-                onClick={handleFileSelect}
-                leftIcon={<ViewIcon />}
-                borderRadius="full"
-                _hover={{ transform: 'translateY(-2px)', boxShadow: 'md' }}
-                transition="all 0.2s"
-              >
-                From Gallery
               </Button>
             </HStack>
 
@@ -340,7 +368,7 @@ export default function Uploads() {
               capture="environment"
               multiple
               onChange={handleFileChange}
-              style={{ display: 'none' }}
+              style={{ display: "none" }}
             />
             <input
               ref={fileInputRef}
@@ -348,7 +376,7 @@ export default function Uploads() {
               accept="image/*,video/*"
               multiple
               onChange={handleFileChange}
-              style={{ display: 'none' }}
+              style={{ display: "none" }}
             />
           </VStack>
         </Box>
@@ -357,7 +385,8 @@ export default function Uploads() {
         {selectedImages.length > 0 && (
           <Box p={4} bg="gray.50">
             <Text fontSize="sm" color="gray.600" mb={3} textAlign="center">
-              {selectedImages.length} {selectedImages.length === 1 ? 'photo' : 'photos'} selected
+              {selectedImages.length}{" "}
+              {selectedImages.length === 1 ? "photo" : "photos"} selected
             </Text>
 
             <Flex
@@ -365,16 +394,19 @@ export default function Uploads() {
               overflowX="auto"
               pb={2}
               sx={{
-                '&::-webkit-scrollbar': { height: '4px' },
-                '&::-webkit-scrollbar-track': { bg: 'gray.100' },
-                '&::-webkit-scrollbar-thumb': { bg: 'gray.300', borderRadius: 'full' }
+                "&::-webkit-scrollbar": { height: "4px" },
+                "&::-webkit-scrollbar-track": { bg: "gray.100" },
+                "&::-webkit-scrollbar-thumb": {
+                  bg: "gray.300",
+                  borderRadius: "full",
+                },
               }}
             >
               {selectedImages.map((image) => (
                 <Box key={image.id} position="relative" flexShrink={0}>
                   <Box
-                    w="80px"
-                    h="80px"
+                    w="85vw"
+                    h="50vh"
                     borderRadius="lg"
                     overflow="hidden"
                     border="2px"
@@ -382,10 +414,10 @@ export default function Uploads() {
                     boxShadow="md"
                     cursor="pointer"
                     onClick={() => openPreview(image)}
-                    _hover={{ transform: 'scale(1.05)' }}
+                    _hover={{ transform: "scale(1.05)" }}
                     transition="transform 0.2s"
                   >
-                    {image.type === 'video' ? (
+                    {image.type === "video" ? (
                       <Box
                         w="full"
                         h="full"
@@ -410,10 +442,10 @@ export default function Uploads() {
                   </Box>
                   <IconButton
                     icon={<DeleteIcon />}
-                    size="xs"
+                    size="sm"
                     colorScheme="red"
                     position="absolute"
-                    top="-6px"
+                    top="6px"
                     right="-6px"
                     borderRadius="full"
                     onClick={() => removeImage(image.id)}
@@ -431,7 +463,12 @@ export default function Uploads() {
             <VStack spacing={4}>
               {/* Category Selection */}
               <Box w="full">
-                <Text fontSize="sm" fontWeight="semibold" mb={2} color="gray.700">
+                <Text
+                  fontSize="sm"
+                  fontWeight="semibold"
+                  mb={2}
+                  color="gray.700"
+                >
                   Category
                 </Text>
                 <Select
@@ -440,7 +477,7 @@ export default function Uploads() {
                   borderRadius="xl"
                   border="2px"
                   borderColor="gray.200"
-                  _focus={{ borderColor: 'brand.500', boxShadow: 'none' }}
+                  _focus={{ borderColor: "brand.500", boxShadow: "none" }}
                 >
                   {categories.map((cat) => (
                     <option key={cat.value} value={cat.value}>
@@ -452,7 +489,12 @@ export default function Uploads() {
 
               {/* Caption */}
               <Box w="full">
-                <Text fontSize="sm" fontWeight="semibold" mb={2} color="gray.700">
+                <Text
+                  fontSize="sm"
+                  fontWeight="semibold"
+                  mb={2}
+                  color="gray.700"
+                >
                   Caption (Optional)
                 </Text>
                 <Textarea
@@ -463,7 +505,7 @@ export default function Uploads() {
                   borderRadius="xl"
                   border="2px"
                   borderColor="gray.200"
-                  _focus={{ borderColor: 'brand.500', boxShadow: 'none' }}
+                  _focus={{ borderColor: "brand.500", boxShadow: "none" }}
                   resize="none"
                 />
                 <Text fontSize="xs" color="gray.500" mt={1} textAlign="right">
@@ -500,33 +542,45 @@ export default function Uploads() {
                 onClick={handleUpload}
                 isDisabled={isUploading}
                 isLoading={isUploading}
-                loadingText={`Sharing ${selectedImages.length} ${selectedImages.length === 1 ? 'memory' : 'memories'}...`}
+                loadingText={`Sharing ${selectedImages.length} ${
+                  selectedImages.length === 1 ? "memory" : "memories"
+                }...`}
                 borderRadius="full"
                 boxShadow="lg"
-                _hover={{ transform: 'translateY(-2px)', boxShadow: 'xl' }}
+                _hover={{ transform: "translateY(-2px)", boxShadow: "xl" }}
                 transition="all 0.2s"
                 leftIcon={<AtSignIcon />}
               >
                 {isUploading
-                  ? `Sharing ${selectedImages.length} ${selectedImages.length === 1 ? 'memory' : 'memories'}...`
-                  : `Share ${selectedImages.length} ${selectedImages.length === 1 ? 'Memory' : 'Memories'}`
-                }
+                  ? `Sharing ${selectedImages.length} ${
+                      selectedImages.length === 1 ? "memory" : "memories"
+                    }...`
+                  : `Share ${selectedImages.length} ${
+                      selectedImages.length === 1 ? "Memory" : "Memories"
+                    }`}
               </Button>
 
               {/* Upload Info */}
               <Card w="full" variant="filled" bg="blue.50" borderRadius="xl">
                 <CardBody p={3}>
                   <HStack spacing={2}>
-                    <Badge colorScheme="blue" variant="solid" borderRadius="full">
-                      {categories.find(c => c.value === category)?.emoji}
+                    <Badge
+                      colorScheme="blue"
+                      variant="solid"
+                      borderRadius="full"
+                    >
+                      {categories.find((c) => c.value === category)?.emoji}
                     </Badge>
                     <Text fontSize="sm" color="blue.700">
                       <Text as="span" fontWeight="semibold">
-                        {categories.find(c => c.value === category)?.label.replace(/^[^\s]+\s/, '')}
+                        {categories
+                          .find((c) => c.value === category)
+                          ?.label.replace(/^[^\s]+\s/, "")}
                       </Text>
                       {caption && (
                         <Text as="span" ml={2}>
-                          • "{caption.slice(0, 30)}{caption.length > 30 ? '...' : ''}"
+                          • "{caption.slice(0, 30)}
+                          {caption.length > 30 ? "..." : ""}"
                         </Text>
                       )}
                     </Text>
@@ -540,12 +594,15 @@ export default function Uploads() {
         {/* Empty State */}
         {selectedImages.length === 0 && (
           <Box p={8} textAlign="center" color="gray.500">
-            <Text fontSize="4xl" mb={4}>📸</Text>
+            <Text fontSize="4xl" mb={4}>
+              📸
+            </Text>
             <Text fontSize="lg" fontWeight="semibold" mb={2}>
               Capture the Moment
             </Text>
             <Text fontSize="sm" maxW="250px" mx="auto" lineHeight="1.6">
-              Take photos with your camera or select from your gallery to share special memories from this celebration
+              Take photos with your camera to share special memories from this
+              celebration
             </Text>
           </Box>
         )}
@@ -556,19 +613,33 @@ export default function Uploads() {
         <ModalOverlay bg="blackAlpha.900" />
         <ModalContent bg="black" m={0}>
           <ModalCloseButton color="white" size="lg" zIndex={2} />
-          <ModalBody p={0} display="flex" alignItems="center" justifyContent="center">
+          <ModalBody
+            p={0}
+            display="flex"
+            alignItems="center"
+            justifyContent="center"
+          >
             {previewImage && (
-              <Box maxW="100vw" maxH="100vh" display="flex" alignItems="center" justifyContent="center">
-                {previewImage.type === 'video' ? (
+              <Box
+                maxW="100vw"
+                maxH="100vh"
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+              >
+                {previewImage.type === "video" ? (
                   <video
                     controls
                     style={{
-                      maxWidth: '100%',
-                      maxHeight: '100%',
-                      objectFit: 'contain'
+                      maxWidth: "100%",
+                      maxHeight: "100%",
+                      objectFit: "contain",
                     }}
                   >
-                    <source src={previewImage.preview} type={previewImage.file.type} />
+                    <source
+                      src={previewImage.preview}
+                      type={previewImage.file.type}
+                    />
                   </video>
                 ) : (
                   <Image

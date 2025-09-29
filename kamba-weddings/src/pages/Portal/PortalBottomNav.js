@@ -5,24 +5,24 @@ import {
   IconButton,
   Text,
   useColorModeValue,
-} from '@chakra-ui/react';
-import { NavLink, useParams, useLocation } from 'react-router-dom';
-import { useState, useEffect } from 'react';
-import { getFirestore, doc, getDoc } from 'firebase/firestore';
+} from "@chakra-ui/react";
+import { NavLink, useParams, useLocation } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { getFirestore, doc, getDoc } from "firebase/firestore";
 import {
   StarIcon,
   ViewIcon,
   TimeIcon,
   AddIcon,
   CalendarIcon,
-} from '@chakra-ui/icons';
+} from "@chakra-ui/icons";
 
 export default function PortalBottomNav() {
   const { weddingId } = useParams();
   const location = useLocation();
   const [weddingSettings, setWeddingSettings] = useState(null);
-  const bg = useColorModeValue('white', 'gray.800');
-  const borderColor = useColorModeValue('gray.200', 'gray.700');
+  const bg = useColorModeValue("white", "gray.800");
+  const borderColor = useColorModeValue("gray.200", "gray.700");
   const db = getFirestore();
 
   useEffect(() => {
@@ -30,14 +30,14 @@ export default function PortalBottomNav() {
       if (!weddingId) return;
 
       try {
-        const weddingRef = doc(db, 'weddings', weddingId);
+        const weddingRef = doc(db, "weddings", weddingId);
         const weddingSnap = await getDoc(weddingRef);
 
         if (weddingSnap.exists()) {
           setWeddingSettings(weddingSnap.data());
         }
       } catch (error) {
-        console.error('Error loading wedding settings:', error);
+        console.error("Error loading wedding settings:", error);
       }
     };
 
@@ -46,44 +46,44 @@ export default function PortalBottomNav() {
 
   const allNavItems = [
     {
-      label: 'Home',
+      label: "Gallery",
+      icon: ViewIcon,
+      to: `/portal/${weddingId}/gallery`,
+      activePattern: new RegExp(`^/portal/${weddingId}/gallery`),
+      requiresSetting: "allowPhotoViewing",
+    },
+    {
+      label: "Experience",
       icon: StarIcon,
       to: `/portal/${weddingId}`,
       activePattern: new RegExp(`^/portal/${weddingId}/?$`),
       alwaysShow: true,
     },
     {
-      label: 'Gallery',
-      icon: ViewIcon,
-      to: `/portal/${weddingId}/gallery`,
-      activePattern: new RegExp(`^/portal/${weddingId}/gallery`),
-      requiresSetting: 'allowPhotoViewing',
-    },
-    {
-      label: 'Timeline',
+      label: "Timeline",
       icon: TimeIcon,
       to: `/portal/${weddingId}/timeline`,
       activePattern: new RegExp(`^/portal/${weddingId}/timeline`),
       alwaysShow: true,
     },
-    {
-      label: 'Upload',
-      icon: AddIcon,
-      to: `/portal/${weddingId}/uploads`,
-      activePattern: new RegExp(`^/portal/${weddingId}/uploads`),
-      requiresSetting: 'allowPhotoUploads',
-    },
-    {
-      label: 'Album',
-      icon: CalendarIcon,
-      to: `/portal/${weddingId}/album`,
-      activePattern: new RegExp(`^/portal/${weddingId}/album`),
-      requiresSetting: 'allowPhotoViewing',
-    },
+    // {
+    //   label: "Upload",
+    //   icon: AddIcon,
+    //   to: `/portal/${weddingId}/uploads`,
+    //   activePattern: new RegExp(`^/portal/${weddingId}/uploads`),
+    //   requiresSetting: "allowPhotoUploads",
+    // },
+    // {
+    //   label: 'Album',
+    //   icon: CalendarIcon,
+    //   to: `/portal/${weddingId}/album`,
+    //   activePattern: new RegExp(`^/portal/${weddingId}/album`),
+    //   requiresSetting: 'allowPhotoViewing',
+    // },
   ];
 
   // Filter navigation items based on wedding settings
-  const navItems = allNavItems.filter(item => {
+  const navItems = allNavItems.filter((item) => {
     if (item.alwaysShow) return true;
     if (!weddingSettings) return false; // Hide until settings load
     if (item.requiresSetting) {
@@ -109,7 +109,7 @@ export default function PortalBottomNav() {
       borderTopColor={borderColor}
       px={2}
       py={2}
-      display={{ base: 'block', md: 'none' }}
+      display={{ base: "block", md: "none" }}
       zIndex={1000}
       shadow="lg"
     >
@@ -127,20 +127,20 @@ export default function PortalBottomNav() {
               py={2}
               px={1}
               borderRadius="lg"
-              _hover={{ bg: 'gray.100' }}
+              _hover={{ bg: "gray.100" }}
               transition="all 0.2s"
-              color={active ? 'brand.600' : 'gray.500'}
+              color={active ? "brand.600" : "gray.500"}
               textDecoration="none"
-              _focus={{ boxShadow: 'none' }}
+              _focus={{ boxShadow: "none" }}
             >
               <IconButton
                 icon={<item.icon />}
                 variant="ghost"
-                colorScheme={active ? 'brand' : 'gray'}
+                colorScheme={active ? "brand" : "gray"}
                 size="sm"
-                bg={active ? 'brand.50' : 'transparent'}
-                color={active ? 'brand.600' : 'gray.500'}
-                _hover={{ bg: active ? 'brand.100' : 'gray.100' }}
+                bg={active ? "brand.50" : "transparent"}
+                color={active ? "brand.600" : "gray.500"}
+                _hover={{ bg: active ? "brand.100" : "gray.100" }}
                 minW="44px"
                 h="44px"
                 borderRadius="xl"
@@ -148,8 +148,8 @@ export default function PortalBottomNav() {
               />
               <Text
                 fontSize="xs"
-                fontWeight={active ? '600' : '500'}
-                color={active ? 'brand.600' : 'gray.500'}
+                fontWeight={active ? "600" : "500"}
+                color={active ? "brand.600" : "gray.500"}
                 textAlign="center"
                 lineHeight="1"
               >
