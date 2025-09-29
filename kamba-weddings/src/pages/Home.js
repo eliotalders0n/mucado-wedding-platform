@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import {
   Box,
   Button,
@@ -31,13 +30,6 @@ import {
   UnlockIcon,
 } from "@chakra-ui/icons";
 import { Link as RouterLink } from "react-router-dom";
-import {
-  getFirestore,
-  collection,
-  getDocs,
-  query,
-  limit,
-} from "firebase/firestore";
 
 const features = [
   {
@@ -368,20 +360,6 @@ const PricingCard = ({ plan }) => (
 );
 
 export default function Home() {
-  const [portalWeddingId, setPortalWeddingId] = useState(null);
-
-  useEffect(() => {
-    const fetchWeddingId = async () => {
-      const db = getFirestore();
-      const weddingsRef = collection(db, "weddings");
-      const q = query(weddingsRef, limit(1));
-      const snapshot = await getDocs(q);
-      if (!snapshot.empty) {
-        setPortalWeddingId(snapshot.docs[0].id);
-      }
-    };
-    fetchWeddingId();
-  }, []);
 
   return (
     <Box>

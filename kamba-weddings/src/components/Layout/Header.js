@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import {
   Box,
   Flex,
@@ -31,32 +30,11 @@ import {
 } from "@chakra-ui/icons";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
-import {
-  getFirestore,
-  collection,
-  getDocs,
-  query,
-  limit,
-} from "firebase/firestore";
 
 export default function Header() {
   const { isOpen, onToggle } = useDisclosure();
   const { currentUser, logout } = useAuth();
   const navigate = useNavigate();
-  const [portalWeddingId, setPortalWeddingId] = useState(null);
-
-  useEffect(() => {
-    const fetchWeddingId = async () => {
-      const db = getFirestore();
-      const weddingsRef = collection(db, "weddings");
-      const q = query(weddingsRef, limit(1));
-      const snapshot = await getDocs(q);
-      if (!snapshot.empty) {
-        setPortalWeddingId(snapshot.docs[0].id);
-      }
-    };
-    fetchWeddingId();
-  }, []);
 
   const handleLogout = async () => {
     try {
@@ -68,11 +46,6 @@ export default function Header() {
   };
 
   const NAV_ITEMS = [
-    {
-      label: "Visit the Wedding Portal",
-      href: portalWeddingId ? `/portal/${portalWeddingId}` : "#",
-      disabled: !portalWeddingId,
-    },
     {
       label: "Planning",
       href: "/planning",

@@ -23,34 +23,26 @@ import {
   ModalFooter,
   useDisclosure,
   useToast,
-  Divider,
   Badge,
   Icon,
   Tooltip,
   useColorModeValue,
-  Stack,
   Alert,
   AlertIcon,
   AlertTitle,
   AlertDescription,
-  ButtonGroup,
-  RadioGroup,
-  Radio,
 } from "@chakra-ui/react";
 import {
   EditIcon,
-  DownloadIcon,
   LinkIcon,
   CopyIcon,
   CheckIcon,
   InfoIcon,
-  CalendarIcon,
-  ExternalLinkIcon,
 } from "@chakra-ui/icons";
 import { useState, useRef, useEffect } from "react";
 import { useWedding } from "../../contexts/WeddingContext";
 import WeddingInvitation from "../../components/WeddingInvitation";
-import html2canvas from "html2canvas";
+import InvitationDesignSelector from "../../components/InvitationDesignSelector";
 
 export default function InvitationPreview() {
   const { currentWedding, updateCurrentWedding } = useWedding();
@@ -87,7 +79,13 @@ export default function InvitationPreview() {
         await updateCurrentWedding({ invitationDesign: newDesign });
         toast({
           title: "Design updated!",
-          description: `Your invitation design has been changed to ${newDesign === 'classic' ? 'Classic Garden' : newDesign === 'modern' ? 'Modern Minimal' : 'Elegant Traditional'}.`,
+          description: `Your invitation design has been changed to ${
+            newDesign === "classic"
+              ? "Classic Garden"
+              : newDesign === "modern"
+              ? "Modern Minimal"
+              : "Elegant Traditional"
+          }.`,
           status: "success",
           duration: 2000,
           isClosable: true,
@@ -163,65 +161,6 @@ export default function InvitationPreview() {
     }
   };
 
-  const handleDownloadInvitation = async () => {
-    if (!invitationRef.current) return;
-
-    try {
-      toast({
-        title: "Preparing download...",
-        description: "Generating high-quality image of your invitation.",
-        status: "info",
-        duration: 2000,
-        isClosable: true,
-      });
-
-      const canvas = await html2canvas(invitationRef.current, {
-        backgroundColor: "#f8f6f3",
-        scale: 3, // Higher quality
-        useCORS: true,
-        allowTaint: true,
-        foreignObjectRendering: true,
-        logging: false,
-        width: invitationRef.current.scrollWidth,
-        height: invitationRef.current.scrollHeight,
-      });
-
-      const link = document.createElement("a");
-      const coupleNames = currentWedding?.couple
-        ? currentWedding.couple
-            .replace(/[^a-zA-Z0-9\s]/g, "")
-            .replace(/\s+/g, "-")
-        : "Wedding";
-
-      link.download = `${coupleNames}-Invitation.png`;
-      link.href = canvas.toDataURL("image/png", 1.0);
-
-      // Trigger download
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      toast({
-        title: "Invitation downloaded!",
-        description:
-          "Your wedding invitation image has been saved to Downloads.",
-        status: "success",
-        duration: 4000,
-        isClosable: true,
-      });
-    } catch (error) {
-      console.error("Error downloading invitation:", error);
-      toast({
-        title: "Download failed",
-        description:
-          "There was an error generating the invitation image. Please try again.",
-        status: "error",
-        duration: 5000,
-        isClosable: true,
-      });
-    }
-  };
-
   const portalUrl = currentWedding?.id
     ? `${window.location.origin}/portal/${currentWedding.id}`
     : "";
@@ -249,32 +188,6 @@ export default function InvitationPreview() {
       duration: 3000,
       isClosable: true,
     });
-  };
-
-  const handleShareInvitation = async () => {
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: `${currentWedding?.couple || "Wedding"} Invitation`,
-          text: `You're invited to ${currentWedding?.couple || "our"} wedding!`,
-          url: invitationUrl,
-        });
-
-        toast({
-          title: "Invitation shared!",
-          description: "The invitation has been shared successfully.",
-          status: "success",
-          duration: 3000,
-          isClosable: true,
-        });
-      } catch (err) {
-        if (err.name !== "AbortError") {
-          handleCopyInvitationLink();
-        }
-      }
-    } else {
-      handleCopyInvitationLink();
-    }
   };
 
   if (!currentWedding) {
@@ -326,16 +239,6 @@ export default function InvitationPreview() {
                     Edit Details
                   </Button>
                 </Tooltip>
-
-                {/* <Tooltip label="Download as image" hasArrow>
-                  <Button
-                    leftIcon={<DownloadIcon />}
-                    colorScheme="gold"
-                    onClick={handleDownloadInvitation}
-                  >
-                    Download
-                  </Button>
-                </Tooltip> */}
               </HStack>
             </HStack>
 
@@ -430,177 +333,16 @@ export default function InvitationPreview() {
                   Select from our beautiful invitation designs
                 </Text>
 
-                <RadioGroup value={selectedDesign} onChange={handleDesignChange}>
-                  <SimpleGrid columns={{ base: 1, md: 3 }} spacing={6}>
-                    {/* Classic Design Preview */}
-                    <Card
-                      cursor="pointer"
-                      border="2px solid"
-                      borderColor={selectedDesign === "classic" ? "brand.500" : "gray.200"}
-                      bg={selectedDesign === "classic" ? "brand.50" : "white"}
-                      onClick={() => handleDesignChange("classic")}
-                      transition="all 0.2s"
-                      _hover={{ shadow: "md" }}
-                    >
-                      <CardHeader pb={2}>
-                        <Radio value="classic" colorScheme="brand">
-                          <Text fontWeight="bold" color="brand.600">
-                            Classic Garden
-                          </Text>
-                        </Radio>
-                      </CardHeader>
-                      <CardBody pt={0}>
-                        <VStack spacing={2} align="stretch">
-                          <Box
-                            h="200px"
-                            bg="gray.50"
-                            rounded="md"
-                            display="flex"
-                            alignItems="center"
-                            justifyContent="center"
-                            position="relative"
-                            overflow="hidden"
-                          >
-                            {/* Mini preview of classic design */}
-                            <Box transform="scale(0.4)" transformOrigin="center">
-                              <WeddingInvitation
-                                wedding={{
-                                  couple: "Alice & John",
-                                  date: "2024-06-15",
-                                  time: "14:30",
-                                  venue: "Garden Hall",
-                                  address: "123 Main St"
-                                }}
-                                design="classic"
-                                showRSVP={false}
-                                showPortalLink={false}
-                                showShareLink={false}
-                                isPreview={true}
-                              />
-                            </Box>
-                          </Box>
-                          <Text fontSize="sm" color="gray.600" textAlign="center">
-                            Elegant watercolor elements with gold accents and classic typography
-                          </Text>
-                        </VStack>
-                      </CardBody>
-                    </Card>
-
-                    {/* Modern Design Preview */}
-                    <Card
-                      cursor="pointer"
-                      border="2px solid"
-                      borderColor={selectedDesign === "modern" ? "brand.500" : "gray.200"}
-                      bg={selectedDesign === "modern" ? "brand.50" : "white"}
-                      onClick={() => handleDesignChange("modern")}
-                      transition="all 0.2s"
-                      _hover={{ shadow: "md" }}
-                    >
-                      <CardHeader pb={2}>
-                        <Radio value="modern" colorScheme="brand">
-                          <Text fontWeight="bold" color="brand.600">
-                            Modern Minimal
-                          </Text>
-                        </Radio>
-                      </CardHeader>
-                      <CardBody pt={0}>
-                        <VStack spacing={2} align="stretch">
-                          <Box
-                            h="200px"
-                            bg="gray.50"
-                            rounded="md"
-                            display="flex"
-                            alignItems="center"
-                            justifyContent="center"
-                            position="relative"
-                            overflow="hidden"
-                          >
-                            {/* Mini preview of modern design */}
-                            <Box transform="scale(0.4)" transformOrigin="center">
-                              <WeddingInvitation
-                                wedding={{
-                                  couple: "Alice & John",
-                                  date: "2024-06-15",
-                                  time: "14:30",
-                                  venue: "Garden Hall",
-                                  address: "123 Main St"
-                                }}
-                                design="modern"
-                                showRSVP={false}
-                                showPortalLink={false}
-                                showShareLink={false}
-                                isPreview={true}
-                              />
-                            </Box>
-                          </Box>
-                          <Text fontSize="sm" color="gray.600" textAlign="center">
-                            Clean lines, minimalist typography, and contemporary design
-                          </Text>
-                        </VStack>
-                      </CardBody>
-                    </Card>
-
-                    {/* Elegant Design Preview */}
-                    <Card
-                      cursor="pointer"
-                      border="2px solid"
-                      borderColor={selectedDesign === "elegant" ? "brand.500" : "gray.200"}
-                      bg={selectedDesign === "elegant" ? "brand.50" : "white"}
-                      onClick={() => handleDesignChange("elegant")}
-                      transition="all 0.2s"
-                      _hover={{ shadow: "md" }}
-                    >
-                      <CardHeader pb={2}>
-                        <Radio value="elegant" colorScheme="brand">
-                          <Text fontWeight="bold" color="brand.600">
-                            Elegant Traditional
-                          </Text>
-                        </Radio>
-                      </CardHeader>
-                      <CardBody pt={0}>
-                        <VStack spacing={2} align="stretch">
-                          <Box
-                            h="200px"
-                            bg="gray.50"
-                            rounded="md"
-                            display="flex"
-                            alignItems="center"
-                            justifyContent="center"
-                            position="relative"
-                            overflow="hidden"
-                          >
-                            {/* Mini preview of elegant design */}
-                            <Box transform="scale(0.4)" transformOrigin="center">
-                              <WeddingInvitation
-                                wedding={{
-                                  couple: "Alice & John",
-                                  date: "2024-06-15",
-                                  time: "14:30",
-                                  venue: "Garden Hall",
-                                  address: "123 Main St"
-                                }}
-                                design="elegant"
-                                showRSVP={false}
-                                showPortalLink={false}
-                                showShareLink={false}
-                                isPreview={true}
-                              />
-                            </Box>
-                          </Box>
-                          <Text fontSize="sm" color="gray.600" textAlign="center">
-                            Ornate decorations, gold borders, and classic serif fonts
-                          </Text>
-                        </VStack>
-                      </CardBody>
-                    </Card>
-                  </SimpleGrid>
-                </RadioGroup>
+                <InvitationDesignSelector
+                  selectedDesign={selectedDesign}
+                  onDesignChange={handleDesignChange}
+                />
               </VStack>
             </CardBody>
           </Card>
 
           {/* Main Content */}
-          <SimpleGrid columns={{ base: 1, xl: 2 }} spacing={8}>
+          <SimpleGrid columns={{ base: 1, xl: 2 }} spacing={2}>
             {/* Invitation Preview */}
             <Card shadow="lg" bg="white">
               <CardHeader>
@@ -615,7 +357,7 @@ export default function InvitationPreview() {
               </CardHeader>
               <CardBody>
                 <Box
-                  p={8}
+                  p={2}
                   bg="gray.50"
                   rounded="xl"
                   display="flex"
@@ -639,66 +381,6 @@ export default function InvitationPreview() {
 
             {/* Controls and Information */}
             <VStack spacing={6} align="stretch">
-              {/* Invitation Sharing */}
-              <Card shadow="lg">
-                <CardHeader>
-                  <HStack spacing={3}>
-                    <Icon as={ExternalLinkIcon} color="gold.500" />
-                    <Heading size="md" color="gold.500">
-                      Share Invitation
-                    </Heading>
-                  </HStack>
-                </CardHeader>
-                <CardBody>
-                  <VStack spacing={4} align="stretch">
-                    <Text color="gray.600" lineHeight="1.6">
-                      Share this beautiful wedding invitation with friends and
-                      family. They can view it without needing to sign up or log
-                      in.
-                    </Text>
-
-                    <Box
-                      p={4}
-                      bg="gray.50"
-                      rounded="lg"
-                      border="1px solid"
-                      borderColor="gray.200"
-                    >
-                      <Text
-                        fontSize="sm"
-                        fontFamily="mono"
-                        color="gray.700"
-                        wordBreak="break-all"
-                      >
-                        {invitationUrl || "Invitation URL will appear here"}
-                      </Text>
-                    </Box>
-
-                    <HStack spacing={3}>
-                      <Button
-                        leftIcon={<ExternalLinkIcon />}
-                        colorScheme="gold"
-                        onClick={handleShareInvitation}
-                        isDisabled={!invitationUrl}
-                        flex={1}
-                      >
-                        Share
-                      </Button>
-                      <Button
-                        leftIcon={<CopyIcon />}
-                        variant="outline"
-                        colorScheme="gold"
-                        onClick={handleCopyInvitationLink}
-                        isDisabled={!invitationUrl}
-                        flex={1}
-                      >
-                        Copy Link
-                      </Button>
-                    </HStack>
-                  </VStack>
-                </CardBody>
-              </Card>
-
               {/* Portal Sharing */}
               <Card shadow="lg">
                 <CardHeader>
@@ -798,12 +480,6 @@ export default function InvitationPreview() {
                         Provide multiple contact options for RSVP responses
                       </Text>
                     </HStack>
-                    {/* <HStack align="start" spacing={3}>
-                      <Icon as={CalendarIcon} color="blue.500" mt={1} />
-                      <Text fontSize="sm" color="gray.600">
-                        Download and save your invitation for printing or sharing
-                      </Text>
-                    </HStack> */}
                   </VStack>
                 </CardBody>
               </Card>
@@ -826,25 +502,6 @@ export default function InvitationPreview() {
                     >
                       Edit Invitation Details
                     </Button>
-                    <Button
-                      leftIcon={<ExternalLinkIcon />}
-                      colorScheme="gold"
-                      variant="outline"
-                      onClick={handleShareInvitation}
-                      isDisabled={!invitationUrl}
-                      size="sm"
-                    >
-                      Share Invitation
-                    </Button>
-                    {/* <Button
-                      leftIcon={<DownloadIcon />}
-                      colorScheme="elegant"
-                      variant="outline"
-                      onClick={handleDownloadInvitation}
-                      size="sm"
-                    >
-                      Download as Image
-                    </Button> */}
                     <Button
                       leftIcon={<CopyIcon />}
                       colorScheme="brand"
