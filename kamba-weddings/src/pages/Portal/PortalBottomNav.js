@@ -66,20 +66,6 @@ export default function PortalBottomNav() {
       activePattern: new RegExp(`^/portal/${weddingId}/timeline`),
       alwaysShow: true,
     },
-    // {
-    //   label: "Upload",
-    //   icon: AddIcon,
-    //   to: `/portal/${weddingId}/uploads`,
-    //   activePattern: new RegExp(`^/portal/${weddingId}/uploads`),
-    //   requiresSetting: "allowPhotoUploads",
-    // },
-    // {
-    //   label: 'Album',
-    //   icon: CalendarIcon,
-    //   to: `/portal/${weddingId}/album`,
-    //   activePattern: new RegExp(`^/portal/${weddingId}/album`),
-    //   requiresSetting: 'allowPhotoViewing',
-    // },
   ];
 
   // Filter navigation items based on wedding settings
