@@ -15,6 +15,7 @@ import {
   useColorModeValue,
   Alert,
   AlertIcon,
+  useToast,
 } from '@chakra-ui/react';
 import { ViewIcon, ViewOffIcon } from '@chakra-ui/icons';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
@@ -26,14 +27,25 @@ export default function Register() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [passwordConfirm, setPasswordConfirm] = useState('');
+  const [phone, setPhone] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const { signup } = useAuth();
   const navigate = useNavigate();
+  const toast = useToast();
 
   async function handleSubmit(e) {
     e.preventDefault();
+
+    // Validation
+    if (!firstName.trim() || !lastName.trim()) {
+      return setError('Please provide both first and last name');
+    }
+
+    if (password.length < 6) {
+      return setError('Password must be at least 6 characters');
+    }
 
     if (password !== passwordConfirm) {
       return setError('Passwords do not match');
@@ -42,13 +54,43 @@ export default function Register() {
     try {
       setError('');
       setLoading(true);
-      await signup(email, password);
+
+      // Create user with additional data for Firestore
+      const additionalData = {
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        displayName: `${firstName.trim()} ${lastName.trim()}`,
+        phone: phone.trim() || null,
+      };
+
+      await signup(email, password, additionalData);
+
+      toast({
+        title: 'Account created successfully!',
+        description: 'Welcome to Kamba Weddings',
+        status: 'success',
+        duration: 3000,
+        isClosable: true,
+      });
+
+      // Navigate to planning dashboard
       navigate('/planning');
     } catch (error) {
-      setError('Failed to create an account');
-    }
+      console.error('Signup error:', error);
 
-    setLoading(false);
+      // Handle specific Firebase errors
+      if (error.code === 'auth/email-already-in-use') {
+        setError('This email is already registered. Please sign in instead.');
+      } else if (error.code === 'auth/invalid-email') {
+        setError('Invalid email address.');
+      } else if (error.code === 'auth/weak-password') {
+        setError('Password is too weak. Please use a stronger password.');
+      } else {
+        setError('Failed to create an account. Please try again.');
+      }
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -110,6 +152,17 @@ export default function Register() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   focusBorderColor="brand.500"
+                  placeholder="your@email.com"
+                />
+              </FormControl>
+              <FormControl id="phone">
+                <FormLabel>Phone Number (Optional)</FormLabel>
+                <Input
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  focusBorderColor="brand.500"
+                  placeholder="+260 XXX XXX XXX"
                 />
               </FormControl>
               <FormControl id="password" isRequired>

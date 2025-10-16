@@ -23,7 +23,9 @@ import ProjectionGuide from "./pages/ProjectionGuide";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { WeddingProvider } from "./contexts/WeddingContext";
 import { GuestAuthProvider } from "./contexts/GuestAuthContext";
+import { RBACProvider } from "./contexts/RBACContext";
 import ProtectedRoute from "./components/ProtectedRoute";
+import AdminProtectedRoute from "./components/AdminProtectedRoute";
 import AdminRoutes from "./pages/Admin";
 
 function AppContent() {
@@ -69,9 +71,9 @@ function AppContent() {
           <Route
             path="/admin/*"
             element={
-              <ProtectedRoute>
+              <AdminProtectedRoute>
                 <AdminRoutes />
-              </ProtectedRoute>
+              </AdminProtectedRoute>
             }
           />
           <Route path="/portal/:weddingId/*" element={<Portal />} />
@@ -85,13 +87,15 @@ function AppContent() {
 function App() {
   return (
     <AuthProvider>
-      <WeddingProvider>
-        <GuestAuthProvider>
-          <Router>
-            <AppContent />
-          </Router>
-        </GuestAuthProvider>
-      </WeddingProvider>
+      <RBACProvider>
+        <WeddingProvider>
+          <GuestAuthProvider>
+            <Router>
+              <AppContent />
+            </Router>
+          </GuestAuthProvider>
+        </WeddingProvider>
+      </RBACProvider>
     </AuthProvider>
   );
 }

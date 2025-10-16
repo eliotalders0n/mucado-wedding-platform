@@ -241,7 +241,7 @@ const Analytics = () => {
       .slice(0, 5)
       .map(([planner, weddingCount]) => ({
         id: planner,
-        name: `Planner ${planner.slice(0, 8)}...`,
+        displayName: planner,
         weddingCount,
         performance: "excellent",
       }));
@@ -673,7 +673,7 @@ const Analytics = () => {
                                 <Td>
                                   <VStack align="start" spacing={0}>
                                     <Text fontSize="sm" fontWeight="600">
-                                      {performer.name}
+                                      {performer.displayName}
                                     </Text>
                                     <Text fontSize="xs" color="gray.500">
                                       Rank #{index + 1}

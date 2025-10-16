@@ -1,22 +1,70 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    // Wedding content is private. Access is granted via signed URLs.
-    match /weddings/{weddingId}/{allPaths=**} {
-      allow read: if false; // No public read
-      allow write: if request.auth != null; // Only authenticated app users (admins) can write
+
+    // Helper function to check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
     }
 
-    // Guest uploads are private to the guest and wedding owner
-    // This rule is a placeholder and needs a proper backend implementation for secure guest uploads.
+    // Helper function to check if user is admin
+    function isAdmin() {
+      return isAuthenticated() &&
+             firestore.exists(/databases/(default)/documents/users/$(request.auth.uid)) &&
+             firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role in ['admin', 'superadmin'];
+    }
+
+    // Helper function to validate image file
+    function isValidImage() {
+      return request.resource.size < 10 * 1024 * 1024 && // Max 10MB
+             request.resource.contentType.matches('image/.*');
+    }
+
+    // Helper function to validate any file
+    function isValidFile() {
+      return request.resource.size < 20 * 1024 * 1024; // Max 20MB
+    }
+
+    // Wedding photos - anyone can read/upload (guest portal access)
+    // App-level portal settings control actual functionality
+    match /weddings/{weddingId}/photos/{allPaths=**} {
+      allow read: if true;
+      allow create: if isValidImage();
+      allow update: if isAuthenticated() && isValidImage();
+      allow delete: if isAuthenticated() || isAdmin();
+    }
+
+    // Guest uploads with organization
     match /wedding-uploads/{weddingId}/{guestId}/{allPaths=**} {
-        allow write: if true; // A temporary rule to allow uploads, NOT FOR PRODUCTION
-        allow read: if request.auth != null;
+      allow read: if true;
+      allow create: if isValidImage();
+      allow delete: if isAuthenticated() || isAdmin();
     }
 
-    // Private uploads for couples
-    match /couples/{userId}/{allPaths=**} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+    // User private uploads
+    match /users/{userId}/{allPaths=**} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow write: if isAuthenticated() && request.auth.uid == userId && (request.resource == null || isValidFile());
+      allow delete: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+    }
+
+    // Wedding albums
+    match /albums/{weddingId}/{allPaths=**} {
+      allow read: if true;
+      allow create: if isValidImage();
+      allow update: if isAuthenticated() && isValidImage();
+      allow delete: if isAuthenticated() || isAdmin();
+    }
+
+    // System files - admins only
+    match /system/{allPaths=**} {
+      allow read: if isAdmin();
+      allow write: if isAdmin() && isValidFile();
+    }
+
+    // Deny all other access by default
+    match /{allPaths=**} {
+      allow read, write: if false;
     }
   }
 }

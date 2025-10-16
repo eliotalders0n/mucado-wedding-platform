@@ -937,7 +937,7 @@ const GuestExperienceManagement = () => {
                           <HStack justify="space-between">
                             <VStack align="start" spacing={1}>
                               <Text fontWeight="semibold">
-                                {wedding.title ||
+                                {wedding.couple ||
                                   wedding.partnerNames ||
                                   `Wedding ${wedding.id.substring(0, 8)}`}
                               </Text>

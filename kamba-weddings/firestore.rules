@@ -2,91 +2,185 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Users collection - only authenticated users can access their own data
+    // Helper function to check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper function to check if user is accessing their own document
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Helper function to check if user has admin role
+    function isAdmin() {
+      return isAuthenticated() &&
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'superadmin'];
+    }
+
+    // Helper function to check if user has super admin role
+    function isSuperAdmin() {
+      return isAuthenticated() &&
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'superadmin';
+    }
+
+    // Users collection - users can read/write their own data, admins can manage all
     match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if isOwner(userId) || isAdmin();
+      allow delete: if isSuperAdmin();
     }
 
-    // Weddings collection
-    match /weddings/{weddingId} {
-      // Public read access for invitation lookups
+    // Roles collection - defines system roles and permissions
+    match /roles/{roleId} {
+      allow read: if isAuthenticated();
+      allow write: if isSuperAdmin();
+    }
+
+    // System Roles collection - dynamic role definitions stored in Firestore
+    // Allow anyone to read roles (needed for RBAC context and guest portal)
+    match /systemRoles/{roleId} {
       allow read: if true;
+      allow write: if isSuperAdmin();
+      allow create: if isSuperAdmin();
+      allow update: if isSuperAdmin();
+    }
 
-      // Only authenticated users who own the wedding can write
-      allow write: if request.auth != null &&
-                      request.auth.uid == resource.data.userId;
+    // Weddings collection - authenticated users and admins
+    match /weddings/{weddingId} {
+      // Allow anyone to read wedding info (needed for guest portal login page)
+      allow read: if true;
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated();
+      allow delete: if isAdmin();
 
-      // Invitations subcollection - PUBLIC ACCESS
-      match /invitations/{invitationId} {
-        // Anyone can read invitations (for public invitation pages)
-        allow read: if true;
-
-        // Anyone can update specific fields for RSVP responses
-        allow update: if true &&
-                        request.resource.data.diff(resource.data).affectedKeys()
-                        .hasOnly(['rsvpResponse', 'rsvpDate', 'status', 'updatedAt', 'openedDate']);
-
-        // Only authenticated wedding owners can create/delete
-        allow create, delete: if request.auth != null;
-      }
-
-      // Guests subcollection - PUBLIC READ for invitation pages
+      // Guests subcollection - anyone can read (for guest list verification)
       match /guests/{guestId} {
-        // Anyone can read guest data (needed for public invitations)
         allow read: if true;
-
-        // Anyone can update RSVP status (for public invitation responses)
-        allow update: if true &&
-                        request.resource.data.diff(resource.data).affectedKeys()
-                        .hasOnly(['rsvpStatus', 'rsvpDate', 'invitationStatus', 'updatedAt']);
-
-        // Only authenticated users can create/delete
-        allow create, delete: if request.auth != null;
+        allow write: if isAuthenticated();
       }
 
-      // Tasks subcollection - authenticated users only
-      match /tasks/{taskId} {
-        allow read, write: if request.auth != null;
-      }
-
-      // Budget subcollection - authenticated users only
-      match /budget/{budgetId} {
-        allow read, write: if request.auth != null;
-      }
-
-      // Photos collection - controlled by portal settings
+      // Photos subcollection - anyone can read/write (for guest uploads)
+      // Individual wedding portal settings control access at app level
       match /photos/{photoId} {
-        // Read access based on portal settings
         allow read: if true;
-
-        // Write access for guests (if portal allows uploads)
         allow create: if true;
-
-        // Only authenticated users can update/delete
-        allow update, delete: if request.auth != null;
+        allow update: if isAuthenticated();
+        allow delete: if isAuthenticated();
       }
 
-      // Timeline Events - PUBLIC READ for guest portal
-      match /timeline/{eventId} {
-        // Anyone can read timeline events (for guest portal)
+      // Invitations subcollection - anyone can read (for public invitation links)
+      // Write operations restricted to authenticated users
+      match /invitations/{invitationId} {
         allow read: if true;
-
-        // Only authenticated users can create/update/delete
-        allow create, update, delete: if request.auth != null;
+        allow write: if isAuthenticated();
       }
 
-      // Thank You Notes - authenticated users only
-      match /thankYouNotes/{noteId} {
-        allow read, write: if request.auth != null;
+      // Timeline subcollection - anyone can read (for guest portal)
+      // Write operations restricted to authenticated users
+      match /timeline/{timelineId} {
+        allow read: if true;
+        allow write: if isAuthenticated();
+      }
+
+      // All other subcollections require authentication
+      match /{subcollection}/{docId} {
+        allow read, write: if isAuthenticated();
       }
     }
 
-    // Guest Auth Sessions - for guest portal access
+    // Guest Sessions - anyone can create/read their session
     match /guestSessions/{sessionId} {
       allow read, write: if true;
     }
 
-    // Deny access to all other collections by default
+    // System Settings - admins only
+    match /settings/{settingId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Activity Logs - admins can read, system can write
+    match /activityLogs/{logId} {
+      allow read: if isAdmin();
+      allow create: if isAuthenticated();
+    }
+
+    // QR Scans collection - admins can read
+    match /qrScans/{scanId} {
+      allow read: if isAdmin();
+      allow create: if true;
+    }
+
+    // Vendors collection - authenticated users can read, admins can manage
+    match /vendors/{vendorId} {
+      allow read: if isAuthenticated();
+      allow create: if isAdmin();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Vendor Payouts collection - admins only
+    match /vendor-payouts/{payoutId} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Transactions collection - admins can read/write, authenticated can read their own
+    match /transactions/{transactionId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // QR Templates collection - admins can manage, authenticated can read
+    match /qrTemplates/{templateId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // ========================================
+    // COLLECTION GROUP QUERIES (for Admin Panel cross-wedding queries)
+    // ========================================
+
+    // Collection Group: guests (across all weddings)
+    // Admins can query all guests from all weddings using collectionGroup()
+    match /{path=**}/guests/{guestId} {
+      allow read: if true; // Already allowed in specific path, but needed for collectionGroup
+      allow write: if isAuthenticated();
+    }
+
+    // Collection Group: photos (across all weddings)
+    // Admins can query all photos from all weddings using collectionGroup()
+    match /{path=**}/photos/{photoId} {
+      allow read: if true; // Already allowed for guest portal
+      allow create: if true;
+      allow update: if isAuthenticated();
+      allow delete: if isAuthenticated();
+    }
+
+    // Collection Group: bookings (across all weddings for vendor management)
+    match /{path=**}/bookings/{bookingId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+
+    // Collection Group: tasks (across all weddings for admin analytics)
+    match /{path=**}/tasks/{taskId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+
+    // Collection Group: budget (across all weddings for admin analytics)
+    match /{path=**}/budget/{budgetId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+
+    // Deny all other access by default
     match /{document=**} {
       allow read, write: if false;
     }

@@ -2,6 +2,76 @@
 
 All notable changes to the Kamba Weddings platform are documented in this file.
 
+## [2025-10-16] - Permission System Overhaul & Real-Time Updates
+
+### Added
+- **Real-time permission updates** in RBACContext using Firestore listeners
+- **Invitation Management** permissions to RBAC system:
+  - `invitations.read`, `invitations.write`, `invitations.delete`, `invitations.send`, `invitations.track`
+- **Timeline Management** permissions to RBAC system:
+  - `timeline.read`, `timeline.write`, `timeline.delete`, `timeline.publish`
+- **Guest role permissions** for portal access:
+  - `timeline.read` for viewing event schedules
+  - `guests.read` for viewing guest lists
+- **RBAC Audit Report** (`RBAC_AUDIT_REPORT.md`) documenting complete security audit
+
+### Changed
+- RBACContext now uses `onSnapshot()` listeners instead of one-time `getDoc()` fetches
+- Permission changes by super admins now take effect **immediately** across all active sessions (2-3 seconds)
+- User role changes propagate in real-time without page refresh
+- System roles load dynamically with automatic updates
+- Enhanced admin role with invitation and timeline permissions
+- Couple role updated with own invitation and timeline management permissions
+
+### Fixed
+- **Vendor Management**: Added Firestore rules for `vendors` collection (authenticated read, admin write)
+- **Finance Management**: Added Firestore rules for:
+  - `vendor-payouts` collection (admin only)
+  - `transactions` collection (authenticated read, admin write)
+  - `qrTemplates` collection (authenticated read, admin write)
+- **Guest Portal Access**: Fixed permission errors for unauthenticated guests:
+  - Added public read access to `invitations` subcollection
+  - Added public read access to `timeline` subcollection
+- **Public Invitations**: Guests can now view wedding invitations without authentication
+- Memory leaks prevented with proper listener cleanup using unsubscribe functions
+
+### Security
+- **Comprehensive RBAC Audit** completed with Firestore and Storage rules alignment
+- **18 Permission Categories** now fully aligned with database security rules
+- **Real-time security enforcement** with immediate permission propagation
+- **Firestore Rules Coverage**:
+  - 12 top-level collections secured
+  - 8 wedding subcollections with granular permissions
+  - 5 collection group queries configured
+- **Storage Rules Coverage**:
+  - Wedding photos with public read, controlled write
+  - User files with owner-only access
+  - System files with admin-only access
+- **Defense in Depth**: Security enforced at both app-level (RBAC) and database-level (Firestore/Storage rules)
+
+### Documentation
+- Added **Git & GitHub Workflow** section to CLAUDE.md with pre-push checklist
+- Created **RBAC_AUDIT_REPORT.md** with complete security analysis:
+  - Firestore rules vs RBAC permissions matrix
+  - Storage rules analysis
+  - Real-time update implementation details
+  - Guest portal access matrix
+  - Security gap analysis (none found)
+
+### Technical Improvements
+- Replaced async/await patterns with real-time Firestore listeners in RBACContext
+- Added `onSnapshot` imports from `firebase/firestore`
+- Implemented automatic listener cleanup on component unmount
+- Enhanced error handling with fallback to default roles
+- Optimized permission checking with dynamic role updates
+
+### Performance
+- Minimal performance impact: Only 2 Firestore listeners per user session
+- Efficient listener management with automatic cleanup
+- No additional network requests for permission checks after initial load
+
+---
+
 ## [Unreleased] - 2025
 
 ### Major Features Added

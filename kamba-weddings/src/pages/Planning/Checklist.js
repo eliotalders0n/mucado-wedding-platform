@@ -44,72 +44,7 @@ import {
   Stack,
 } from '@chakra-ui/react';
 import { AddIcon, EditIcon, DeleteIcon, CalendarIcon } from '@chakra-ui/icons';
-
-const taskSuggestions = [
-  {
-    title: 'Book Wedding Venue',
-    description: 'Research and book the perfect venue for your ceremony and reception',
-    category: '12+ Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Hire Wedding Photographer',
-    description: 'Find and book a photographer to capture your special day',
-    category: '12+ Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Choose Wedding Dress',
-    description: 'Schedule appointments with Kamba for bridal styling consultation',
-    category: '9-12 Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Send Invitations',
-    description: 'Design, print, and send wedding invitations to guests',
-    category: '6-8 Weeks Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Final Dress Fitting',
-    description: 'Complete final dress fitting with Kamba styling team',
-    category: '1 Week Before',
-    priority: 'high',
-  },
-  {
-    title: 'Book Wedding Caterer',
-    description: 'Research and book catering services for your reception',
-    category: '6-9 Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Order Wedding Cake',
-    description: 'Choose and order your wedding cake',
-    category: '2-4 Months Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Book Transportation',
-    description: 'Arrange transportation for the wedding day',
-    category: '2-4 Weeks Before',
-    priority: 'low',
-  },
-];
-
-const categories = [
-  '12+ Months Before',
-  '9-12 Months Before',
-  '6-9 Months Before',
-  '4-6 Months Before',
-  '2-4 Months Before',
-  '6-8 Weeks Before',
-  '2-4 Weeks Before',
-  '1 Week Before',
-  'Day Of Wedding',
-  'After Wedding',
-];
-
-const priorities = ['low', 'medium', 'high'];
+import { taskSuggestions, categories, priorities } from '../../data/taskSuggestions';
 
 export default function Checklist() {
   const [tasks, setTasks] = useState([]);

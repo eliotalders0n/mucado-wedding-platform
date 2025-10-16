@@ -21,7 +21,7 @@ import {
 } from "@chakra-ui/react";
 
 const rsvpStatuses = ["pending", "attending", "declined"];
-const guestTypes = ["adult", "child", "infant"];
+const guestTypes = ["adult"];
 const dietaryRestrictions = [
   "none",
   "vegetarian",
