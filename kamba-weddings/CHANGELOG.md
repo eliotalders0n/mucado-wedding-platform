@@ -2,7 +2,150 @@
 
 All notable changes to the Kamba Weddings platform are documented in this file.
 
-## [2025-10-16] - Permission System Overhaul & Real-Time Updates
+## [2025-10-16 Late PM] - RBAC Integration with Guest Portal
+
+### Added
+- **useGuestRolePermissions Hook** - Real-time hook to fetch guest role permissions from systemRoles
+  - Subscribes to Firestore changes for immediate updates
+  - Provides `hasPermission()` helper function
+  - Supports wildcard and category-based permissions
+  - Fallback to default guest permissions on error
+- **Dual Permission System** - Guest portal now enforces BOTH checks:
+  - RBAC guest role permissions (from Role Management)
+  - Wedding-specific portal settings (from Portal Settings)
+  - Feature only accessible when BOTH conditions are true
+
+### Changed
+- **PortalSidebar.js** - Now checks RBAC permissions AND wedding settings
+  - Added `requiredPermission` field to navigation items
+  - Filters navigation based on guest role permissions
+  - Hides items if either check fails
+- **PortalBottomNav.js** - Now checks RBAC permissions AND wedding settings
+  - Added `requiredPermission` field to navigation items
+  - Filters navigation based on guest role permissions
+  - Hides items if either check fails
+- **GuestProtectedRoute.js** - Enhanced to check both permission systems
+  - Added `requiredPermission` prop for RBAC checks
+  - Added `denialReason` state to track which check failed
+  - Improved error messages explaining denial reason
+  - Distinguishes between permission denial vs setting denial
+- **Portal Routes** (index.js) - All routes now enforce RBAC permissions
+  - Gallery route requires `photos.view` permission
+  - Timeline route requires `timeline.read` permission
+  - Uploads route requires `photos.upload` permission
+
+### Fixed
+- **CRITICAL: Role Management changes not affecting portal**
+  - Guest portal was only checking wedding settings, ignoring RBAC
+  - Disabling permissions in Role Management had no effect
+  - Now both systems work together for defense in depth
+
+### Security
+- **Multi-Layer Permission Enforcement**:
+  1. RBAC system-wide guest role permissions (controlled by super admin)
+  2. Wedding-specific portal settings (controlled by couple)
+  3. Both navigation and routes enforce both checks
+  4. Real-time updates when permissions change
+- **Clear Access Denial Messages**:
+  - Distinguishes between permission denial (RBAC) vs setting denial (Portal Settings)
+  - Guides users to understand why access was denied
+
+### Technical Details
+- Navigation items now specify both `requiresSetting` and `requiredPermission`
+- GuestProtectedRoute checks permissions before loading wedding data
+- useGuestRolePermissions hook uses real-time Firestore listeners
+- Supports wildcard (`*`), category (`timeline.*`), and specific (`timeline.read`) permissions
+
+---
+
+## [2025-10-16 PM] - RBAC Route Protection, Error Pages & Guest Portal Permissions
+
+### Added
+- **PermissionProtectedRoute Component** - Flexible route protection with RBAC:
+  - Single permission check (`requiredPermission`)
+  - Multiple permissions (any or all) (`requiredPermissions`)
+  - Role-based access (`requiredRole`, `requiredRoles`)
+  - Custom redirect paths (`redirectTo`)
+  - Custom error messages (`customMessage`)
+  - Custom fallback components (`fallback`)
+- **Professional Error Pages**:
+  - **Unauthorized (401)** - Authentication required page with login redirect
+  - **Forbidden (403)** - Permission denied page with role/permission display
+  - **NotFound (404)** - Page not found with dynamic quick links
+- **Enhanced App.js Routes**:
+  - Organized route structure with clear comments
+  - Error page routes (`/unauthorized`, `/forbidden`)
+  - Catch-all 404 route (`*`)
+  - Imported error pages and PermissionProtectedRoute
+- **GuestProtectedRoute Component** - Permission checking for guest portal:
+  - Checks wedding portal settings for feature access
+  - Professional locked state UI for disabled features
+  - Loading states during permission checks
+  - Automatic redirect to portal home when access denied
+- **Portal Settings Enhancement**:
+  - Added `allowTimelineViewing` toggle for timeline access control
+  - Timeline viewing can now be enabled/disabled independently
+
+### Changed
+- App.js routing structure improved with categorized routes
+- Error pages now context-aware (show different options based on user role)
+- Forbidden page displays current role with color-coded badges
+- NotFound page shows dynamic quick links based on authentication state
+- **Guest Portal Navigation** - Now respects access settings:
+  - PortalBottomNav filters items based on `allowTimelineViewing` setting
+  - PortalSidebar filters items based on `allowTimelineViewing` setting
+  - Timeline navigation item removed when disabled (previously always shown)
+  - Upload navigation item added to bottom nav
+  - Secure by default: Features hidden unless explicitly enabled
+- **Portal Routes** - Added protection to all guest portal routes:
+  - Timeline route protected by `allowTimelineViewing`
+  - Gallery route protected by `allowPhotoViewing`
+  - Uploads route protected by `allowPhotoUploads`
+
+### Fixed
+- **CRITICAL BUG:** Role migration was overwriting custom permissions
+  - `migrateSystemRoles()` was replacing all custom role changes with hardcoded defaults
+  - Now intelligently merges: adds new permissions, preserves custom ones
+  - Locked roles (superadmin) still update completely from defaults
+  - Unlocked roles preserve all custom modifications
+- **Critical:** Timeline was accessible to guests even when permissions disabled
+  - Timeline had `alwaysShow: true` bypassing all permission checks
+  - Routes had no permission protection at all
+  - Settings were checked incorrectly (`!== false` instead of `=== true`)
+- **Security:** Guest portal now properly enforces access control settings
+  - Navigation hides disabled features
+  - Routes block access to disabled features
+  - Professional error messages when access denied
+- Removed unused icon imports from PortalSidebar (ArrowUpIcon, CalendarIcon)
+
+### Documentation
+- Created **RBAC_ROUTE_PROTECTION_GUIDE.md** with comprehensive guide:
+  - All route protection components explained
+  - Usage examples for each protection type
+  - Permission categories reference
+  - Role definitions and syntax
+  - Error handling flow diagrams
+  - Testing checklist
+  - Best practices and troubleshooting
+  - Migration guide for existing routes
+
+### UX Improvements
+- Error pages feature consistent branding and design
+- Clear call-to-action buttons on all error pages
+- Helpful context information (current role, required permissions)
+- Support contact information on all error pages
+- Go back functionality for better navigation
+- Dynamic redirects based on user role
+
+### Security
+- Route-level permission enforcement
+- Granular access control with multiple check types
+- Professional error handling with no security information leakage
+- Loading states prevent unauthorized glimpses of protected content
+
+---
+
+## [2025-10-16 AM] - Permission System Overhaul & Real-Time Updates
 
 ### Added
 - **Real-time permission updates** in RBACContext using Firestore listeners

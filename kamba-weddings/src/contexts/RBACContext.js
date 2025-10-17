@@ -103,6 +103,7 @@ export const RBACProvider = ({ children }) => {
 
   // Load system roles from Firestore with real-time updates
   useEffect(() => {
+    let mounted = true;
     setRolesLoading(true);
 
     // Set up real-time listener for system roles
@@ -110,6 +111,8 @@ export const RBACProvider = ({ children }) => {
     const unsubscribe = onSnapshot(
       rolesRef,
       (querySnapshot) => {
+        if (!mounted) return;
+
         const roles = {};
         querySnapshot.forEach((doc) => {
           const roleData = doc.data();
@@ -130,6 +133,7 @@ export const RBACProvider = ({ children }) => {
         setRolesLoading(false);
       },
       (error) => {
+        if (!mounted) return;
         console.error('Error loading system roles:', error);
         // Use default roles as fallback
         setSystemRoles(DEFAULT_ROLES);
@@ -138,11 +142,17 @@ export const RBACProvider = ({ children }) => {
     );
 
     // Cleanup listener on unmount
-    return () => unsubscribe();
+    return () => {
+      mounted = false;
+      unsubscribe();
+    };
   }, []);
 
   // Load user role with real-time updates
   useEffect(() => {
+    let mounted = true;
+    let unsubscribe = null;
+
     if (!currentUser) {
       setUserRole(null);
       setUserPermissions([]);
@@ -157,40 +167,54 @@ export const RBACProvider = ({ children }) => {
 
     // Set up real-time listener for user document
     const userRef = doc(db, 'users', currentUser.uid);
-    const unsubscribe = onSnapshot(
+    unsubscribe = onSnapshot(
       userRef,
       (userDoc) => {
+        if (!mounted) return;
+
         if (userDoc.exists()) {
           const userData = userDoc.data();
           const role = userData.role || 'couple';
           setUserRole(role);
-
-          // Get permissions for role from systemRoles (Firestore)
-          const roleConfig = systemRoles[role];
-          if (roleConfig) {
-            setUserPermissions(roleConfig.permissions);
-          } else {
-            // Fallback to default role permissions
-            setUserPermissions(DEFAULT_ROLES[role]?.permissions || DEFAULT_ROLES.couple.permissions);
-          }
         } else {
           // Default to couple role if user document doesn't exist
           setUserRole('couple');
-          setUserPermissions(systemRoles.couple?.permissions || DEFAULT_ROLES.couple.permissions);
         }
         setLoading(false);
       },
       (error) => {
+        if (!mounted) return;
         console.error('Error loading user role:', error);
         setUserRole('couple');
-        setUserPermissions(systemRoles.couple?.permissions || DEFAULT_ROLES.couple.permissions);
         setLoading(false);
       }
     );
 
     // Cleanup listener on unmount
-    return () => unsubscribe();
-  }, [currentUser, systemRoles, rolesLoading]);
+    return () => {
+      mounted = false;
+      if (unsubscribe) {
+        unsubscribe();
+      }
+    };
+  }, [currentUser, rolesLoading]);
+
+  // Update permissions when role or systemRoles change
+  useEffect(() => {
+    if (!userRole) {
+      setUserPermissions([]);
+      return;
+    }
+
+    // Get permissions for role from systemRoles (Firestore)
+    const roleConfig = systemRoles[userRole];
+    if (roleConfig) {
+      setUserPermissions(roleConfig.permissions);
+    } else {
+      // Fallback to default role permissions
+      setUserPermissions(DEFAULT_ROLES[userRole]?.permissions || DEFAULT_ROLES.couple.permissions);
+    }
+  }, [userRole, systemRoles]);
 
   // Check if user has a specific permission
   const hasPermission = (permission) => {

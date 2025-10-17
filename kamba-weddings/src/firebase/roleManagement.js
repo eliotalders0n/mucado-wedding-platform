@@ -203,28 +203,62 @@ export const initializeSystemRoles = async () => {
 
 /**
  * Update existing system roles with new permissions (migration)
- * This merges new permissions while preserving locked status
+ * This intelligently merges new permissions while preserving custom changes
+ * - Locked roles (superadmin): Updates completely from defaults
+ * - Unlocked roles: Only adds NEW permissions, preserves existing custom permissions
  * @returns {Promise<void>}
  */
 export const migrateSystemRoles = async () => {
   try {
+    // First, get existing roles from Firestore
+    const rolesRef = collection(db, 'systemRoles');
+    const existingRolesSnapshot = await getDocs(rolesRef);
+
+    const existingRoles = {};
+    existingRolesSnapshot.forEach((doc) => {
+      existingRoles[doc.id] = doc.data();
+    });
+
     const batch = writeBatch(db);
 
-    Object.entries(DEFAULT_ROLES).forEach(([roleId, roleData]) => {
+    Object.entries(DEFAULT_ROLES).forEach(([roleId, defaultRoleData]) => {
       const roleRef = doc(db, 'systemRoles', roleId);
-      // Use set with merge to update permissions while preserving other fields
-      batch.set(roleRef, {
-        name: roleData.name,
-        permissions: roleData.permissions,
-        description: roleData.description,
-        locked: roleData.locked,
-        roleId,
-        updatedAt: serverTimestamp()
-      }, { merge: true });
+      const existingRole = existingRoles[roleId];
+
+      // If role doesn't exist or is locked, use defaults completely
+      if (!existingRole || existingRole.locked === true || defaultRoleData.locked === true) {
+        batch.set(roleRef, {
+          name: defaultRoleData.name,
+          permissions: defaultRoleData.permissions,
+          description: defaultRoleData.description,
+          locked: defaultRoleData.locked,
+          roleId,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      } else {
+        // For unlocked roles with existing data, merge permissions intelligently
+        const existingPermissions = new Set(existingRole.permissions || []);
+        const defaultPermissions = new Set(defaultRoleData.permissions || []);
+
+        // Add new permissions from defaults that don't exist in current role
+        const mergedPermissions = Array.from(new Set([
+          ...existingPermissions,
+          ...defaultPermissions
+        ]));
+
+        batch.set(roleRef, {
+          name: defaultRoleData.name, // Update name from defaults
+          permissions: mergedPermissions, // Merged permissions
+          description: defaultRoleData.description, // Update description from defaults
+          locked: defaultRoleData.locked, // Update locked status
+          roleId,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      }
     });
 
     await batch.commit();
-    return { success: true, message: 'System roles migrated successfully' };
+    return { success: true, message: 'System roles migrated successfully - custom permissions preserved' };
   } catch (error) {
     console.error('Error migrating system roles:', error);
     throw error;

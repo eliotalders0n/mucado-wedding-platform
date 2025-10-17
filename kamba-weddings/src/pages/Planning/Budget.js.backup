@@ -5,6 +5,7 @@ import {
   addBudgetItem,
   updateBudgetItem,
   deleteBudgetItem,
+  getVendors,
 } from "../../firebase/firestore";
 import {
   Box,
@@ -81,7 +82,7 @@ const budgetSuggestions = [
     item: "Wedding Venue Rental",
     budgeted: 12000,
     actual: 0,
-    vendor: "",
+    vendor: "Appfusion Studio",
     notes: "Reception hall and ceremony space",
   },
   {
@@ -97,7 +98,7 @@ const budgetSuggestions = [
     item: "Wedding Photography",
     budgeted: 5000,
     actual: 0,
-    vendor: "",
+    vendor: "Appfusion Studio",
     notes: "Full day coverage including engagement shoot",
   },
   {
@@ -105,7 +106,7 @@ const budgetSuggestions = [
     item: "Wedding Catering",
     budgeted: 15000,
     actual: 0,
-    vendor: "",
+    vendor: "Appfusion Studio",
     notes: "Dinner service for 100 guests",
   },
 ];
@@ -113,12 +114,18 @@ const budgetSuggestions = [
 export default function Budget() {
   const [budgetItems, setBudgetItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [vendors, setVendors] = useState([]);
+  const [allServices, setAllServices] = useState([]);
+  const [selectedService, setSelectedService] = useState("");
+  const [filteredVendors, setFilteredVendors] = useState([]);
   const [newItem, setNewItem] = useState({
     category: "Venue & Reception",
     item: "",
     budgeted: 0,
     actual: 0,
+    service: "",
     vendor: "",
+    vendorId: "",
     notes: "",
   });
   const [editingItem, setEditingItem] = useState(null);
@@ -152,6 +159,49 @@ export default function Budget() {
 
     loadBudgetItems();
   }, [currentWedding, toast]);
+
+  // Load vendors and extract services
+  useEffect(() => {
+    const loadVendors = async () => {
+      try {
+        const vendorsList = await getVendors();
+        setVendors(vendorsList);
+
+        // Extract all unique services from all vendors
+        const servicesSet = new Set();
+        vendorsList.forEach((vendor) => {
+          if (vendor.services && Array.isArray(vendor.services)) {
+            vendor.services.forEach((service) => servicesSet.add(service));
+          }
+        });
+        const sortedServices = Array.from(servicesSet).sort();
+        setAllServices(sortedServices);
+      } catch (error) {
+        console.error("Error loading vendors:", error);
+        toast({
+          title: "Error loading vendors",
+          description: error.message,
+          status: "error",
+          duration: 3000,
+          isClosable: true,
+        });
+      }
+    };
+
+    loadVendors();
+  }, [toast]);
+
+  // Filter vendors based on selected service
+  useEffect(() => {
+    if (selectedService) {
+      const filtered = vendors.filter(
+        (vendor) => vendor.services && vendor.services.includes(selectedService)
+      );
+      setFilteredVendors(filtered);
+    } else {
+      setFilteredVendors(vendors);
+    }
+  }, [selectedService, vendors]);
 
   const totalBudgeted = budgetItems.reduce(
     (sum, item) => sum + item.budgeted,
@@ -233,7 +283,59 @@ export default function Budget() {
   const editItem = (item) => {
     setEditingItem(item);
     setNewItem({ ...item });
+    setSelectedService(item.service || "");
     onOpen();
+  };
+
+  const handleModalOpen = () => {
+    setNewItem({
+      category: "Venue & Reception",
+      item: "",
+      budgeted: 0,
+      actual: 0,
+      service: "",
+      vendor: "",
+      vendorId: "",
+      notes: "",
+    });
+    setSelectedService("");
+    setEditingItem(null);
+    onOpen();
+  };
+
+  const handleModalClose = () => {
+    setNewItem({
+      category: "Venue & Reception",
+      item: "",
+      budgeted: 0,
+      actual: 0,
+      service: "",
+      vendor: "",
+      vendorId: "",
+      notes: "",
+    });
+    setSelectedService("");
+    setEditingItem(null);
+    onClose();
+  };
+
+  const handleServiceChange = (service) => {
+    setSelectedService(service);
+    setNewItem({
+      ...newItem,
+      service: service,
+      vendor: "",
+      vendorId: "",
+    });
+  };
+
+  const handleVendorChange = (vendorId) => {
+    const selectedVendor = filteredVendors.find((v) => v.id === vendorId);
+    setNewItem({
+      ...newItem,
+      vendorId: vendorId,
+      vendor: selectedVendor ? selectedVendor.businessName : "",
+    });
   };
 
   const updateItem = async () => {
@@ -355,6 +457,11 @@ export default function Budget() {
               K{item.actual.toLocaleString()}
             </Text>
           </HStack>
+          {item.service && (
+            <Text fontSize="sm" color="gray.600" fontWeight="500">
+              Service: {item.service}
+            </Text>
+          )}
           {item.vendor && (
             <Text fontSize="sm" color="gray.500">
               Vendor: {item.vendor}
@@ -453,7 +560,7 @@ export default function Budget() {
                 <Button
                   leftIcon={<AddIcon />}
                   colorScheme="gold"
-                  onClick={onOpen}
+                  onClick={handleModalOpen}
                   size="sm"
                 >
                   Add Item
@@ -580,7 +687,7 @@ export default function Budget() {
                       <Th>Category</Th>
                       <Th>Budgeted</Th>
                       <Th>Actual</Th>
-                      <Th>Vendor</Th>
+                      <Th>Service/Vendor</Th>
                       <Th>Actions</Th>
                     </Tr>
                   </Thead>
@@ -623,9 +730,20 @@ export default function Budget() {
                           </Text>
                         </Td>
                         <Td>
-                          <Text fontSize="sm" color="gray.600">
-                            {item.vendor || "Not set"}
-                          </Text>
+                          <VStack align="start" spacing={1}>
+                            {item.service && (
+                              <Text
+                                fontSize="sm"
+                                color="gray.700"
+                                fontWeight="500"
+                              >
+                                {item.service}
+                              </Text>
+                            )}
+                            <Text fontSize="sm" color="gray.600">
+                              {item.vendor || "Not set"}
+                            </Text>
+                          </VStack>
                         </Td>
                         <Td>
                           <HStack>
@@ -660,7 +778,7 @@ export default function Budget() {
           </CardBody>
         </Card>
 
-        <Modal isOpen={isOpen} onClose={onClose} size="lg">
+        <Modal isOpen={isOpen} onClose={handleModalClose} size="lg">
           <ModalOverlay />
           <ModalContent>
             <ModalHeader>
@@ -706,24 +824,57 @@ export default function Budget() {
                     <NumberInputField placeholder="Actual" />
                   </NumberInput>
                 </Stack>
-                <Input
-                  placeholder="Vendor"
-                  value={newItem.vendor}
-                  onChange={(e) =>
-                    setNewItem({ ...newItem, vendor: e.target.value })
-                  }
-                />
-                <Input
-                  placeholder="Notes"
-                  value={newItem.notes}
-                  onChange={(e) =>
-                    setNewItem({ ...newItem, notes: e.target.value })
-                  }
-                />
+                <Box width="100%">
+                  <Text fontSize="sm" fontWeight="600" mb={2} color="gray.700">
+                    Service Type
+                  </Text>
+                  <Select
+                    placeholder="Select a service (optional)"
+                    value={selectedService}
+                    onChange={(e) => handleServiceChange(e.target.value)}
+                  >
+                    {allServices.map((service) => (
+                      <option key={service} value={service}>
+                        {service}
+                      </option>
+                    ))}
+                  </Select>
+                </Box>
+                <Box width="100%">
+                  <Text fontSize="sm" fontWeight="600" mb={2} color="gray.700">
+                    Vendor
+                  </Text>
+                  <Select
+                    placeholder={
+                      selectedService
+                        ? "Select a vendor (optional)"
+                        : "Select a service first"
+                    }
+                    value={newItem.vendorId}
+                    onChange={(e) => handleVendorChange(e.target.value)}
+                    isDisabled={
+                      !selectedService && filteredVendors.length === 0
+                    }
+                  >
+                    {filteredVendors.map((vendor) => (
+                      <option key={vendor.id} value={vendor.id}>
+                        {vendor.businessName} - {vendor.pricing}
+                      </option>
+                    ))}
+                  </Select>
+                  {newItem.vendorId && (
+                    <Text fontSize="xs" color="gray.500" mt={1}>
+                      {
+                        filteredVendors.find((v) => v.id === newItem.vendorId)
+                          ?.description
+                      }
+                    </Text>
+                  )}
+                </Box>
               </VStack>
             </ModalBody>
             <ModalFooter>
-              <Button variant="ghost" mr={3} onClick={onClose}>
+              <Button variant="ghost" mr={3} onClick={handleModalClose}>
                 Cancel
               </Button>
               <Button

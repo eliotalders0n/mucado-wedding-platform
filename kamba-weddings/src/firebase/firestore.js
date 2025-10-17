@@ -468,3 +468,27 @@ export const getThankYouNotes = async (weddingId) => {
   const querySnapshot = await getDocs(q);
   return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
 };
+
+// Vendor Management
+export const getVendors = async () => {
+  const q = query(
+    collection(db, 'vendors'),
+    where('status', '==', 'active')
+  );
+  const querySnapshot = await getDocs(q);
+  const vendors = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+  // Sort by business name in memory to avoid composite index requirement
+  return vendors.sort((a, b) => (a.businessName || '').localeCompare(b.businessName || ''));
+};
+
+export const getVendorsByService = async (service) => {
+  const q = query(
+    collection(db, 'vendors'),
+    where('status', '==', 'active'),
+    where('services', 'array-contains', service)
+  );
+  const querySnapshot = await getDocs(q);
+  const vendors = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+  // Sort by business name in memory to avoid composite index requirement
+  return vendors.sort((a, b) => (a.businessName || '').localeCompare(b.businessName || ''));
+};

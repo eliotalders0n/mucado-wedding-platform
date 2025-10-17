@@ -102,6 +102,12 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Admin collection - for centralized admin data
+    match /admin/{documentId} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+
     // Activity Logs - admins can read, system can write
     match /activityLogs/{logId} {
       allow read: if isAdmin();

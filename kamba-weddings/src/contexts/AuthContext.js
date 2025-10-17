@@ -1,12 +1,12 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from "react";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signOut,
-  onAuthStateChanged
-} from 'firebase/auth';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { auth, db } from '../firebase/config';
+  onAuthStateChanged,
+} from "firebase/auth";
+import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { auth, db } from "../firebase/config";
 
 const AuthContext = createContext();
 
@@ -19,12 +19,16 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   async function signup(email, password, additionalData = {}) {
-    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    const userCredential = await createUserWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
 
     // Create user document in Firestore with default role
-    await setDoc(doc(db, 'users', userCredential.user.uid), {
+    await setDoc(doc(db, "users", userCredential.user.uid), {
       email: email,
-      role: 'couple', // Default role for new users
+      role: "planner", // Default role for new users
       displayName: additionalData.displayName || null,
       firstName: additionalData.firstName || null,
       lastName: additionalData.lastName || null,
@@ -32,24 +36,32 @@ export function AuthProvider({ children }) {
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
       lastLoginAt: serverTimestamp(),
-      status: 'active',
-      ...additionalData
+      status: "active",
+      ...additionalData,
     });
 
     return userCredential;
   }
 
   async function login(email, password) {
-    const userCredential = await signInWithEmailAndPassword(auth, email, password);
+    const userCredential = await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
 
     // Update last login timestamp
     try {
-      await setDoc(doc(db, 'users', userCredential.user.uid), {
-        lastLoginAt: serverTimestamp(),
-        updatedAt: serverTimestamp()
-      }, { merge: true });
+      await setDoc(
+        doc(db, "users", userCredential.user.uid),
+        {
+          lastLoginAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
     } catch (error) {
-      console.error('Error updating login timestamp:', error);
+      console.error("Error updating login timestamp:", error);
     }
 
     return userCredential;
@@ -72,7 +84,7 @@ export function AuthProvider({ children }) {
     currentUser,
     signup,
     login,
-    logout
+    logout,
   };
 
   return (

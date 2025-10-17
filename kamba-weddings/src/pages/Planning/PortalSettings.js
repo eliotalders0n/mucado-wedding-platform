@@ -53,6 +53,7 @@ export default function PortalSettings() {
     guestCodeRequired: true,
     allowPhotoUploads: true,
     allowPhotoViewing: true,
+    allowTimelineViewing: true,
     guestAccessCode: "",
     portalMessage: "",
     loading: false,
@@ -68,6 +69,7 @@ export default function PortalSettings() {
         guestCodeRequired: currentWedding.guestCodeRequired !== false,
         allowPhotoUploads: currentWedding.allowPhotoUploads !== false,
         allowPhotoViewing: currentWedding.allowPhotoViewing !== false,
+        allowTimelineViewing: currentWedding.allowTimelineViewing !== false,
         guestAccessCode: currentWedding.guestAccessCode || "",
         portalMessage: currentWedding.portalMessage || "",
       }));
@@ -189,6 +191,7 @@ export default function PortalSettings() {
         guestCodeRequired: settings.guestCodeRequired,
         allowPhotoUploads: settings.allowPhotoUploads,
         allowPhotoViewing: settings.allowPhotoViewing,
+        allowTimelineViewing: settings.allowTimelineViewing,
         guestAccessCode: settings.guestAccessCode,
         portalMessage: settings.portalMessage,
       };
@@ -452,6 +455,23 @@ export default function PortalSettings() {
                   isChecked={settings.allowPhotoViewing}
                   onChange={(e) =>
                     handleSettingChange("allowPhotoViewing", e.target.checked)
+                  }
+                  colorScheme="brand"
+                  size="lg"
+                />
+              </HStack>
+
+              <HStack justify="space-between">
+                <Box>
+                  <Text fontWeight="semibold">Allow Timeline Viewing</Text>
+                  <Text fontSize="sm" color="gray.600">
+                    Guests can view the wedding timeline
+                  </Text>
+                </Box>
+                <Switch
+                  isChecked={settings.allowTimelineViewing}
+                  onChange={(e) =>
+                    handleSettingChange("allowTimelineViewing", e.target.checked)
                   }
                   colorScheme="brand"
                   size="lg"

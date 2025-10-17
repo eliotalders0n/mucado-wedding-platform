@@ -38,6 +38,7 @@ import {
 } from "@chakra-ui/react";
 import {
   getActiveWeddingsCount,
+  getCompletedWeddingsCount,
   getTotalUsersCount,
   getCouplesCount,
   getTotalGuestsCount,
@@ -46,6 +47,8 @@ import {
   getRecentActivity,
   getStorageUsage,
   getMonthlyRevenue,
+  getAnnualRevenue,
+  calculateRevenueGrowth,
   getSystemHealth,
   getVendorStats,
   subscribeToAdminDashboard,
@@ -66,6 +69,8 @@ const AdminDashboard = () => {
   const toast = useToast();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [lastCheckTime, setLastCheckTime] = useState(null);
+  const [, setUpdateTrigger] = useState(0); // Used to trigger re-renders for time updates
   const [systemData, setSystemData] = useState({
     // Core metrics from spec
     activeWeddings: 0,
@@ -94,6 +99,23 @@ const AdminDashboard = () => {
   const bgColor = useColorModeValue("gray.50", "gray.900");
   const cardBg = useColorModeValue("white", "gray.800");
 
+  // Format relative time for last check
+  const getRelativeTime = (date) => {
+    if (!date) return "Never";
+
+    const now = new Date();
+    const diffMs = now - date;
+    const diffSecs = Math.floor(diffMs / 1000);
+    const diffMins = Math.floor(diffSecs / 60);
+    const diffHours = Math.floor(diffMins / 60);
+
+    if (diffSecs < 60) return "Just now";
+    if (diffMins < 60) return `${diffMins} minute${diffMins > 1 ? 's' : ''} ago`;
+    if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+
+    return date.toLocaleString();
+  };
+
   // Load real Firebase data
   useEffect(() => {
     const loadSystemData = async () => {
@@ -104,6 +126,7 @@ const AdminDashboard = () => {
         // Load all data in parallel for better performance according to spec
         const [
           activeWeddings,
+          completedWeddings,
           totalUsers,
           totalCouples,
           totalGuests,
@@ -113,9 +136,12 @@ const AdminDashboard = () => {
           recentActivity,
           storageUsage,
           monthlyRevenue,
+          annualRevenue,
+          revenueGrowth,
           systemHealth,
         ] = await Promise.all([
           getActiveWeddingsCount(),
+          getCompletedWeddingsCount(),
           getTotalUsersCount(),
           getCouplesCount(),
           getTotalGuestsCount(),
@@ -125,6 +151,8 @@ const AdminDashboard = () => {
           getRecentActivity(),
           getStorageUsage(),
           getMonthlyRevenue(),
+          getAnnualRevenue(),
+          calculateRevenueGrowth(),
           getSystemHealth(),
         ]);
 
@@ -135,17 +163,20 @@ const AdminDashboard = () => {
           totalGuests,
           vendorStats,
           revenueStats: {
-            total: monthlyRevenue.amount * 12, // Estimate annual from monthly
+            total: annualRevenue,
             monthly: monthlyRevenue.amount,
-            growth: 15.2 // Simplified - would calculate from historical data
+            growth: revenueGrowth
           },
           totalPhotos,
           storageUsed: storageUsage.percentage,
           systemHealth: systemHealth.score,
           recentActivity,
           qrScans,
-          completedWeddings: activeWeddings * 0.7, // Estimate completed vs active
+          completedWeddings,
         });
+
+        // Set the last check time to now
+        setLastCheckTime(new Date());
       } catch (error) {
         console.error("Error loading admin dashboard data:", error);
         setError("Failed to load dashboard data");
@@ -177,8 +208,35 @@ const AdminDashboard = () => {
     return () => unsubscribe();
   }, [toast]);
 
+  // Update displayed time every minute
+  useEffect(() => {
+    const interval = setInterval(() => {
+      // Force re-render to update relative time display
+      setUpdateTrigger(prev => prev + 1);
+    }, 60000); // Update every minute
+
+    return () => clearInterval(interval);
+  }, []);
+
   const formatCurrency = (amount) => {
     return `ZMW ${amount.toLocaleString()}`;
+  };
+
+  // Format storage percentage for human readability
+  const formatStoragePercentage = (percentage) => {
+    if (percentage < 0.1) return "< 0.1";
+    if (percentage < 1) return percentage.toFixed(1);
+    if (percentage < 10) return percentage.toFixed(1);
+    return Math.round(percentage);
+  };
+
+  // Get system status based on health score
+  const getSystemStatus = () => {
+    const health = systemData.systemHealth;
+    if (health >= 90) return { status: "success", badge: "System Healthy", message: "All Systems Operational" };
+    if (health >= 70) return { status: "warning", badge: "System Fair", message: "Some Services May Be Degraded" };
+    if (health >= 50) return { status: "warning", badge: "System Warning", message: "Multiple Services Experiencing Issues" };
+    return { status: "error", badge: "System Critical", message: "Critical System Issues Detected" };
   };
 
   const quickActions = [
@@ -248,13 +306,13 @@ const AdminDashboard = () => {
           </VStack>
           <VStack spacing={3}>
             <Badge
-              bg="green.100"
-              color="green.800"
+              bg={`${getSystemStatus().status === 'error' ? 'red' : getSystemStatus().status === 'warning' ? 'orange' : 'green'}.100`}
+              color={`${getSystemStatus().status === 'error' ? 'red' : getSystemStatus().status === 'warning' ? 'orange' : 'green'}.800`}
               px={3}
               py={1}
               borderRadius="md"
             >
-              System Healthy
+              {getSystemStatus().badge}
             </Badge>
             <Button leftIcon={<SettingsIcon />} size="sm" variant="outline">
               Quick Settings
@@ -264,21 +322,20 @@ const AdminDashboard = () => {
 
         {/* System Health Alert */}
         <Alert
-          status="success"
+          status={getSystemStatus().status}
           mb={6}
           borderRadius="lg"
-          bg="green.50"
+          bg={`${getSystemStatus().status === 'error' ? 'red' : getSystemStatus().status === 'warning' ? 'orange' : 'green'}.50`}
           border="1px"
-          borderColor="green.200"
+          borderColor={`${getSystemStatus().status === 'error' ? 'red' : getSystemStatus().status === 'warning' ? 'orange' : 'green'}.200`}
         >
           <AlertIcon />
           <Box>
-            <Text fontWeight="600" color="green.800">
-              All Systems Operational
+            <Text fontWeight="600" color={`${getSystemStatus().status === 'error' ? 'red' : getSystemStatus().status === 'warning' ? 'orange' : 'green'}.800`}>
+              {getSystemStatus().message}
             </Text>
-            <Text fontSize="sm" color="green.700">
-              System health: {systemData.systemHealth}% • Last check: 2 minutes
-              ago
+            <Text fontSize="sm" color={`${getSystemStatus().status === 'error' ? 'red' : getSystemStatus().status === 'warning' ? 'orange' : 'green'}.700`}>
+              System health: {systemData.systemHealth}% • Last check: {getRelativeTime(lastCheckTime)}
             </Text>
           </Box>
         </Alert>
@@ -344,7 +401,9 @@ const AdminDashboard = () => {
                     {formatCurrency(systemData.revenueStats?.monthly || 0)}
                   </StatNumber>
                   <StatHelpText>
-                    <StatArrow type="increase" />
+                    {(systemData.revenueStats?.growth || 0) !== 0 && (
+                      <StatArrow type={(systemData.revenueStats?.growth || 0) >= 0 ? "increase" : "decrease"} />
+                    )}
                     {systemData.revenueStats?.growth || 0}%
                   </StatHelpText>
                 </Stat>
@@ -395,7 +454,7 @@ const AdminDashboard = () => {
                             fontSize="lg"
                             fontWeight="bold"
                           >
-                            {systemData.storageUsed}%
+                            {formatStoragePercentage(systemData.storageUsed)}%
                           </CircularProgressLabel>
                         </CircularProgress>
                         <Text mt={2} fontSize="sm" color="gray.600">
@@ -557,7 +616,7 @@ const AdminDashboard = () => {
           <Text fontSize="sm" color="gray.600" textAlign="center">
             Appfusion Studio Admin Panel • Kamba Weddings Management System •{" "}
             <Text as="span" color="blue.600">
-              Last updated: {new Date().toLocaleTimeString()}
+              Last updated: {lastCheckTime ? lastCheckTime.toLocaleTimeString() : 'Loading...'}
             </Text>
           </Text>
         </Box>
