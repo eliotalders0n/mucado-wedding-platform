@@ -23,14 +23,22 @@ import {
   AlertIcon,
   AlertTitle,
   AlertDescription,
+  Radio,
+  RadioGroup,
+  Stack,
+  Progress,
 } from "@chakra-ui/react";
-import { CheckIcon, WarningIcon } from "@chakra-ui/icons";
+import { CheckIcon, WarningIcon, RepeatIcon } from "@chakra-ui/icons";
 
 export default function ExcelImportModal({
   isOpen,
   onClose,
   importPreview,
   isImporting,
+  importProgress = { current: 0, total: 0 },
+  duplicateHandling,
+  setDuplicateHandling,
+  duplicates = [],
   onConfirmImport,
   onCancelImport,
 }) {
@@ -42,20 +50,34 @@ export default function ExcelImportModal({
     (guest) => !guest.name.trim() || !guest.email.trim()
   );
 
+  const duplicateGuests = importPreview.filter((guest) => guest.isDuplicate);
+  const newGuests = importPreview.filter((guest) => !guest.isDuplicate && guest.name.trim() && guest.email.trim());
+
+  // Calculate progress percentage
+  const progressPercentage = importProgress.total > 0
+    ? (importProgress.current / importProgress.total) * 100
+    : 0;
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="6xl">
+    <Modal isOpen={isOpen} onClose={onClose} size="6xl" closeOnOverlayClick={!isImporting}>
       <ModalOverlay />
       <ModalContent maxH="80vh">
         <ModalHeader>Import Guest List Preview</ModalHeader>
-        <ModalCloseButton />
+        <ModalCloseButton isDisabled={isImporting} />
         <ModalBody overflowY="auto">
           <VStack spacing={4} align="stretch">
             {/* Summary */}
-            <HStack spacing={4}>
+            <HStack spacing={4} wrap="wrap">
               <Badge colorScheme="green" fontSize="md" px={3} py={1}>
                 <CheckIcon mr={2} />
-                {validGuests.length} Valid
+                {newGuests.length} New
               </Badge>
+              {duplicateGuests.length > 0 && (
+                <Badge colorScheme="orange" fontSize="md" px={3} py={1}>
+                  <RepeatIcon mr={2} />
+                  {duplicateGuests.length} Duplicate{duplicateGuests.length !== 1 ? "s" : ""}
+                </Badge>
+              )}
               {invalidGuests.length > 0 && (
                 <Badge colorScheme="red" fontSize="md" px={3} py={1}>
                   <WarningIcon mr={2} />
@@ -63,6 +85,59 @@ export default function ExcelImportModal({
                 </Badge>
               )}
             </HStack>
+
+            {/* Progress Bar */}
+            {isImporting && importProgress.total > 0 && (
+              <Box>
+                <HStack justify="space-between" mb={2}>
+                  <Text fontSize="sm" fontWeight="medium">
+                    Importing guests...
+                  </Text>
+                  <Text fontSize="sm" color="gray.600">
+                    {importProgress.current} / {importProgress.total}
+                  </Text>
+                </HStack>
+                <Progress
+                  value={progressPercentage}
+                  size="lg"
+                  colorScheme="blue"
+                  hasStripe
+                  isAnimated
+                  borderRadius="md"
+                />
+              </Box>
+            )}
+
+            {/* Duplicate Handling Options */}
+            {duplicateGuests.length > 0 && !isImporting && (
+              <Alert status="info">
+                <AlertIcon />
+                <Box flex="1">
+                  <AlertTitle>Duplicates detected (matched by phone number)</AlertTitle>
+                  <AlertDescription>
+                    <VStack align="stretch" spacing={2} mt={2}>
+                      <Text fontSize="sm">
+                        {duplicateGuests.length} guest{duplicateGuests.length !== 1 ? "s" : ""} already exist in your database. Choose how to handle:
+                      </Text>
+                      <RadioGroup value={duplicateHandling} onChange={setDuplicateHandling} isDisabled={isImporting}>
+                        <Stack direction="row" spacing={4}>
+                          <Radio value="skip" colorScheme="blue" isDisabled={isImporting}>
+                            <Text fontSize="sm">
+                              <strong>Skip</strong> - Keep existing data
+                            </Text>
+                          </Radio>
+                          <Radio value="overwrite" colorScheme="orange" isDisabled={isImporting}>
+                            <Text fontSize="sm">
+                              <strong>Overwrite</strong> - Replace with imported data
+                            </Text>
+                          </Radio>
+                        </Stack>
+                      </RadioGroup>
+                    </VStack>
+                  </AlertDescription>
+                </Box>
+              </Alert>
+            )}
 
             {/* Warnings */}
             {invalidGuests.length > 0 && (
@@ -96,13 +171,22 @@ export default function ExcelImportModal({
                 <Tbody>
                   {importPreview.map((guest, index) => {
                     const isValid = guest.name.trim() && guest.email.trim();
+                    const isDuplicate = guest.isDuplicate;
+
+                    // Determine background color
+                    let bgColor = "transparent";
+                    if (!isValid) bgColor = "red.50";
+                    else if (isDuplicate) bgColor = "orange.50";
+
                     return (
-                      <Tr key={index} bg={isValid ? "transparent" : "red.50"}>
+                      <Tr key={index} bg={bgColor}>
                         <Td>
-                          {isValid ? (
-                            <CheckIcon color="green.500" />
-                          ) : (
+                          {!isValid ? (
                             <WarningIcon color="red.500" />
+                          ) : isDuplicate ? (
+                            <RepeatIcon color="orange.500" />
+                          ) : (
+                            <CheckIcon color="green.500" />
                           )}
                         </Td>
                         <Td>
@@ -179,29 +263,38 @@ export default function ExcelImportModal({
             <Box p={3} bg="gray.50" rounded="md">
               <Text fontSize="sm" color="gray.700">
                 <strong>Import Summary:</strong>
-                <br />• {validGuests.length} guests will be imported
-                <br />• {invalidGuests.length} guests will be skipped due to
-                missing required fields
-                <br />• Each guest with plus one details will have their
-                companion information saved
+                <br />• {newGuests.length} new guest{newGuests.length !== 1 ? "s" : ""} will be added
+                {duplicateGuests.length > 0 && (
+                  <>
+                    <br />• {duplicateGuests.length} duplicate{duplicateGuests.length !== 1 ? "s" : ""} will be{" "}
+                    {duplicateHandling === "skip" ? "skipped" : "overwritten"}
+                  </>
+                )}
+                {invalidGuests.length > 0 && (
+                  <>
+                    <br />• {invalidGuests.length} guest{invalidGuests.length !== 1 ? "s" : ""} will be skipped due to missing required fields
+                  </>
+                )}
+                <br />• Each guest with plus one details will have their companion information saved
               </Text>
             </Box>
           </VStack>
         </ModalBody>
 
         <ModalFooter>
-          <Button variant="ghost" mr={3} onClick={onCancelImport}>
+          <Button variant="ghost" mr={3} onClick={onCancelImport} isDisabled={isImporting}>
             Cancel
           </Button>
           <Button
             colorScheme="blue"
             onClick={onConfirmImport}
             isLoading={isImporting}
-            loadingText="Importing..."
-            isDisabled={validGuests.length === 0}
+            loadingText={importProgress.total > 0 ? `${importProgress.current}/${importProgress.total}` : "Starting..."}
+            isDisabled={isImporting || (newGuests.length === 0 && (duplicateHandling === "skip" || duplicateGuests.length === 0))}
           >
-            Import {validGuests.length} Guest
-            {validGuests.length !== 1 ? "s" : ""}
+            Import {newGuests.length} New
+            {duplicateGuests.length > 0 && duplicateHandling === "overwrite" &&
+              `, Update ${duplicateGuests.length}`}
           </Button>
         </ModalFooter>
       </ModalContent>

@@ -104,47 +104,76 @@ export const RBACProvider = ({ children }) => {
   // Load system roles from Firestore with real-time updates
   useEffect(() => {
     let mounted = true;
-    setRolesLoading(true);
+    let unsubscribe = null;
 
-    // Set up real-time listener for system roles
-    const rolesRef = collection(db, 'systemRoles');
-    const unsubscribe = onSnapshot(
-      rolesRef,
-      (querySnapshot) => {
+    const setupListener = async () => {
+      try {
         if (!mounted) return;
+        setRolesLoading(true);
 
-        const roles = {};
-        querySnapshot.forEach((doc) => {
-          const roleData = doc.data();
-          roles[doc.id] = {
-            name: roleData.name,
-            permissions: roleData.permissions,
-            description: roleData.description,
-            locked: roleData.locked || false
-          };
-        });
+        // Set up real-time listener for system roles
+        const rolesRef = collection(db, 'systemRoles');
+        unsubscribe = onSnapshot(
+          rolesRef,
+          (querySnapshot) => {
+            if (!mounted) return;
 
-        // If no roles found in Firestore, use default roles
-        if (Object.keys(roles).length === 0) {
+            try {
+              const roles = {};
+              querySnapshot.forEach((doc) => {
+                const roleData = doc.data();
+                roles[doc.id] = {
+                  name: roleData.name,
+                  permissions: roleData.permissions,
+                  description: roleData.description,
+                  locked: roleData.locked || false
+                };
+              });
+
+              // If no roles found in Firestore, use default roles
+              if (Object.keys(roles).length === 0) {
+                setSystemRoles(DEFAULT_ROLES);
+              } else {
+                setSystemRoles(roles);
+              }
+              setRolesLoading(false);
+            } catch (err) {
+              console.error('Error processing roles:', err);
+              if (mounted) {
+                setSystemRoles(DEFAULT_ROLES);
+                setRolesLoading(false);
+              }
+            }
+          },
+          (error) => {
+            if (!mounted) return;
+            console.error('Error loading system roles:', error);
+            // Use default roles as fallback
+            setSystemRoles(DEFAULT_ROLES);
+            setRolesLoading(false);
+          }
+        );
+      } catch (err) {
+        console.error('Error setting up roles listener:', err);
+        if (mounted) {
           setSystemRoles(DEFAULT_ROLES);
-        } else {
-          setSystemRoles(roles);
+          setRolesLoading(false);
         }
-        setRolesLoading(false);
-      },
-      (error) => {
-        if (!mounted) return;
-        console.error('Error loading system roles:', error);
-        // Use default roles as fallback
-        setSystemRoles(DEFAULT_ROLES);
-        setRolesLoading(false);
       }
-    );
+    };
+
+    setupListener();
 
     // Cleanup listener on unmount
     return () => {
       mounted = false;
-      unsubscribe();
+      if (unsubscribe) {
+        try {
+          unsubscribe();
+        } catch (err) {
+          console.error('Error unsubscribing from roles:', err);
+        }
+      }
     };
   }, []);
 
@@ -153,48 +182,76 @@ export const RBACProvider = ({ children }) => {
     let mounted = true;
     let unsubscribe = null;
 
-    if (!currentUser) {
-      setUserRole(null);
-      setUserPermissions([]);
-      setLoading(false);
-      return;
-    }
-
-    // Wait for system roles to load before loading user permissions
-    if (rolesLoading) {
-      return;
-    }
-
-    // Set up real-time listener for user document
-    const userRef = doc(db, 'users', currentUser.uid);
-    unsubscribe = onSnapshot(
-      userRef,
-      (userDoc) => {
-        if (!mounted) return;
-
-        if (userDoc.exists()) {
-          const userData = userDoc.data();
-          const role = userData.role || 'couple';
-          setUserRole(role);
-        } else {
-          // Default to couple role if user document doesn't exist
-          setUserRole('couple');
+    const setupUserListener = async () => {
+      try {
+        if (!currentUser) {
+          if (mounted) {
+            setUserRole(null);
+            setUserPermissions([]);
+            setLoading(false);
+          }
+          return;
         }
-        setLoading(false);
-      },
-      (error) => {
+
+        // Wait for system roles to load before loading user permissions
+        if (rolesLoading) {
+          return;
+        }
+
         if (!mounted) return;
-        console.error('Error loading user role:', error);
-        setUserRole('couple');
-        setLoading(false);
+
+        // Set up real-time listener for user document
+        const userRef = doc(db, 'users', currentUser.uid);
+        unsubscribe = onSnapshot(
+          userRef,
+          (userDoc) => {
+            if (!mounted) return;
+
+            try {
+              if (userDoc.exists()) {
+                const userData = userDoc.data();
+                const role = userData.role || 'couple';
+                setUserRole(role);
+              } else {
+                // Default to couple role if user document doesn't exist
+                setUserRole('couple');
+              }
+              setLoading(false);
+            } catch (err) {
+              console.error('Error processing user data:', err);
+              if (mounted) {
+                setUserRole('couple');
+                setLoading(false);
+              }
+            }
+          },
+          (error) => {
+            if (!mounted) return;
+            console.error('Error loading user role:', error);
+            setUserRole('couple');
+            setLoading(false);
+          }
+        );
+      } catch (err) {
+        console.error('Error setting up user listener:', err);
+        if (mounted) {
+          setUserRole('couple');
+          setLoading(false);
+        }
       }
-    );
+    };
+
+    setupUserListener();
 
     // Cleanup listener on unmount
     return () => {
       mounted = false;
       if (unsubscribe) {
-        unsubscribe();
+        try {
+          unsubscribe();
+        } catch (err) {
+          console.error('Error unsubscribing from user:', err);
+        }
       }
     };
   }, [currentUser, rolesLoading]);

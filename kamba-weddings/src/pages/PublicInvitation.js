@@ -38,16 +38,26 @@ export default function PublicInvitation() {
   const bgColor = useColorModeValue("gray.50", "gray.900");
 
   useEffect(() => {
+    let mounted = true;
+    let timeoutId = null;
+
     const fetchInvitation = async () => {
       if (!invitationId) {
-        setError("No invitation ID provided");
-        setLoading(false);
+        if (mounted) {
+          setError("No invitation ID provided");
+          setLoading(false);
+        }
         return;
       }
 
       try {
-        setLoading(true);
+        if (mounted) {
+          setLoading(true);
+        }
+
         const data = await getInvitationWithGuest(invitationId);
+
+        if (!mounted) return; // Component unmounted, don't update state
 
         if (data) {
           setInvitationData(data.invitation);
@@ -61,38 +71,67 @@ export default function PublicInvitation() {
 
           // Mark invitation as opened if not already
           if (
+            mounted &&
             data.invitation.status !== "opened" &&
             data.invitation.status !== "responded"
           ) {
-            await updateInvitationStatus(
-              data.wedding.id,
-              invitationId,
-              "opened"
-            );
-            setInvitationData((prev) => ({ ...prev, status: "opened" }));
+            // Use timeout to avoid race conditions
+            timeoutId = setTimeout(async () => {
+              if (mounted) {
+                try {
+                  await updateInvitationStatus(
+                    data.wedding.id,
+                    invitationId,
+                    "opened"
+                  );
+                  if (mounted) {
+                    setInvitationData((prev) => ({ ...prev, status: "opened" }));
+                  }
+                } catch (err) {
+                  console.error("Error updating invitation status:", err);
+                }
+              }
+            }, 100);
           }
         } else {
-          setError("Wedding invitation not found");
+          if (mounted) {
+            setError("Wedding invitation not found");
+          }
         }
       } catch (err) {
         console.error("Error fetching invitation:", err);
-        setError("Failed to load wedding invitation");
+        if (mounted) {
+          setError("Failed to load wedding invitation");
+        }
       } finally {
-        setLoading(false);
+        if (mounted) {
+          setLoading(false);
+        }
       }
     };
 
     fetchInvitation();
+
+    // Cleanup function
+    return () => {
+      mounted = false;
+      if (timeoutId) {
+        clearTimeout(timeoutId);
+      }
+    };
   }, [invitationId]);
 
   // Handle RSVP response
   const handleRSVP = async (response) => {
-    if (!invitationData || !wedding) return;
+    if (!invitationData || !wedding || rsvpLoading) return;
 
     try {
       setRsvpLoading(true);
+
+      // Update Firestore
       await updateInvitationRSVP(wedding.id, invitationId, response);
 
+      // Update local state only after successful Firestore update
       setInvitationData((prev) => ({
         ...prev,
         rsvpResponse: response,
@@ -104,9 +143,7 @@ export default function PublicInvitation() {
         description: `Thank you for letting us know you will be ${
           response === "attending"
             ? "attending"
-            : response === "declined"
-            ? "unable to attend"
-            : "possibly attending"
+            : "unable to attend"
         }.`,
         status: "success",
         duration: 5000,
@@ -116,7 +153,7 @@ export default function PublicInvitation() {
       console.error("Error updating RSVP:", err);
       toast({
         title: "Error updating RSVP",
-        description: "Please try again later.",
+        description: err.message || "Please try again later.",
         status: "error",
         duration: 3000,
         isClosable: true,
@@ -272,16 +309,12 @@ export default function PublicInvitation() {
                         color={
                           invitationData.rsvpResponse === "attending"
                             ? "green.600"
-                            : invitationData.rsvpResponse === "declined"
-                            ? "red.600"
-                            : "yellow.600"
+                            : "red.600"
                         }
                       >
                         {invitationData.rsvpResponse === "attending"
                           ? "✓ You'll be there!"
-                          : invitationData.rsvpResponse === "declined"
-                          ? "✗ Unable to attend"
-                          : "? Maybe attending"}
+                          : "✗ Unable to attend"}
                       </Text>
                       <Text fontSize="sm" color="gray.500">
                         Your response has been recorded. Contact the couple
@@ -307,30 +340,20 @@ export default function PublicInvitation() {
                     <HStack spacing={4} wrap="wrap" justify="center">
                       <Button
                         colorScheme="green"
-                        size="sm"
+                        size="lg"
                         onClick={() => handleRSVP("attending")}
                         isLoading={rsvpLoading}
-                        px={8}
+                        px={10}
                       >
                         ✓ Yes, I'll be there!
                       </Button>
 
                       <Button
-                        colorScheme="yellow"
-                        size="sm"
-                        onClick={() => handleRSVP("maybe")}
-                        isLoading={rsvpLoading}
-                        px={8}
-                      >
-                        ? Maybe
-                      </Button>
-
-                      <Button
                         colorScheme="red"
-                        size="sm"
+                        size="lg"
                         onClick={() => handleRSVP("declined")}
                         isLoading={rsvpLoading}
-                        px={8}
+                        px={10}
                       >
                         ✗ Sorry, can't make it
                       </Button>

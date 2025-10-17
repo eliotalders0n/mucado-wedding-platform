@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
 import { Box, Center, VStack, Text, Button, Icon, Spinner, useColorModeValue } from '@chakra-ui/react';
 import { FiLock, FiHome } from 'react-icons/fi';
-import { getFirestore, doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
+import { db } from '../firebase/config';
 import { useGuestRolePermissions } from '../hooks/useGuestRolePermissions';
 import { useMaintenanceMode } from '../hooks/useMaintenanceMode';
 
@@ -38,7 +39,6 @@ const GuestProtectedRoute = ({
   const [denialReason, setDenialReason] = useState(null);
   const { hasPermission, loading: permissionsLoading } = useGuestRolePermissions();
   const { isMaintenanceMode, loading: maintenanceLoading } = useMaintenanceMode();
-  const db = getFirestore();
 
   const bgColor = useColorModeValue('gray.50', 'gray.900');
   const cardBg = useColorModeValue('white', 'gray.800');

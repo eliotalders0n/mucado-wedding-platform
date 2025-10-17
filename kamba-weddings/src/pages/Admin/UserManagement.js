@@ -58,7 +58,6 @@ import {
   LockIcon,
 } from "@chakra-ui/icons";
 import {
-  getFirestore,
   collection,
   getDocs,
   doc,
@@ -66,10 +65,10 @@ import {
   deleteDoc,
   serverTimestamp,
 } from "firebase/firestore";
+import { db } from "../../firebase/config";
 
 const UserManagement = () => {
   const toast = useToast();
-  const db = getFirestore();
   const {
     isOpen: isDetailsOpen,
     onOpen: onDetailsOpen,

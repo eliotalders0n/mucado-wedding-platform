@@ -72,12 +72,35 @@ export function AuthProvider({ children }) {
   }
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setCurrentUser(user);
-      setLoading(false);
-    });
+    let mounted = true;
 
-    return unsubscribe;
+    const unsubscribe = onAuthStateChanged(
+      auth,
+      (user) => {
+        if (mounted) {
+          setCurrentUser(user);
+          setLoading(false);
+        }
+      },
+      (error) => {
+        console.error('Auth state change error:', error);
+        if (mounted) {
+          setCurrentUser(null);
+          setLoading(false);
+        }
+      }
+    );
+
+    return () => {
+      mounted = false;
+      if (unsubscribe) {
+        try {
+          unsubscribe();
+        } catch (err) {
+          console.error('Error unsubscribing from auth:', err);
+        }
+      }
+    };
   }, []);
 
   const value = {

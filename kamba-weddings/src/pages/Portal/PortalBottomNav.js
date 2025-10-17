@@ -10,19 +10,15 @@ import { NavLink, useParams, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "../../firebase/config";
-import {
-  StarIcon,
-  ViewIcon,
-  TimeIcon,
-  AddIcon,
-} from "@chakra-ui/icons";
+import { StarIcon, ViewIcon, TimeIcon, AddIcon } from "@chakra-ui/icons";
 import { useGuestRolePermissions } from "../../hooks/useGuestRolePermissions";
 
 export default function PortalBottomNav() {
   const { weddingId } = useParams();
   const location = useLocation();
   const [weddingSettings, setWeddingSettings] = useState(null);
-  const { hasPermission, loading: permissionsLoading } = useGuestRolePermissions();
+  const { hasPermission, loading: permissionsLoading } =
+    useGuestRolePermissions();
   const bg = useColorModeValue("white", "gray.800");
   const borderColor = useColorModeValue("gray.200", "gray.700");
 
@@ -68,14 +64,6 @@ export default function PortalBottomNav() {
       activePattern: new RegExp(`^/portal/${weddingId}/timeline`),
       requiresSetting: "allowTimelineViewing",
       requiredPermission: "timeline.read", // RBAC permission
-    },
-    {
-      label: "Upload",
-      icon: AddIcon,
-      to: `/portal/${weddingId}/uploads`,
-      activePattern: new RegExp(`^/portal/${weddingId}/uploads`),
-      requiresSetting: "allowPhotoUploads",
-      requiredPermission: "photos.upload", // RBAC permission
     },
   ];
 

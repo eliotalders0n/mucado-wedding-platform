@@ -10,7 +10,8 @@ import {
   IconButton,
 } from "@chakra-ui/react";
 import { useParams, useNavigate } from "react-router-dom";
-import { getFirestore, doc, getDoc } from "firebase/firestore";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "../../firebase/config";
 import { getPhotos } from "../../firebase/firestore";
 import { LockIcon, AddIcon } from "@chakra-ui/icons";
 import { GALLERY_CATEGORIES } from "../../utils/photoUtils";
@@ -29,7 +30,6 @@ export default function Gallery() {
   const [error, setError] = useState(null);
   const [weddingSettings, setWeddingSettings] = useState(null);
   const [loadingSettings, setLoadingSettings] = useState(true);
-  const db = getFirestore();
 
   // Load wedding settings (portal permissions)
   useEffect(() => {

@@ -1,7 +1,11 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getStorage } from 'firebase/storage';
-import { getFirestore } from 'firebase/firestore';
+import {
+  getFirestore,
+  initializeFirestore,
+  memoryLocalCache
+} from 'firebase/firestore';
 
 const firebaseConfig = {
   apiKey: process.env.REACT_APP_FIREBASE_API_KEY,
@@ -16,5 +20,19 @@ const app = initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
 export const storage = getStorage(app);
-export const db = getFirestore(app);
+
+// Initialize Firestore with memory cache to prevent internal assertion errors
+// Memory cache avoids IndexedDB persistence issues
+let db;
+try {
+  db = initializeFirestore(app, {
+    localCache: memoryLocalCache(),
+    ignoreUndefinedProperties: true,
+  });
+} catch (error) {
+  console.warn('Firestore already initialized, using existing instance:', error);
+  db = getFirestore(app);
+}
+
+export { db };
 export default app;
