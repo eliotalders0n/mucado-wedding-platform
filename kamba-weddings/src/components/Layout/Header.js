@@ -12,15 +12,14 @@ import {
   PopoverTrigger,
   PopoverContent,
   useColorModeValue,
-  useBreakpointValue,
   useDisclosure,
-  Heading,
   Menu,
   MenuButton,
   MenuList,
   MenuItem,
   MenuDivider,
   Avatar,
+  Image,
 } from "@chakra-ui/react";
 import {
   HamburgerIcon,
@@ -85,15 +84,14 @@ export default function Header() {
           justify={{ base: "center", md: "start" }}
           align="center"
         >
-          <Heading
-            as={RouterLink}
-            to="/"
-            size="md"
-            color="brand.500"
-            textAlign={useBreakpointValue({ base: "center", md: "left" })}
-          >
-            Kamba Weddings
-          </Heading>
+          <Box as={RouterLink} to="/" display="flex" alignItems="center">
+            <Image
+              src="/logo.png"
+              alt="Kamba Weddings"
+              height={{ base: "80px", md: "70px" }}
+              objectFit="contain"
+            />
+          </Box>
 
           <Flex display={{ base: "none", md: "flex" }} ml={10}>
             <DesktopNav currentUser={currentUser} navItems={NAV_ITEMS} />

@@ -302,8 +302,6 @@ const GuestExperienceManagement = () => {
         return "red";
       case "pending":
         return "yellow";
-      case "maybe":
-        return "orange";
       default:
         return "gray";
     }
@@ -630,7 +628,6 @@ const GuestExperienceManagement = () => {
                       <option value="attending">Confirmed</option>
                       <option value="pending">Pending</option>
                       <option value="declined">Declined</option>
-                      <option value="maybe">Maybe</option>
                     </Select>
                   </HStack>
 
@@ -937,7 +934,7 @@ const GuestExperienceManagement = () => {
                           <HStack justify="space-between">
                             <VStack align="start" spacing={1}>
                               <Text fontWeight="semibold">
-                                {wedding.title ||
+                                {wedding.couple ||
                                   wedding.partnerNames ||
                                   `Wedding ${wedding.id.substring(0, 8)}`}
                               </Text>

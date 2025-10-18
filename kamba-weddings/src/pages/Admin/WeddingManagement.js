@@ -129,7 +129,9 @@ const WeddingManagement = () => {
       filtered = filtered.filter(
         (wedding) =>
           wedding.couple?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          wedding.partnerNames?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          wedding.partnerNames
+            ?.toLowerCase()
+            .includes(searchTerm.toLowerCase()) ||
           wedding.title?.toLowerCase().includes(searchTerm.toLowerCase()) ||
           wedding.venue?.toLowerCase().includes(searchTerm.toLowerCase())
       );
@@ -221,7 +223,8 @@ const WeddingManagement = () => {
 
       toast({
         title: "Wedding Deleted",
-        description: "Wedding and all associated data have been permanently removed.",
+        description:
+          "Wedding and all associated data have been permanently removed.",
         status: "success",
         duration: 3000,
         isClosable: true,
@@ -245,7 +248,8 @@ const WeddingManagement = () => {
   const stats = {
     total: weddings.length,
     upcoming: weddings.filter((w) => getWeddingStatus(w) === "upcoming").length,
-    completed: weddings.filter((w) => getWeddingStatus(w) === "completed").length,
+    completed: weddings.filter((w) => getWeddingStatus(w) === "completed")
+      .length,
     planning: weddings.filter((w) => getWeddingStatus(w) === "planning").length,
     activePortals: weddings.filter((w) => w.portalEnabled).length,
     totalGuests: weddings.reduce((sum, w) => sum + (w.guestCount || 0), 0),
@@ -254,10 +258,18 @@ const WeddingManagement = () => {
 
   if (loading) {
     return (
-      <Box minH="100vh" bg={bgColor} display="flex" alignItems="center" justifyContent="center">
+      <Box
+        minH="100vh"
+        bg={bgColor}
+        display="flex"
+        alignItems="center"
+        justifyContent="center"
+      >
         <VStack spacing={4}>
           <Progress isIndeterminate colorScheme="blue" size="lg" w="300px" />
-          <Text fontSize="lg" color="gray.600">Loading wedding data...</Text>
+          <Text fontSize="lg" color="gray.600">
+            Loading wedding data...
+          </Text>
         </VStack>
       </Box>
     );
@@ -280,16 +292,27 @@ const WeddingManagement = () => {
               variant="outline"
               size="sm"
               onClick={() => {
-                const csvContent = "data:text/csv;charset=utf-8," +
+                const csvContent =
+                  "data:text/csv;charset=utf-8," +
                   "Wedding ID,Couple,Partners,Title,Date,Venue,Status\n" +
-                  weddings.map(w =>
-                    `${w.id},"${w.couple || ''}","${w.partnerNames || ''}","${w.title || ''}",${formatDate(w.date)},"${w.venue || ''}",${getWeddingStatus(w)}`
-                  ).join("\n");
+                  weddings
+                    .map(
+                      (w) =>
+                        `${w.id},"${w.couple || ""}","${
+                          w.partnerNames || ""
+                        }","${w.title || ""}",${formatDate(w.date)},"${
+                          w.venue || ""
+                        }",${getWeddingStatus(w)}`
+                    )
+                    .join("\n");
 
                 const encodedUri = encodeURI(csvContent);
                 const link = document.createElement("a");
                 link.setAttribute("href", encodedUri);
-                link.setAttribute("download", `weddings-export-${new Date().toISOString().slice(0, 10)}.csv`);
+                link.setAttribute(
+                  "download",
+                  `weddings-export-${new Date().toISOString().slice(0, 10)}.csv`
+                );
                 document.body.appendChild(link);
                 link.click();
                 document.body.removeChild(link);
@@ -332,7 +355,9 @@ const WeddingManagement = () => {
               <CardBody p={4}>
                 <Stat>
                   <StatLabel fontSize="sm">Active Portals</StatLabel>
-                  <StatNumber color="orange.600">{stats.activePortals}</StatNumber>
+                  <StatNumber color="orange.600">
+                    {stats.activePortals}
+                  </StatNumber>
                   <StatHelpText>Guest access enabled</StatHelpText>
                 </Stat>
               </CardBody>
@@ -394,7 +419,7 @@ const WeddingManagement = () => {
           </Card>
 
           {/* Weddings Table */}
-          <Card bg={cardBg}>
+          <Card bg={cardBg} minH="50vh">
             <CardHeader>
               <Heading size="md">All Weddings</Heading>
             </CardHeader>
@@ -420,7 +445,10 @@ const WeddingManagement = () => {
                           <Td>
                             <VStack align="start" spacing={0}>
                               <Text fontWeight="600" fontSize="sm">
-                                {wedding.couple || wedding.partnerNames || wedding.title || "Unnamed Wedding"}
+                                {wedding.couple ||
+                                  wedding.partnerNames ||
+                                  wedding.title ||
+                                  "Unnamed Wedding"}
                               </Text>
                               <Text fontSize="xs" color="gray.500">
                                 ID: {wedding.id.slice(0, 8)}...
@@ -428,14 +456,20 @@ const WeddingManagement = () => {
                             </VStack>
                           </Td>
                           <Td>
-                            <Text fontSize="sm">{formatDate(wedding.date)}</Text>
+                            <Text fontSize="sm">
+                              {formatDate(wedding.date)}
+                            </Text>
                           </Td>
                           <Td>
-                            <Text fontSize="sm">{wedding.venue || "Not specified"}</Text>
+                            <Text fontSize="sm">
+                              {wedding.venue || "Not specified"}
+                            </Text>
                           </Td>
                           <Td>
                             <Badge
-                              colorScheme={getStatusBadge(getWeddingStatus(wedding))}
+                              colorScheme={getStatusBadge(
+                                getWeddingStatus(wedding)
+                              )}
                               size="sm"
                             >
                               {getWeddingStatus(wedding)}
@@ -444,7 +478,9 @@ const WeddingManagement = () => {
                           <Td>
                             <VStack align="start" spacing={1}>
                               <Badge
-                                colorScheme={wedding.portalEnabled ? "green" : "red"}
+                                colorScheme={
+                                  wedding.portalEnabled ? "green" : "red"
+                                }
                                 size="sm"
                               >
                                 {wedding.portalEnabled ? "Active" : "Disabled"}
@@ -452,7 +488,10 @@ const WeddingManagement = () => {
                               <HStack spacing={1}>
                                 {wedding.allowPhotoUploads && (
                                   <Tooltip label="Photo uploads enabled">
-                                    <CheckCircleIcon color="green.500" boxSize={3} />
+                                    <CheckCircleIcon
+                                      color="green.500"
+                                      boxSize={3}
+                                    />
                                   </Tooltip>
                                 )}
                                 {wedding.allowPhotoViewing && (
@@ -462,7 +501,9 @@ const WeddingManagement = () => {
                                 )}
                                 {wedding.guestCodeRequired && (
                                   <Tooltip label="Access code required">
-                                    <Text fontSize="xs" color="orange.500">🔒</Text>
+                                    <Text fontSize="xs" color="orange.500">
+                                      🔒
+                                    </Text>
                                   </Tooltip>
                                 )}
                               </HStack>
@@ -481,7 +522,8 @@ const WeddingManagement = () => {
                               </Text>
                               <HStack spacing={1}>
                                 <Text fontSize="xs" color="gray.500">
-                                  {wedding.completedTasks || 0}/{wedding.totalTasks || 0} tasks
+                                  {wedding.completedTasks || 0}/
+                                  {wedding.totalTasks || 0} tasks
                                 </Text>
                               </HStack>
                             </VStack>
@@ -503,7 +545,12 @@ const WeddingManagement = () => {
                               <MenuList>
                                 <MenuItem
                                   icon={<ViewIcon />}
-                                  onClick={() => window.open(`/portal/${wedding.id}`, '_blank')}
+                                  onClick={() =>
+                                    window.open(
+                                      `/portal/${wedding.id}`,
+                                      "_blank"
+                                    )
+                                  }
                                 >
                                   View Portal
                                 </MenuItem>
@@ -518,7 +565,12 @@ const WeddingManagement = () => {
                                 </MenuItem>
                                 <MenuItem
                                   icon={<ExternalLinkIcon />}
-                                  onClick={() => window.open(`/planning/dashboard?wedding=${wedding.id}`, '_blank')}
+                                  onClick={() =>
+                                    window.open(
+                                      `/planning/dashboard?wedding=${wedding.id}`,
+                                      "_blank"
+                                    )
+                                  }
                                 >
                                   Planning Dashboard
                                 </MenuItem>
@@ -527,7 +579,8 @@ const WeddingManagement = () => {
                                   onClick={() => {
                                     toast({
                                       title: "Feature Coming Soon",
-                                      description: "Guest management for this wedding",
+                                      description:
+                                        "Guest management for this wedding",
                                       status: "info",
                                       duration: 2000,
                                       isClosable: true,
@@ -541,7 +594,8 @@ const WeddingManagement = () => {
                                   onClick={() => {
                                     toast({
                                       title: "Feature Coming Soon",
-                                      description: "Wedding timeline and schedule",
+                                      description:
+                                        "Wedding timeline and schedule",
                                       status: "info",
                                       duration: 2000,
                                       isClosable: true,
@@ -599,13 +653,18 @@ const WeddingManagement = () => {
                   <FormControl>
                     <FormLabel fontWeight="600">Wedding Details</FormLabel>
                     <Text fontSize="sm" color="gray.600" mb={2}>
-                      {selectedWedding.couple || selectedWedding.partnerNames || selectedWedding.title || "Unnamed Wedding"}
+                      {selectedWedding.couple ||
+                        selectedWedding.partnerNames ||
+                        selectedWedding.title ||
+                        "Unnamed Wedding"}
                     </Text>
                   </FormControl>
 
                   <FormControl>
                     <HStack justify="space-between">
-                      <FormLabel htmlFor="portal-enabled">Guest Portal</FormLabel>
+                      <FormLabel htmlFor="portal-enabled">
+                        Guest Portal
+                      </FormLabel>
                       <Switch
                         id="portal-enabled"
                         isChecked={selectedWedding.portalEnabled}
@@ -624,7 +683,9 @@ const WeddingManagement = () => {
 
                   <FormControl>
                     <HStack justify="space-between">
-                      <FormLabel htmlFor="guest-code-required">Access Code Required</FormLabel>
+                      <FormLabel htmlFor="guest-code-required">
+                        Access Code Required
+                      </FormLabel>
                       <Switch
                         id="guest-code-required"
                         isChecked={selectedWedding.guestCodeRequired}
@@ -640,7 +701,9 @@ const WeddingManagement = () => {
 
                   <FormControl>
                     <HStack justify="space-between">
-                      <FormLabel htmlFor="allow-uploads">Photo Uploads</FormLabel>
+                      <FormLabel htmlFor="allow-uploads">
+                        Photo Uploads
+                      </FormLabel>
                       <Switch
                         id="allow-uploads"
                         isChecked={selectedWedding.allowPhotoUploads}
@@ -656,7 +719,9 @@ const WeddingManagement = () => {
 
                   <FormControl>
                     <HStack justify="space-between">
-                      <FormLabel htmlFor="allow-viewing">Photo Viewing</FormLabel>
+                      <FormLabel htmlFor="allow-viewing">
+                        Photo Viewing
+                      </FormLabel>
                       <Switch
                         id="allow-viewing"
                         isChecked={selectedWedding.allowPhotoViewing}
@@ -693,7 +758,9 @@ const WeddingManagement = () => {
               </Button>
               <Button
                 colorScheme="blue"
-                onClick={() => handleUpdateWedding(selectedWedding.id, selectedWedding)}
+                onClick={() =>
+                  handleUpdateWedding(selectedWedding.id, selectedWedding)
+                }
               >
                 Save Changes
               </Button>
@@ -719,7 +786,9 @@ const WeddingManagement = () => {
                     <HStack>
                       <WarningIcon color="red.500" />
                       <Text fontSize="sm" color="red.700">
-                        This action cannot be undone. All associated data including guests, photos, tasks, and invitations will be permanently deleted.
+                        This action cannot be undone. All associated data
+                        including guests, photos, tasks, and invitations will be
+                        permanently deleted.
                       </Text>
                     </HStack>
                   </Box>
@@ -727,11 +796,7 @@ const WeddingManagement = () => {
               </AlertDialogBody>
               <AlertDialogFooter>
                 <Button onClick={onDeleteClose}>Cancel</Button>
-                <Button
-                  colorScheme="red"
-                  onClick={handleDeleteWedding}
-                  ml={3}
-                >
+                <Button colorScheme="red" onClick={handleDeleteWedding} ml={3}>
                   Delete
                 </Button>
               </AlertDialogFooter>

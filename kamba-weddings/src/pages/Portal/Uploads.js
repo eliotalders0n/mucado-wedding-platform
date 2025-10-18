@@ -33,7 +33,8 @@ import {
   uploadBytesResumable,
   getDownloadURL,
 } from "firebase/storage";
-import { getFirestore, doc, getDoc } from "firebase/firestore";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "../../firebase/config";
 import { useGuestAuth } from "../../contexts/GuestAuthContext";
 import { addPhoto } from "../../firebase/firestore";
 import {
@@ -60,7 +61,6 @@ export default function Uploads() {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const fileInputRef = useRef();
   const cameraInputRef = useRef();
-  const db = getFirestore();
 
   useEffect(() => {
     const loadWeddingSettings = async () => {

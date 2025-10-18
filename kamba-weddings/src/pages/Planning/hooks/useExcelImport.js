@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { useToast } from "@chakra-ui/react";
 
-export function useExcelImport(addGuestToFirestore) {
+export function useExcelImport(addGuestToFirestore, updateGuestInFirestore, existingGuests = []) {
   const [isImporting, setIsImporting] = useState(false);
   const [importPreview, setImportPreview] = useState([]);
   const [showPreview, setShowPreview] = useState(false);
+  const [duplicateHandling, setDuplicateHandling] = useState("skip"); // "skip" or "overwrite"
+  const [duplicates, setDuplicates] = useState([]);
+  const [importProgress, setImportProgress] = useState({ current: 0, total: 0 });
   const toast = useToast();
 
   // Excel template structure
@@ -81,7 +84,7 @@ export function useExcelImport(addGuestToFirestore) {
     // Add additional instructions as comments
     csvContent += "\n# INSTRUCTIONS:\n";
     csvContent += "# - Fill in guest details in the rows above\n";
-    csvContent += "# - rsvpStatus: pending, attending, declined, maybe\n";
+    csvContent += "# - rsvpStatus: pending, attending, declined\n";
     csvContent += "# - guestType: adult, child, infant\n";
     csvContent += "# - plusOne: TRUE or FALSE\n";
     csvContent += "# - dietaryRestrictions: none, vegetarian, vegan, gluten-free, halal, kosher, other\n";
@@ -107,6 +110,40 @@ export function useExcelImport(addGuestToFirestore) {
     });
   };
 
+  // Proper CSV parser that handles quoted fields with commas
+  const parseCSVLine = (line) => {
+    const values = [];
+    let current = '';
+    let inQuotes = false;
+
+    for (let i = 0; i < line.length; i++) {
+      const char = line[i];
+      const nextChar = line[i + 1];
+
+      if (char === '"') {
+        if (inQuotes && nextChar === '"') {
+          // Escaped quote
+          current += '"';
+          i++; // Skip next quote
+        } else {
+          // Toggle quote state
+          inQuotes = !inQuotes;
+        }
+      } else if (char === ',' && !inQuotes) {
+        // Field separator
+        values.push(current.trim());
+        current = '';
+      } else {
+        current += char;
+      }
+    }
+
+    // Add the last field
+    values.push(current.trim());
+
+    return values;
+  };
+
   // Parse CSV/Excel file
   const parseCSV = (text) => {
     const lines = text.split("\n").filter(line => line.trim() && !line.startsWith("#"));
@@ -114,7 +151,7 @@ export function useExcelImport(addGuestToFirestore) {
       throw new Error("File must contain headers and at least one data row");
     }
 
-    const headers = lines[0].split(",").map(h => h.trim().replace(/"/g, ""));
+    const headers = parseCSVLine(lines[0]).map(h => h.replace(/"/g, ""));
     const requiredHeaders = ["name", "email", "phone"];
 
     const missingHeaders = requiredHeaders.filter(h => !headers.includes(h));
@@ -124,7 +161,7 @@ export function useExcelImport(addGuestToFirestore) {
 
     const guests = [];
     for (let i = 1; i < lines.length; i++) {
-      const values = lines[i].split(",").map(v => v.trim().replace(/"/g, ""));
+      const values = parseCSVLine(lines[i]).map(v => v.replace(/^"|"$/g, "")); // Remove surrounding quotes
       const guest = {};
 
       headers.forEach((header, index) => {
@@ -137,21 +174,21 @@ export function useExcelImport(addGuestToFirestore) {
         email: guest.email || "",
         phone: guest.phone || "",
         address: guest.address || "",
-        rsvpStatus: ["pending", "attending", "declined", "maybe"].includes(guest.rsvpStatus)
-          ? guest.rsvpStatus : "pending",
-        guestType: ["adult", "child", "infant"].includes(guest.guestType)
-          ? guest.guestType : "adult",
-        plusOne: guest.plusOne === "TRUE" || guest.plusOne === "true" || guest.plusOne === "1",
+        rsvpStatus: ["pending", "attending", "declined"].includes(guest.rsvpStatus?.toLowerCase())
+          ? guest.rsvpStatus.toLowerCase() : "pending",
+        guestType: ["adult", "child", "infant"].includes(guest.guestType?.toLowerCase())
+          ? guest.guestType.toLowerCase() : "adult",
+        plusOne: guest.plusOne === "TRUE" || guest.plusOne === "True" || guest.plusOne === "true" || guest.plusOne === "1",
         plusOneDetails: {
           name: guest.plusOneName || "",
           email: guest.plusOneEmail || "",
           phone: guest.plusOnePhone || "",
-          dietaryRestrictions: ["none", "vegetarian", "vegan", "gluten-free", "halal", "kosher", "other"].includes(guest.plusOneDiet)
-            ? guest.plusOneDiet : "none",
+          dietaryRestrictions: ["none", "vegetarian", "vegan", "gluten-free", "halal", "kosher", "other"].includes(guest.plusOneDiet?.toLowerCase())
+            ? guest.plusOneDiet.toLowerCase() : "none",
           notes: guest.plusOneNotes || "",
         },
-        dietaryRestrictions: ["none", "vegetarian", "vegan", "gluten-free", "halal", "kosher", "other"].includes(guest.dietaryRestrictions)
-          ? guest.dietaryRestrictions : "none",
+        dietaryRestrictions: ["none", "vegetarian", "vegan", "gluten-free", "halal", "kosher", "other"].includes(guest.dietaryRestrictions?.toLowerCase())
+          ? guest.dietaryRestrictions.toLowerCase() : "none",
         notes: guest.notes || "",
         invitedDate: new Date().toISOString().split("T")[0],
         rsvpDate: "",
@@ -165,6 +202,37 @@ export function useExcelImport(addGuestToFirestore) {
     }
 
     return guests;
+  };
+
+  // Detect duplicates by phone number
+  const detectDuplicates = (parsedGuests) => {
+    const duplicateList = [];
+    const guestsWithDuplicateInfo = parsedGuests.map((guest) => {
+      // Find existing guest by phone number
+      const existingGuest = existingGuests.find(
+        (eg) => eg.phone && guest.phone &&
+        eg.phone.replace(/\s+/g, '') === guest.phone.replace(/\s+/g, '')
+      );
+
+      if (existingGuest) {
+        duplicateList.push({
+          imported: guest,
+          existing: existingGuest,
+        });
+        return {
+          ...guest,
+          isDuplicate: true,
+          existingGuestId: existingGuest.id,
+        };
+      }
+
+      return {
+        ...guest,
+        isDuplicate: false,
+      };
+    });
+
+    return { guestsWithDuplicateInfo, duplicateList };
   };
 
   // Handle file upload
@@ -181,14 +249,21 @@ export function useExcelImport(addGuestToFirestore) {
           throw new Error("No valid guest data found in file");
         }
 
-        setImportPreview(parsedGuests);
+        // Detect duplicates
+        const { guestsWithDuplicateInfo, duplicateList } = detectDuplicates(parsedGuests);
+
+        setImportPreview(guestsWithDuplicateInfo);
+        setDuplicates(duplicateList);
         setShowPreview(true);
+
+        const duplicateCount = duplicateList.length;
+        const newCount = parsedGuests.length - duplicateCount;
 
         toast({
           title: "File parsed successfully",
-          description: `Found ${parsedGuests.length} guests. Review and confirm import.`,
-          status: "success",
-          duration: 3000,
+          description: `Found ${parsedGuests.length} guests (${newCount} new, ${duplicateCount} duplicates). Review and confirm import.`,
+          status: duplicateCount > 0 ? "info" : "success",
+          duration: 4000,
           isClosable: true,
         });
 
@@ -221,33 +296,62 @@ export function useExcelImport(addGuestToFirestore) {
     if (importPreview.length === 0) return;
 
     setIsImporting(true);
-    let successCount = 0;
+    setImportProgress({ current: 0, total: importPreview.length });
+
+    let addedCount = 0;
+    let updatedCount = 0;
+    let skippedCount = 0;
     let errorCount = 0;
 
     try {
-      for (const guest of importPreview) {
+      for (let i = 0; i < importPreview.length; i++) {
+        const guest = importPreview[i];
         try {
-          await addGuestToFirestore(guest);
-          successCount++;
+          if (guest.isDuplicate) {
+            if (duplicateHandling === "overwrite") {
+              // Update existing guest
+              const { isDuplicate, existingGuestId, ...guestData } = guest;
+              await updateGuestInFirestore(existingGuestId, guestData);
+              updatedCount++;
+            } else {
+              // Skip duplicate
+              skippedCount++;
+            }
+          } else {
+            // Add new guest
+            const { isDuplicate, ...guestData } = guest;
+            await addGuestToFirestore(guestData);
+            addedCount++;
+          }
         } catch (error) {
           console.error(`Error importing ${guest.name}:`, error);
           errorCount++;
         }
+
+        // Update progress
+        setImportProgress({ current: i + 1, total: importPreview.length });
       }
+
+      // Build success message
+      let description = [];
+      if (addedCount > 0) description.push(`${addedCount} added`);
+      if (updatedCount > 0) description.push(`${updatedCount} updated`);
+      if (skippedCount > 0) description.push(`${skippedCount} skipped`);
+      if (errorCount > 0) description.push(`${errorCount} failed`);
 
       toast({
         title: "Import completed",
-        description: `${successCount} guests imported successfully${
-          errorCount > 0 ? `, ${errorCount} failed` : ""
-        }`,
-        status: successCount > 0 ? "success" : "error",
+        description: description.join(", "),
+        status: errorCount === importPreview.length ? "error" : "success",
         duration: 5000,
         isClosable: true,
       });
 
       // Clear preview
       setImportPreview([]);
+      setDuplicates([]);
       setShowPreview(false);
+      setImportProgress({ current: 0, total: 0 });
 
     } catch (error) {
       toast({
@@ -257,6 +361,7 @@ export function useExcelImport(addGuestToFirestore) {
         duration: 5000,
         isClosable: true,
       });
+      setImportProgress({ current: 0, total: 0 });
     } finally {
       setIsImporting(false);
     }
@@ -265,6 +370,7 @@ export function useExcelImport(addGuestToFirestore) {
   // Cancel import
   const cancelImport = () => {
     setImportPreview([]);
+    setDuplicates([]);
     setShowPreview(false);
   };
 
@@ -272,6 +378,10 @@ export function useExcelImport(addGuestToFirestore) {
     isImporting,
     importPreview,
     showPreview,
+    duplicateHandling,
+    setDuplicateHandling,
+    duplicates,
+    importProgress,
     downloadExcelTemplate,
     handleFileUpload,
     confirmImport,

@@ -13,6 +13,7 @@ import {
   useColorModeValue,
   Alert,
   AlertIcon,
+  useToast,
 } from '@chakra-ui/react';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
@@ -25,20 +26,52 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
+  const toast = useToast();
 
   async function handleSubmit(e) {
     e.preventDefault();
 
+    // Validation
+    if (!email.trim() || !password.trim()) {
+      return setError('Please provide both email and password');
+    }
+
     try {
       setError('');
       setLoading(true);
+
       await login(email, password);
+
+      toast({
+        title: 'Welcome back!',
+        description: 'Successfully signed in',
+        status: 'success',
+        duration: 2000,
+        isClosable: true,
+      });
+
+      // Navigate to planning dashboard
       navigate('/planning');
     } catch (error) {
-      setError('Failed to sign in. Please check your credentials.');
-    }
+      console.error('Login error:', error);
 
-    setLoading(false);
+      // Handle specific Firebase errors
+      if (error.code === 'auth/user-not-found') {
+        setError('No account found with this email. Please sign up first.');
+      } else if (error.code === 'auth/wrong-password') {
+        setError('Incorrect password. Please try again.');
+      } else if (error.code === 'auth/invalid-email') {
+        setError('Invalid email address.');
+      } else if (error.code === 'auth/user-disabled') {
+        setError('This account has been disabled. Please contact support.');
+      } else if (error.code === 'auth/too-many-requests') {
+        setError('Too many failed attempts. Please try again later.');
+      } else {
+        setError('Failed to sign in. Please check your credentials.');
+      }
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

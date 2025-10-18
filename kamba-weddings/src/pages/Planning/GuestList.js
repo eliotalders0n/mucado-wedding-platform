@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   Box,
   Container,
@@ -21,7 +21,7 @@ import {
   Flex,
   Stack,
   Badge,
-  useToast,
+  Progress,
 } from "@chakra-ui/react";
 import {
   AddIcon,
@@ -29,6 +29,7 @@ import {
   AttachmentIcon,
   ChatIcon,
   DownloadIcon,
+  EmailIcon,
 } from "@chakra-ui/icons";
 
 // Import new components
@@ -45,13 +46,15 @@ import { useInvitationSender } from "./hooks/useInvitationSender";
 import { useBulkInvitations } from "./hooks/useBulkInvitations";
 import { useExcelImport } from "./hooks/useExcelImport";
 
-const rsvpStatuses = ["pending", "attending", "declined", "maybe"];
+const rsvpStatuses = ["pending", "attending", "declined"];
 
 export default function GuestList() {
   const [filterStatus, setFilterStatus] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [editingGuest, setEditingGuest] = useState(null);
   const [selectedInvitation, setSelectedInvitation] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 20;
   const fileInputRef = useRef(null);
 
   const { isOpen, onOpen, onClose } = useDisclosure();
@@ -86,12 +89,15 @@ export default function GuestList() {
   const {
     selectedGuests,
     isBulkSending,
+    isBulkCreating,
+    bulkProgress,
     toggleGuestSelection,
     selectAllGuests,
     clearSelection,
     isAllSelected,
     isSomeSelected,
     sendBulkSMS,
+    createBulkInvitations,
   } = useBulkInvitations(guests, createGuestInvitation, markInvitationSent);
 
   // Excel import functionality
@@ -99,11 +105,15 @@ export default function GuestList() {
     isImporting,
     importPreview,
     showPreview,
+    duplicateHandling,
+    setDuplicateHandling,
+    duplicates,
+    importProgress,
     downloadExcelTemplate,
     handleFileUpload,
     confirmImport,
     cancelImport,
-  } = useExcelImport(addGuestToFirestore);
+  } = useExcelImport(addGuestToFirestore, updateGuestInFirestore, guests);
 
   // Filter guests based on search and status
   const filteredGuests = guests.filter((guest) => {
@@ -115,6 +125,36 @@ export default function GuestList() {
       guest.email.toLowerCase().includes(searchTerm.toLowerCase());
     return matchesFilter && matchesSearch;
   });
+
+  // Pagination calculations
+  const totalPages = Math.ceil(filteredGuests.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedGuests = filteredGuests.slice(startIndex, endIndex);
+
+  // Reset to page 1 when search or filter changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchTerm, filterStatus]);
+
+  // Pagination handlers
+  const handlePageChange = (newPage) => {
+    setCurrentPage(newPage);
+    // Scroll to top of guest list
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handlePreviousPage = () => {
+    if (currentPage > 1) {
+      handlePageChange(currentPage - 1);
+    }
+  };
+
+  const handleNextPage = () => {
+    if (currentPage < totalPages) {
+      handlePageChange(currentPage + 1);
+    }
+  };
 
   // Guest form handlers
   const handleAddGuest = async (guestData) => {
@@ -288,35 +328,70 @@ export default function GuestList() {
             <VStack spacing={4} align="stretch">
               {/* Bulk Actions - Show when guests are selected */}
               {selectedGuests.length > 0 && (
-                <HStack
-                  wrap="wrap"
-                  justify="space-between"
-                  p={3}
-                  bg="blue.50"
-                  rounded="md"
-                  border="1px solid"
-                  borderColor="blue.200"
-                >
-                  <Badge colorScheme="blue" fontSize="sm" px={2} py={1}>
-                    {selectedGuests.length} selected
-                  </Badge>
-                  <HStack spacing={2}>
-                    <Button
-                      leftIcon={<ChatIcon />}
-                      colorScheme="blue"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => sendBulkSMS(invitations)}
-                      isLoading={isBulkSending}
-                      loadingText="Sending..."
-                    >
-                      Bulk SMS
-                    </Button>
-                    <Button variant="ghost" size="sm" onClick={clearSelection}>
-                      Clear
-                    </Button>
+                <VStack spacing={3} align="stretch">
+                  <HStack
+                    wrap="wrap"
+                    justify="space-between"
+                    p={3}
+                    bg="blue.50"
+                    rounded="md"
+                    border="1px solid"
+                    borderColor="blue.200"
+                  >
+                    <Badge colorScheme="blue" fontSize="sm" px={2} py={1}>
+                      {selectedGuests.length} selected
+                    </Badge>
+                    <HStack spacing={2} wrap="wrap">
+                      <Button
+                        leftIcon={<EmailIcon />}
+                        colorScheme="gold"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => createBulkInvitations(invitations)}
+                        isLoading={isBulkCreating}
+                        loadingText={bulkProgress.total > 0 ? `${bulkProgress.current}/${bulkProgress.total}` : "Creating..."}
+                      >
+                        Create Invitations
+                      </Button>
+                      <Button
+                        leftIcon={<ChatIcon />}
+                        colorScheme="blue"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => sendBulkSMS(invitations)}
+                        isLoading={isBulkSending}
+                        loadingText="Sending..."
+                      >
+                        Bulk SMS
+                      </Button>
+                      <Button variant="ghost" size="sm" onClick={clearSelection}>
+                        Clear
+                      </Button>
+                    </HStack>
                   </HStack>
-                </HStack>
+
+                  {/* Progress Bar for Bulk Create */}
+                  {isBulkCreating && bulkProgress.total > 0 && (
+                    <Box p={3} bg="gray.50" rounded="md">
+                      <HStack justify="space-between" mb={2}>
+                        <Text fontSize="sm" fontWeight="medium">
+                          Creating invitations...
+                        </Text>
+                        <Text fontSize="sm" color="gray.600">
+                          {bulkProgress.current} / {bulkProgress.total}
+                        </Text>
+                      </HStack>
+                      <Progress
+                        value={(bulkProgress.current / bulkProgress.total) * 100}
+                        size="md"
+                        colorScheme="gold"
+                        hasStripe
+                        isAnimated
+                        borderRadius="md"
+                      />
+                    </Box>
+                  )}
+                </VStack>
               )}
 
               {/* Search and Filter */}
@@ -345,12 +420,17 @@ export default function GuestList() {
         {/* Guest List */}
         <Card>
           <CardHeader>
-            <Heading size="md">Guest Details</Heading>
+            <HStack justify="space-between" align="center">
+              <Heading size="md">Guest Details</Heading>
+              <Text fontSize="sm" color="gray.600">
+                Showing {startIndex + 1}-{Math.min(endIndex, filteredGuests.length)} of {filteredGuests.length}
+              </Text>
+            </HStack>
           </CardHeader>
           <CardBody>
             {isDesktop ? (
               <GuestTable
-                guests={filteredGuests}
+                guests={paginatedGuests}
                 getGuestInvitation={getGuestInvitation}
                 onEditGuest={handleEditGuest}
                 onDeleteGuest={deleteGuestFromFirestore}
@@ -369,7 +449,7 @@ export default function GuestList() {
               />
             ) : (
               <VStack spacing={4} align="stretch">
-                {filteredGuests.map((guest) => (
+                {paginatedGuests.map((guest) => (
                   <GuestCard
                     key={guest.id}
                     guest={guest}
@@ -388,6 +468,71 @@ export default function GuestList() {
                   />
                 ))}
               </VStack>
+            )}
+
+            {/* Pagination */}
+            {totalPages > 1 && (
+              <HStack justify="space-between" align="center" mt={6} pt={6} borderTop="1px solid" borderColor="gray.200">
+                <Button
+                  onClick={handlePreviousPage}
+                  isDisabled={currentPage === 1}
+                  size="sm"
+                  variant="outline"
+                  colorScheme="gold"
+                >
+                  Previous
+                </Button>
+
+                <HStack spacing={2}>
+                  {/* Show page numbers */}
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => {
+                    // Show first page, last page, current page, and pages around current
+                    const showPage =
+                      page === 1 ||
+                      page === totalPages ||
+                      (page >= currentPage - 1 && page <= currentPage + 1);
+
+                    // Show ellipsis
+                    const showEllipsisBefore = page === currentPage - 2 && currentPage > 3;
+                    const showEllipsisAfter = page === currentPage + 2 && currentPage < totalPages - 2;
+
+                    if (!showPage && !showEllipsisBefore && !showEllipsisAfter) {
+                      return null;
+                    }
+
+                    if (showEllipsisBefore || showEllipsisAfter) {
+                      return (
+                        <Text key={`ellipsis-${page}`} px={2} color="gray.500">
+                          ...
+                        </Text>
+                      );
+                    }
+
+                    return (
+                      <Button
+                        key={page}
+                        onClick={() => handlePageChange(page)}
+                        size="sm"
+                        variant={currentPage === page ? "solid" : "outline"}
+                        colorScheme="gold"
+                        minW="40px"
+                      >
+                        {page}
+                      </Button>
+                    );
+                  })}
+                </HStack>
+
+                <Button
+                  onClick={handleNextPage}
+                  isDisabled={currentPage === totalPages}
+                  size="sm"
+                  variant="outline"
+                  colorScheme="gold"
+                >
+                  Next
+                </Button>
+              </HStack>
             )}
           </CardBody>
         </Card>
@@ -417,6 +562,10 @@ export default function GuestList() {
           onClose={handleImportCancel}
           importPreview={importPreview}
           isImporting={isImporting}
+          importProgress={importProgress}
+          duplicateHandling={duplicateHandling}
+          setDuplicateHandling={setDuplicateHandling}
+          duplicates={duplicates}
           onConfirmImport={handleImportConfirm}
           onCancelImport={handleImportCancel}
         />

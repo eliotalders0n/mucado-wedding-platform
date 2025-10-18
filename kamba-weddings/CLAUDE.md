@@ -56,6 +56,93 @@ firebase init
 firebase login
 ```
 
+## Git & GitHub Workflow
+
+### ⚠️ IMPORTANT: Pre-Push Checklist
+
+**ALWAYS update CHANGELOG.md before pushing to GitHub!**
+
+#### Step-by-Step Push Process:
+
+1. **Update CHANGELOG.md**
+   ```bash
+   # Open CHANGELOG.md and add your changes under the appropriate section
+   # Follow the existing format with date, version, and categorized changes
+   ```
+
+2. **Stage All Changes**
+   ```bash
+   git add .
+   ```
+
+3. **Commit with Descriptive Message**
+   ```bash
+   git commit -m "Your descriptive commit message
+
+   🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+   Co-Authored-By: Claude <noreply@anthropic.com>"
+   ```
+
+4. **Push to Remote**
+   ```bash
+   git push
+   ```
+
+### CHANGELOG.md Format
+
+Follow this structure when adding entries:
+
+```markdown
+## [Date] - YYYY-MM-DD
+
+### Added
+- New feature or functionality
+- New component or page
+
+### Changed
+- Modified existing feature
+- Updated configuration or settings
+
+### Fixed
+- Bug fixes
+- Security patches
+- Permission issues
+
+### Removed
+- Deprecated features
+- Unused code
+
+### Security
+- Security-related changes
+- Permission updates
+- Authentication improvements
+```
+
+### Example CHANGELOG Entry:
+
+```markdown
+## 2025-10-16
+
+### Added
+- Real-time permission updates in RBACContext
+- Invitation management permissions to RBAC system
+- Timeline management permissions to role definitions
+
+### Changed
+- RBACContext now uses Firestore listeners instead of one-time fetches
+- Permission changes by super admins now take effect immediately
+
+### Fixed
+- Guest portal permission errors for timeline access
+- Public invitation viewing without authentication
+
+### Security
+- Added Firestore rules for invitations subcollection
+- Added Firestore rules for timeline subcollection
+- Comprehensive RBAC audit and alignment with Firestore rules
+```
+
 ## Project Structure
 
 ```

@@ -21,8 +21,16 @@ import {
 } from "@chakra-ui/react";
 
 const rsvpStatuses = ["pending", "attending", "declined"];
- 
- 
+const guestTypes = ["adult"];
+const dietaryRestrictions = [
+  "none",
+  "vegetarian",
+  "vegan",
+  "gluten-free",
+  "halal",
+  "kosher",
+  "other",
+];
 
 export default function GuestForm({
   isOpen,

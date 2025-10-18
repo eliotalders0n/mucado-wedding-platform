@@ -20,13 +20,53 @@ export function WeddingProvider({ children }) {
   const { currentUser } = useAuth();
 
   useEffect(() => {
-    if (currentUser) {
-      loadUserWeddings();
-    } else {
-      setCurrentWedding(null);
-      setUserWeddings([]);
-      setLoading(false);
-    }
+    let mounted = true;
+
+    const loadData = async () => {
+      if (currentUser && mounted) {
+        try {
+          setLoading(true);
+          const weddings = await getUserWeddings(currentUser.uid);
+
+          if (!mounted) return; // Component unmounted, don't update state
+
+          setUserWeddings(weddings);
+
+          // Only set current wedding if user has weddings, don't auto-create
+          if (weddings.length > 0) {
+            // Set the most recently updated wedding as current
+            const sortedWeddings = weddings.sort((a, b) =>
+              new Date(b.updatedAt?.toDate?.() || b.updatedAt || 0) -
+              new Date(a.updatedAt?.toDate?.() || a.updatedAt || 0)
+            );
+            setCurrentWedding(sortedWeddings[0]);
+          } else {
+            // User has no weddings - they need to create one manually
+            setCurrentWedding(null);
+          }
+        } catch (error) {
+          console.error('Error loading weddings:', error);
+          if (mounted) {
+            setCurrentWedding(null);
+            setUserWeddings([]);
+          }
+        } finally {
+          if (mounted) {
+            setLoading(false);
+          }
+        }
+      } else if (!currentUser && mounted) {
+        setCurrentWedding(null);
+        setUserWeddings([]);
+        setLoading(false);
+      }
+    };
+
+    loadData();
+
+    return () => {
+      mounted = false;
+    };
   }, [currentUser]);
 
   const loadUserWeddings = async () => {

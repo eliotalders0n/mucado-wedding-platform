@@ -7,6 +7,7 @@ import {
   Flex,
   Tag,
   useColorModeValue,
+  Image,
 } from "@chakra-ui/react";
 
 export default function Footer() {
@@ -22,22 +23,19 @@ export default function Footer() {
         >
           <Stack spacing={6}>
             <Box>
-              <Text
-                fontFamily={"heading"}
-                fontSize={"lg"}
-                fontWeight={"bold"}
-                color={"brand.500"}
-              >
-                Kamba Weddings
-              </Text>
-              <Text fontSize={"sm"} color={"gold.500"}>
-                Designs that speak
-              </Text>
+              <Image
+                src="/logo.png"
+                alt="Kamba Weddings"
+                height="160px"
+                borderRadius={"full"}
+                objectFit="contain"
+                mb={1}
+              />
             </Box>
-            <Text fontSize={"sm"}>
+            {/* <Text fontSize={"sm"}>
               Creating the premier digital-first wedding experience in Zambia,
               combining expert bridal styling with cutting-edge technology.
-            </Text>
+            </Text> */}
           </Stack>
           <Stack align={"flex-start"}>
             <Text fontWeight={"500"}>Services</Text>

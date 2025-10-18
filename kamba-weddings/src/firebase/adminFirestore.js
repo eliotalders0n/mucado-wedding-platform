@@ -8,6 +8,7 @@ import {
   onSnapshot,
   doc,
   getDoc,
+  setDoc,
   updateDoc,
   deleteDoc,
   addDoc,
@@ -42,6 +43,21 @@ export const getActiveWeddingsCount = async () => {
     return snapshot.data().count;
   } catch (error) {
     console.error('Error getting active weddings count:', error);
+    return 0;
+  }
+};
+
+// Get completed weddings count
+export const getCompletedWeddingsCount = async () => {
+  try {
+    const q = query(
+      collection(db, 'weddings'),
+      where('status', '==', 'completed')
+    );
+    const snapshot = await getCountFromServer(q);
+    return snapshot.data().count;
+  } catch (error) {
+    console.error('Error getting completed weddings count:', error);
     return 0;
   }
 };
@@ -551,6 +567,81 @@ export const getMonthlyRevenue = async () => {
   }
 };
 
+// Calculate revenue growth percentage from historical data
+export const calculateRevenueGrowth = async () => {
+  try {
+    const currentMonth = new Date();
+    currentMonth.setDate(1);
+    currentMonth.setHours(0, 0, 0, 0);
+
+    const lastMonth = new Date(currentMonth);
+    lastMonth.setMonth(lastMonth.getMonth() - 1);
+
+    // Get current month revenue
+    const currentMonthQuery = query(
+      collection(db, 'weddings'),
+      where('createdAt', '>=', Timestamp.fromDate(currentMonth))
+    );
+    const currentSnapshot = await getDocs(currentMonthQuery);
+
+    let currentRevenue = 0;
+    currentSnapshot.forEach((doc) => {
+      const data = doc.data();
+      currentRevenue += data.totalBudget ? data.totalBudget * 0.1 : 15000;
+    });
+
+    // Get last month revenue
+    const lastMonthQuery = query(
+      collection(db, 'weddings'),
+      where('createdAt', '>=', Timestamp.fromDate(lastMonth)),
+      where('createdAt', '<', Timestamp.fromDate(currentMonth))
+    );
+    const lastSnapshot = await getDocs(lastMonthQuery);
+
+    let lastRevenue = 0;
+    lastSnapshot.forEach((doc) => {
+      const data = doc.data();
+      lastRevenue += data.totalBudget ? data.totalBudget * 0.1 : 15000;
+    });
+
+    // Calculate growth percentage
+    if (lastRevenue === 0) {
+      return currentRevenue > 0 ? 100 : 0;
+    }
+
+    const growthPercentage = ((currentRevenue - lastRevenue) / lastRevenue) * 100;
+    return Math.round(growthPercentage * 10) / 10; // Round to 1 decimal place
+  } catch (error) {
+    console.error('Error calculating revenue growth:', error);
+    return 0;
+  }
+};
+
+// Get annual revenue from past 12 months
+export const getAnnualRevenue = async () => {
+  try {
+    const oneYearAgo = new Date();
+    oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+
+    const q = query(
+      collection(db, 'weddings'),
+      where('createdAt', '>=', Timestamp.fromDate(oneYearAgo))
+    );
+    const snapshot = await getDocs(q);
+
+    let totalRevenue = 0;
+    snapshot.forEach((doc) => {
+      const data = doc.data();
+      totalRevenue += data.totalBudget ? data.totalBudget * 0.1 : 15000;
+    });
+
+    return totalRevenue;
+  } catch (error) {
+    console.error('Error calculating annual revenue:', error);
+    return 0;
+  }
+};
+
 // Get system health metrics
 export const getSystemHealth = async () => {
   try {
@@ -733,6 +824,44 @@ export const updateVendor = async (vendorId, updates) => {
   } catch (error) {
     console.error('Error updating vendor:', error);
     throw error;
+  }
+};
+
+// Update vendor payment information
+export const updateVendorPaymentInfo = async (vendorId, paymentInfo) => {
+  try {
+    await updateDoc(doc(db, 'vendors', vendorId), {
+      paymentInfo: {
+        ...paymentInfo,
+        updatedAt: serverTimestamp()
+      },
+      updatedAt: serverTimestamp()
+    });
+  } catch (error) {
+    console.error('Error updating vendor payment info:', error);
+    throw error;
+  }
+};
+
+// Get vendor payment history
+export const getVendorPaymentHistory = async (vendorId) => {
+  try {
+    const q = query(
+      collection(db, 'vendor-payouts'),
+      where('vendorId', '==', vendorId),
+      orderBy('createdAt', 'desc')
+    );
+    const querySnapshot = await getDocs(q);
+    return querySnapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data(),
+      createdAt: doc.data().createdAt?.toDate(),
+      processedAt: doc.data().processedAt?.toDate(),
+      dueDate: doc.data().dueDate?.toDate()
+    }));
+  } catch (error) {
+    console.error('Error getting vendor payment history:', error);
+    return [];
   }
 };
 
@@ -1078,8 +1207,11 @@ export const getFinanceStats = async () => {
     const lastMonth = new Date(currentMonth);
     lastMonth.setMonth(lastMonth.getMonth() - 1);
 
-    // Get current month revenue
-    const monthlyRevenueData = await getMonthlyRevenue();
+    // Get current month revenue and growth
+    const [monthlyRevenueData, revenueGrowth] = await Promise.all([
+      getMonthlyRevenue(),
+      calculateRevenueGrowth()
+    ]);
 
     // Get vendor payouts
     const vendorPayoutsQuery = query(
@@ -1125,7 +1257,7 @@ export const getFinanceStats = async () => {
       monthlyRevenue: monthlyRevenueData.amount,
       pendingPayouts,
       totalCommissions,
-      revenueGrowth: 12.5, // Simplified - would calculate from historical data
+      revenueGrowth,
       vendorPayments
     };
   } catch (error) {
@@ -1307,6 +1439,292 @@ export const processVendorPayout = async (payoutId, amount) => {
   }
 };
 
+// Process vendor payout with confirmation details (cash/bank transfer)
+export const confirmVendorPayout = async (payoutId, confirmationData) => {
+  try {
+    const { amount, paymentMethod, notes, receiptUrl, confirmedBy } = confirmationData;
+
+    await updateDoc(doc(db, 'vendor-payouts', payoutId), {
+      status: 'completed',
+      processedAt: serverTimestamp(),
+      processedAmount: amount,
+      paymentMethod: paymentMethod || 'cash',
+      paymentNotes: notes,
+      receiptUrl: receiptUrl || null,
+      confirmedBy,
+      updatedAt: serverTimestamp()
+    });
+
+    // Create transaction record with confirmation details
+    await addDoc(collection(db, 'transactions'), {
+      type: 'vendor_payout',
+      payoutId,
+      amount,
+      paymentMethod: paymentMethod || 'cash',
+      notes,
+      receiptUrl: receiptUrl || null,
+      confirmedBy,
+      status: 'completed',
+      createdAt: serverTimestamp()
+    });
+
+    return { success: true };
+  } catch (error) {
+    console.error('Error confirming vendor payout:', error);
+    throw error;
+  }
+};
+
+// Create vendor payout with payment details
+export const createVendorPayout = async (payoutData) => {
+  try {
+    const docRef = await addDoc(collection(db, 'vendor-payouts'), {
+      ...payoutData,
+      status: 'pending',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+    return docRef.id;
+  } catch (error) {
+    console.error('Error creating vendor payout:', error);
+    throw error;
+  }
+};
+
+// Update payout receipt
+export const updatePayoutReceipt = async (payoutId, receiptUrl, receiptNotes) => {
+  try {
+    await updateDoc(doc(db, 'vendor-payouts', payoutId), {
+      receiptUrl,
+      receiptNotes,
+      receiptUploadedAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+  } catch (error) {
+    console.error('Error updating payout receipt:', error);
+    throw error;
+  }
+};
+
+// Mark payout as processing
+export const markPayoutProcessing = async (payoutId, processingNotes) => {
+  try {
+    await updateDoc(doc(db, 'vendor-payouts', payoutId), {
+      status: 'processing',
+      processingNotes,
+      processingStartedAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+  } catch (error) {
+    console.error('Error marking payout as processing:', error);
+    throw error;
+  }
+};
+
+// BUDGET-BASED PAYOUT FUNCTIONS
+
+// Get all budget items across all weddings with vendor information
+export const getAllBudgetItemsWithVendors = async () => {
+  try {
+    const weddings = await getDocs(collection(db, 'weddings'));
+    const allBudgetItems = [];
+
+    for (const weddingDoc of weddings.docs) {
+      const weddingId = weddingDoc.id;
+      const weddingData = weddingDoc.data();
+
+      const budgetQuery = query(
+        collection(db, 'weddings', weddingId, 'budget'),
+        where('vendorId', '!=', null)
+      );
+      const budgetSnapshot = await getDocs(budgetQuery);
+
+      budgetSnapshot.forEach(budgetDoc => {
+        const budgetData = budgetDoc.data();
+        allBudgetItems.push({
+          id: budgetDoc.id,
+          weddingId,
+          weddingTitle: weddingData.title || weddingData.partnerNames || 'Unknown Wedding',
+          weddingDate: weddingData.date,
+          ...budgetData,
+          createdAt: budgetData.createdAt?.toDate(),
+          updatedAt: budgetData.updatedAt?.toDate()
+        });
+      });
+    }
+
+    return allBudgetItems;
+  } catch (error) {
+    console.error('Error getting budget items with vendors:', error);
+    return [];
+  }
+};
+
+// Get unpaid budget items grouped by vendor
+export const getUnpaidBudgetsByVendor = async () => {
+  try {
+    const allBudgetItems = await getAllBudgetItemsWithVendors();
+
+    // Filter unpaid items
+    const unpaidItems = allBudgetItems.filter(item => !item.paidStatus || item.paidStatus === 'unpaid');
+
+    // Group by vendorId
+    const vendorGroups = {};
+    unpaidItems.forEach(item => {
+      const vendorId = item.vendorId;
+      if (!vendorGroups[vendorId]) {
+        vendorGroups[vendorId] = {
+          vendorId,
+          vendorName: item.vendor,
+          items: [],
+          totalAmount: 0
+        };
+      }
+      vendorGroups[vendorId].items.push(item);
+      vendorGroups[vendorId].totalAmount += (item.actual || 0);
+    });
+
+    // Convert to array
+    return Object.values(vendorGroups);
+  } catch (error) {
+    console.error('Error getting unpaid budgets by vendor:', error);
+    return [];
+  }
+};
+
+// Generate payout from budget items
+export const generatePayoutFromBudget = async (vendorId, budgetItemIds, payoutData) => {
+  try {
+    // Get vendor details
+    const vendorDoc = await getDoc(doc(db, 'vendors', vendorId));
+    const vendorData = vendorDoc.exists() ? vendorDoc.data() : {};
+
+    // Calculate total amount from budget items
+    let totalAmount = 0;
+    const itemDetails = [];
+
+    for (const itemId of budgetItemIds) {
+      // Find the budget item across all weddings
+      const weddings = await getDocs(collection(db, 'weddings'));
+
+      for (const weddingDoc of weddings.docs) {
+        const weddingId = weddingDoc.id;
+        const budgetDoc = await getDoc(doc(db, 'weddings', weddingId, 'budget', itemId));
+
+        if (budgetDoc.exists()) {
+          const budgetData = budgetDoc.data();
+          totalAmount += (budgetData.actual || 0);
+
+          itemDetails.push({
+            budgetItemId: itemId,
+            weddingId,
+            item: budgetData.item,
+            service: budgetData.service,
+            amount: budgetData.actual || 0,
+            category: budgetData.category
+          });
+        }
+      }
+    }
+
+    // Create the payout record
+    const payoutRef = await addDoc(collection(db, 'vendor-payouts'), {
+      vendorId,
+      vendorName: vendorData.businessName || vendorData.name || payoutData.vendorName,
+      vendorEmail: vendorData.email,
+      category: vendorData.category,
+      amount: totalAmount,
+      budgetItems: itemDetails,
+      budgetItemIds: budgetItemIds,
+      status: 'pending',
+      source: 'budget',
+      notes: payoutData.notes || '',
+      dueDate: payoutData.dueDate || serverTimestamp(),
+      vendorPaymentInfo: vendorData.paymentInfo || null,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+
+    // Mark budget items as associated with this payout
+    for (const itemId of budgetItemIds) {
+      const weddings = await getDocs(collection(db, 'weddings'));
+
+      for (const weddingDoc of weddings.docs) {
+        const weddingId = weddingDoc.id;
+        const budgetDocRef = doc(db, 'weddings', weddingId, 'budget', itemId);
+        const budgetDoc = await getDoc(budgetDocRef);
+
+        if (budgetDoc.exists()) {
+          await updateDoc(budgetDocRef, {
+            paidStatus: 'pending',
+            payoutId: payoutRef.id,
+            payoutCreatedAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+        }
+      }
+    }
+
+    return payoutRef.id;
+  } catch (error) {
+    console.error('Error generating payout from budget:', error);
+    throw error;
+  }
+};
+
+// Mark budget items as paid when payout is confirmed
+export const markBudgetItemsAsPaid = async (payoutId) => {
+  try {
+    // Get the payout to find associated budget items
+    const payoutDoc = await getDoc(doc(db, 'vendor-payouts', payoutId));
+    if (!payoutDoc.exists()) {
+      throw new Error('Payout not found');
+    }
+
+    const payoutData = payoutDoc.data();
+    const budgetItemIds = payoutData.budgetItemIds || [];
+
+    // Update each budget item
+    for (const itemId of budgetItemIds) {
+      const weddings = await getDocs(collection(db, 'weddings'));
+
+      for (const weddingDoc of weddings.docs) {
+        const weddingId = weddingDoc.id;
+        const budgetDocRef = doc(db, 'weddings', weddingId, 'budget', itemId);
+        const budgetDoc = await getDoc(budgetDocRef);
+
+        if (budgetDoc.exists()) {
+          await updateDoc(budgetDocRef, {
+            paidStatus: 'paid',
+            paidAt: serverTimestamp(),
+            payoutId,
+            updatedAt: serverTimestamp()
+          });
+        }
+      }
+    }
+  } catch (error) {
+    console.error('Error marking budget items as paid:', error);
+    throw error;
+  }
+};
+
+// Update confirmVendorPayout to mark budget items as paid
+export const confirmVendorPayoutWithBudgetUpdate = async (payoutId, confirmationData) => {
+  try {
+    // First confirm the payout
+    await confirmVendorPayout(payoutId, confirmationData);
+
+    // Then mark associated budget items as paid
+    await markBudgetItemsAsPaid(payoutId);
+
+    return { success: true };
+  } catch (error) {
+    console.error('Error confirming payout with budget update:', error);
+    throw error;
+  }
+};
+
 // Get commission breakdown
 export const getCommissionBreakdown = async () => {
   try {
@@ -1396,6 +1814,50 @@ export const exportFinancialData = async (period = 'this_month') => {
 
 // QR & GUEST EXPERIENCE MANAGEMENT FUNCTIONS (from spec)
 
+// Calculate QR scan growth from historical data
+const calculateScanGrowth = async (currentPeriodScans, period = 'month') => {
+  try {
+    const currentDate = new Date();
+    let previousStartDate = new Date();
+    let previousEndDate = new Date();
+
+    switch (period) {
+      case 'today':
+        previousStartDate.setDate(currentDate.getDate() - 2);
+        previousStartDate.setHours(0, 0, 0, 0);
+        previousEndDate.setDate(currentDate.getDate() - 1);
+        previousEndDate.setHours(23, 59, 59, 999);
+        break;
+      case 'week':
+        previousStartDate.setDate(currentDate.getDate() - 14);
+        previousEndDate.setDate(currentDate.getDate() - 7);
+        break;
+      case 'month':
+      default:
+        previousStartDate.setMonth(currentDate.getMonth() - 2);
+        previousEndDate.setMonth(currentDate.getMonth() - 1);
+    }
+
+    const previousQuery = query(
+      collection(db, 'qrScans'),
+      where('scanTime', '>=', Timestamp.fromDate(previousStartDate)),
+      where('scanTime', '<=', Timestamp.fromDate(previousEndDate))
+    );
+    const previousSnapshot = await getDocs(previousQuery);
+    const previousScans = previousSnapshot.size;
+
+    if (previousScans === 0) {
+      return currentPeriodScans > 0 ? 100 : 0;
+    }
+
+    const growthPercentage = ((currentPeriodScans - previousScans) / previousScans) * 100;
+    return Math.round(growthPercentage * 10) / 10;
+  } catch (error) {
+    console.error('Error calculating scan growth:', error);
+    return 0;
+  }
+};
+
 // Get QR analytics data
 export const getQRAnalytics = async (period = 'all') => {
   try {
@@ -1468,12 +1930,15 @@ export const getQRAnalytics = async (period = 'all') => {
 
     const topPerformingResolved = await Promise.all(topPerforming);
 
+    // Calculate scan growth
+    const scanGrowth = await calculateScanGrowth(totalScans, period);
+
     return {
       totalScans,
       uniqueGuests: uniqueGuests.size,
       activeWeddings: activeWeddingsSnapshot.size,
       topPerforming: topPerformingResolved,
-      scanGrowth: 15.3, // Simplified - would calculate from historical data
+      scanGrowth,
       engagementRate: Math.round((uniqueGuests.size / Math.max(totalScans, 1)) * 100)
     };
   } catch (error) {
@@ -1656,5 +2121,175 @@ export const getGuestInteractions = async (weddingId) => {
   } catch (error) {
     console.error('Error getting guest interactions:', error);
     return { photosUploaded: 0, qrScans: 0, guestCount: 0, interactions: 0 };
+  }
+};
+
+// SYSTEM SETTINGS MANAGEMENT
+
+// Default system settings
+const defaultSystemSettings = {
+  general: {
+    siteName: 'Kamba Weddings',
+    siteDescription: 'Professional Wedding Planning Platform',
+    maintenanceMode: false,
+    allowRegistrations: true,
+    defaultUserRole: 'planner',
+    maxFileUploadSize: 10, // MB
+    supportEmail: 'support@kambaweddings.com',
+    companyAddress: 'Lusaka, Zambia',
+  },
+  security: {
+    requireEmailVerification: true,
+    passwordMinLength: 8,
+    sessionTimeout: 30, // minutes
+    maxLoginAttempts: 5,
+    enableTwoFactor: false,
+    allowedImageTypes: ['jpg', 'jpeg', 'png', 'webp'],
+    maxPhotosPerWedding: 500,
+  },
+  wedding: {
+    defaultPortalEnabled: true,
+    defaultPhotoUploads: true,
+    defaultPhotoViewing: true,
+    defaultGuestCodeRequired: false,
+    maxGuestsPerWedding: 1000,
+    defaultSeasonalityFactor: 25,
+    defaultRegion: 'inland',
+  },
+  moderation: {
+    autoApprovePhotos: false,
+    requirePhotoReview: true,
+    maxPhotoReports: 3,
+    enableContentFiltering: true,
+    autoFlagKeywords: ['inappropriate', 'spam'],
+  },
+  backup: {
+    autoBackupEnabled: true,
+    backupFrequency: 'daily',
+    retentionPeriod: 30, // days
+    lastBackup: null,
+    backupLocation: 'cloud',
+  },
+};
+
+// Get system settings
+export const getSystemSettings = async () => {
+  try {
+    const settingsDoc = await getDoc(doc(db, 'admin', 'systemSettings'));
+
+    if (settingsDoc.exists()) {
+      const data = settingsDoc.data();
+      // Convert Firestore timestamp to Date if lastBackup exists
+      if (data.backup?.lastBackup) {
+        data.backup.lastBackup = data.backup.lastBackup.toDate();
+      }
+      return data;
+    } else {
+      // Initialize with defaults if doesn't exist
+      await setDoc(doc(db, 'admin', 'systemSettings'), {
+        ...defaultSystemSettings,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      });
+      return defaultSystemSettings;
+    }
+  } catch (error) {
+    console.error('Error getting system settings:', error);
+    // Return defaults if error
+    return defaultSystemSettings;
+  }
+};
+
+// Update system settings
+export const updateSystemSettings = async (settings, userId = null) => {
+  try {
+    const settingsRef = doc(db, 'admin', 'systemSettings');
+
+    // Validate settings before saving
+    const validatedSettings = validateSystemSettings(settings);
+
+    await updateDoc(settingsRef, {
+      ...validatedSettings,
+      updatedAt: serverTimestamp(),
+      updatedBy: userId
+    });
+
+    return { success: true };
+  } catch (error) {
+    console.error('Error updating system settings:', error);
+    throw error;
+  }
+};
+
+// Validate system settings
+const validateSystemSettings = (settings) => {
+  const validated = { ...settings };
+
+  // General validation
+  if (validated.general) {
+    if (validated.general.maxFileUploadSize < 1 || validated.general.maxFileUploadSize > 100) {
+      validated.general.maxFileUploadSize = 10;
+    }
+  }
+
+  // Security validation
+  if (validated.security) {
+    if (validated.security.passwordMinLength < 6 || validated.security.passwordMinLength > 32) {
+      validated.security.passwordMinLength = 8;
+    }
+    if (validated.security.sessionTimeout < 5 || validated.security.sessionTimeout > 480) {
+      validated.security.sessionTimeout = 30;
+    }
+    if (validated.security.maxLoginAttempts < 3 || validated.security.maxLoginAttempts > 10) {
+      validated.security.maxLoginAttempts = 5;
+    }
+    if (validated.security.maxPhotosPerWedding < 50 || validated.security.maxPhotosPerWedding > 2000) {
+      validated.security.maxPhotosPerWedding = 500;
+    }
+  }
+
+  // Wedding validation
+  if (validated.wedding) {
+    if (validated.wedding.maxGuestsPerWedding < 50 || validated.wedding.maxGuestsPerWedding > 5000) {
+      validated.wedding.maxGuestsPerWedding = 1000;
+    }
+    if (validated.wedding.defaultSeasonalityFactor < 0 || validated.wedding.defaultSeasonalityFactor > 50) {
+      validated.wedding.defaultSeasonalityFactor = 25;
+    }
+  }
+
+  // Moderation validation
+  if (validated.moderation) {
+    if (validated.moderation.maxPhotoReports < 1 || validated.moderation.maxPhotoReports > 10) {
+      validated.moderation.maxPhotoReports = 3;
+    }
+  }
+
+  // Backup validation
+  if (validated.backup) {
+    if (validated.backup.retentionPeriod < 7 || validated.backup.retentionPeriod > 365) {
+      validated.backup.retentionPeriod = 30;
+    }
+  }
+
+  return validated;
+};
+
+// Reset system settings to defaults
+export const resetSystemSettings = async (userId = null) => {
+  try {
+    const settingsRef = doc(db, 'admin', 'systemSettings');
+
+    await updateDoc(settingsRef, {
+      ...defaultSystemSettings,
+      updatedAt: serverTimestamp(),
+      updatedBy: userId,
+      resetAt: serverTimestamp()
+    });
+
+    return { success: true };
+  } catch (error) {
+    console.error('Error resetting system settings:', error);
+    throw error;
   }
 };

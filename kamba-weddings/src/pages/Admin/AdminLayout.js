@@ -36,13 +36,19 @@ import {
   AtSignIcon,
   AttachmentIcon,
   ExternalLinkIcon,
+  LockIcon,
 } from "@chakra-ui/icons";
+import { FiShield } from "react-icons/fi";
 import { useNavigate, useLocation } from "react-router-dom";
+import { useAuth } from "../../contexts/AuthContext";
+import { useRBAC } from "../../contexts/RBACContext";
 
 const AdminLayout = ({ children }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const { currentUser, logout } = useAuth();
+  const { userRole, hasPermission, isSuperAdmin, ROLES } = useRBAC();
 
   const bg = useColorModeValue("white", "gray.800");
   const borderColor = useColorModeValue("gray.200", "gray.700");
@@ -54,56 +60,103 @@ const AdminLayout = ({ children }) => {
       icon: StarIcon,
       path: "/admin",
       description: "System overview",
+      permission: null, // Always visible to admins
     },
     {
       name: "User Management",
       icon: AtSignIcon,
       path: "/admin/users",
       description: "Couples & accounts",
+      permission: "users.read",
+    },
+    {
+      name: "Role Management",
+      icon: FiShield,
+      path: "/admin/roles",
+      description: "Roles & permissions",
+      permission: null,
+      superAdminOnly: true,
     },
     {
       name: "Wedding Management",
       icon: CalendarIcon,
       path: "/admin/weddings",
       description: "All wedding data",
+      permission: "weddings.read",
     },
     {
       name: "Vendor Management",
       icon: ArrowBackIcon,
       path: "/admin/vendors",
       description: "Service providers",
+      permission: "weddings.read",
     },
     {
       name: "Finance Management",
       icon: AttachmentIcon,
       path: "/admin/finance",
       description: "Revenue & payouts",
+      permission: "settings.read",
     },
     {
       name: "Content Review",
       icon: ViewIcon,
       path: "/admin/content",
       description: "Photo moderation",
+      permission: "photos.read",
     },
     {
       name: "Guest Experience",
       icon: ExternalLinkIcon,
       path: "/admin/qr",
-      description: "analytics",
+      description: "Analytics",
+      permission: "guests.read",
     },
     {
       name: "Analytics",
       icon: InfoIcon,
       path: "/admin/analytics",
       description: "Business insights",
+      permission: "reports.read",
     },
     {
       name: "System Settings",
       icon: SettingsIcon,
       path: "/admin/settings",
       description: "Global configuration",
+      permission: "settings.read",
     },
   ];
+
+  const canAccessItem = (item) => {
+    if (item.superAdminOnly) {
+      return isSuperAdmin();
+    }
+    if (!item.permission) {
+      return true; // No permission required
+    }
+    return hasPermission(item.permission);
+  };
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate("/login");
+    } catch (error) {
+      console.error("Error logging out:", error);
+    }
+  };
+
+  const getRoleBadgeColor = () => {
+    switch (userRole) {
+      case 'superadmin':
+        return 'red';
+      case 'admin':
+        return 'purple';
+      default:
+        return 'gray';
+    }
+  };
 
   const isActivePath = (path) => {
     if (path === "/admin") {
@@ -134,7 +187,7 @@ const AdminLayout = ({ children }) => {
       </Flex>
 
       <VStack align="stretch" spacing={1} px={4}>
-        {navigationItems.map((item) => (
+        {navigationItems.filter(canAccessItem).map((item) => (
           <Box
             key={item.name}
             as="button"
@@ -160,9 +213,14 @@ const AdminLayout = ({ children }) => {
                 color={isActivePath(item.path) ? "blue.600" : "gray.500"}
               />
               <VStack align="start" spacing={0} flex={1}>
-                <Text fontSize="sm" fontWeight="500">
-                  {item.name}
-                </Text>
+                <HStack>
+                  <Text fontSize="sm" fontWeight="500">
+                    {item.name}
+                  </Text>
+                  {item.superAdminOnly && (
+                    <Badge colorScheme="red" fontSize="xs">SA</Badge>
+                  )}
+                </HStack>
                 <Text fontSize="xs" color="gray.500">
                   {item.description}
                 </Text>
@@ -258,7 +316,12 @@ const AdminLayout = ({ children }) => {
             rightIcon={<ChevronDownIcon />}
           >
             <HStack spacing={2}>
-              <Avatar size="sm" name="Admin User" bg="blue.500" />
+              <Avatar
+                size="sm"
+                name={currentUser?.displayName || currentUser?.email}
+                src={currentUser?.photoURL}
+                bg="blue.500"
+              />
               <VStack
                 display={{ base: "none", md: "flex" }}
                 alignItems="flex-start"
@@ -266,19 +329,26 @@ const AdminLayout = ({ children }) => {
                 ml="2"
               >
                 <Text fontSize="sm" fontWeight="600">
-                  Admin User
+                  {currentUser?.displayName || currentUser?.email?.split('@')[0]}
                 </Text>
-                <Text fontSize="xs" color="gray.600">
-                  System Administrator
-                </Text>
+                <HStack spacing={1}>
+                  <Badge colorScheme={getRoleBadgeColor()} fontSize="xs">
+                    {ROLES[userRole]?.name || 'User'}
+                  </Badge>
+                </HStack>
               </VStack>
             </HStack>
           </MenuButton>
           <MenuList>
-            <MenuItem icon={<SettingsIcon />}>Account Settings</MenuItem>
+            <MenuItem icon={<CalendarIcon />} onClick={() => navigate('/planning')}>
+              Planning Dashboard
+            </MenuItem>
+            <MenuItem icon={<SettingsIcon />} onClick={() => navigate('/admin/settings')}>
+              Admin Settings
+            </MenuItem>
             <MenuItem icon={<InfoIcon />}>Support</MenuItem>
             <MenuDivider />
-            <MenuItem icon={<ArrowBackIcon />} color="red.500">
+            <MenuItem icon={<ArrowBackIcon />} color="red.500" onClick={handleLogout}>
               Sign Out
             </MenuItem>
           </MenuList>

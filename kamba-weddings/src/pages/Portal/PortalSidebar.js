@@ -13,21 +13,21 @@ import {
 import { NavLink, useParams } from "react-router-dom";
 import { useGuestAuth } from "../../contexts/GuestAuthContext";
 import { useState, useEffect } from "react";
-import { getFirestore, doc, getDoc } from "firebase/firestore";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "../../firebase/config";
 import {
   ViewIcon,
   TimeIcon,
-  ArrowUpIcon,
   ArrowBackIcon,
   StarIcon,
-  CalendarIcon,
 } from "@chakra-ui/icons";
+import { useGuestRolePermissions } from "../../hooks/useGuestRolePermissions";
 
 export default function PortalSidebar({ onClose, ...rest }) {
   const { guest, logoutGuest } = useGuestAuth();
   const { weddingId } = useParams();
   const [weddingSettings, setWeddingSettings] = useState(null);
-  const db = getFirestore();
+  const { hasPermission, loading: permissionsLoading } = useGuestRolePermissions();
 
   useEffect(() => {
     const loadWeddingSettings = async () => {
@@ -46,48 +46,51 @@ export default function PortalSidebar({ onClose, ...rest }) {
     };
 
     loadWeddingSettings();
-  }, [weddingId, db]);
+  }, [weddingId]);
 
   const allLinkItems = [
-    {
-      name: "Gallery",
-      icon: ViewIcon,
-      to: `/portal/${weddingId}/gallery`,
-      requiresSetting: "allowPhotoViewing",
-    },
     {
       name: "Guest Experience",
       icon: StarIcon,
       to: `/portal/${weddingId}/guest-home`,
-      alwaysShow: true,
+      alwaysShow: true, // Portal home is always accessible
     },
     {
       name: "Timeline",
       icon: TimeIcon,
       to: `/portal/${weddingId}/timeline`,
-      alwaysShow: true,
+      requiresSetting: "allowTimelineViewing",
+      requiredPermission: "timeline.read", // RBAC permission
     },
-    // {
-    //   name: "Uploads",
-    //   icon: ArrowUpIcon,
-    //   to: `/portal/${weddingId}/uploads`,
-    //   requiresSetting: 'allowPhotoUploads',
-    // },
-    // {
-    //   name: "Wedding Album",
-    //   icon: CalendarIcon,
-    //   to: `/portal/${weddingId}/album`,
-    //   requiresSetting: 'allowPhotoViewing',
-    // },
+    {
+      name: "Gallery",
+      icon: ViewIcon,
+      to: `/portal/${weddingId}/gallery`,
+      requiresSetting: "allowPhotoViewing",
+      requiredPermission: "photos.view", // RBAC permission
+    },
   ];
 
-  // Filter links based on wedding settings
+  // Filter links based on BOTH wedding settings AND RBAC permissions
   const linkItems = allLinkItems.filter((item) => {
     if (item.alwaysShow) return true;
-    if (!weddingSettings) return false; // Hide until settings load
-    if (item.requiresSetting) {
-      return weddingSettings[item.requiresSetting] !== false;
+
+    // Hide until settings load
+    if (!weddingSettings || permissionsLoading) return false;
+
+    // Check RBAC permission first
+    if (item.requiredPermission && !hasPermission(item.requiredPermission)) {
+      return false;
     }
+
+    // Check wedding setting
+    if (item.requiresSetting) {
+      // Check if setting exists and is explicitly true
+      // Default to false if setting doesn't exist (secure by default for new features)
+      const settingValue = weddingSettings[item.requiresSetting];
+      return settingValue === true;
+    }
+
     return true;
   });
 

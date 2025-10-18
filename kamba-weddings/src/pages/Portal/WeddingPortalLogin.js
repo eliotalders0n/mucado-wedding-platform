@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useGuestAuth } from "../../contexts/GuestAuthContext";
 import {
-  getFirestore,
   collection,
   query,
   where,
@@ -10,6 +9,7 @@ import {
   doc,
   getDoc,
 } from "firebase/firestore";
+import { db } from "../../firebase/config";
 import {
   Box,
   Container,
@@ -43,7 +43,6 @@ export default function WeddingPortalLogin() {
   const location = useLocation();
   const navigate = useNavigate();
   const { weddingId } = useParams();
-  const db = getFirestore();
 
   // Load wedding information and handle token login
   useEffect(() => {

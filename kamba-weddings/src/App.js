@@ -20,10 +20,17 @@ import Privacy from "./pages/Privacy";
 import Projection from "./pages/Projection";
 import ProjectionGuide from "./pages/ProjectionGuide";
 
+// Error Pages
+import { Unauthorized, Forbidden, NotFound } from "./pages/Error";
+import MaintenanceMode from "./pages/Error/MaintenanceMode";
+
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { WeddingProvider } from "./contexts/WeddingContext";
 import { GuestAuthProvider } from "./contexts/GuestAuthContext";
+import { RBACProvider } from "./contexts/RBACContext";
 import ProtectedRoute from "./components/ProtectedRoute";
+import AdminProtectedRoute from "./components/AdminProtectedRoute";
+import PermissionProtectedRoute from "./components/PermissionProtectedRoute";
 import AdminRoutes from "./pages/Admin";
 
 function AppContent() {
@@ -47,6 +54,7 @@ function AppContent() {
       {showNav && <Header />}
       <Box flex="1">
         <Routes>
+          {/* Public Routes */}
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
@@ -58,6 +66,8 @@ function AppContent() {
           />
           <Route path="/projection" element={<Projection />} />
           <Route path="/projection-guide" element={<ProjectionGuide />} />
+
+          {/* Protected Routes - Require Authentication */}
           <Route
             path="/planning/*"
             element={
@@ -66,15 +76,29 @@ function AppContent() {
               </ProtectedRoute>
             }
           />
+
+          {/* Admin Routes - Require Admin/SuperAdmin Role */}
           <Route
             path="/admin/*"
             element={
-              <ProtectedRoute>
+              <AdminProtectedRoute>
                 <AdminRoutes />
-              </ProtectedRoute>
+              </AdminProtectedRoute>
             }
           />
+
+          {/* Guest Portal - Public with optional authentication */}
           <Route path="/portal/:weddingId/*" element={<Portal />} />
+
+          {/* Maintenance Mode Page */}
+          <Route path="/maintenance" element={<MaintenanceMode />} />
+
+          {/* Error Pages */}
+          <Route path="/unauthorized" element={<Unauthorized />} />
+          <Route path="/forbidden" element={<Forbidden />} />
+
+          {/* 404 - Catch all unmatched routes */}
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </Box>
       {showNav && <Footer />}
@@ -85,13 +109,15 @@ function AppContent() {
 function App() {
   return (
     <AuthProvider>
-      <WeddingProvider>
-        <GuestAuthProvider>
-          <Router>
-            <AppContent />
-          </Router>
-        </GuestAuthProvider>
-      </WeddingProvider>
+      <RBACProvider>
+        <WeddingProvider>
+          <GuestAuthProvider>
+            <Router>
+              <AppContent />
+            </Router>
+          </GuestAuthProvider>
+        </WeddingProvider>
+      </RBACProvider>
     </AuthProvider>
   );
 }

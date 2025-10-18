@@ -9,6 +9,8 @@ export function useBulkInvitations(
 ) {
   const [selectedGuests, setSelectedGuests] = useState([]);
   const [isBulkSending, setIsBulkSending] = useState(false);
+  const [isBulkCreating, setIsBulkCreating] = useState(false);
+  const [bulkProgress, setBulkProgress] = useState({ current: 0, total: 0 });
   const toast = useToast();
   const { currentWedding } = useWedding();
 
@@ -165,9 +167,87 @@ export function useBulkInvitations(
     }
   };
 
+  // Create bulk invitations for selected guests
+  const createBulkInvitations = async (invitations) => {
+    if (!selectedGuests.length) {
+      toast({
+        title: "No guests selected",
+        description: "Please select guests to create invitations for",
+        status: "warning",
+        duration: 3000,
+        isClosable: true,
+      });
+      return;
+    }
+
+    setIsBulkCreating(true);
+    setBulkProgress({ current: 0, total: selectedGuests.length });
+
+    let successCount = 0;
+    let skippedCount = 0;
+    let errorCount = 0;
+
+    try {
+      const selectedGuestsData = getSelectedGuestsData();
+
+      for (let i = 0; i < selectedGuestsData.length; i++) {
+        const guest = selectedGuestsData[i];
+        try {
+          // Check if invitation already exists
+          const existingInvitation = invitations.find((inv) => inv.guestId === guest.id);
+
+          if (existingInvitation) {
+            skippedCount++;
+          } else {
+            // Create new invitation
+            await createGuestInvitation(guest.id);
+            successCount++;
+          }
+        } catch (error) {
+          console.error(`Error creating invitation for ${guest.name}:`, error);
+          errorCount++;
+        }
+
+        // Update progress
+        setBulkProgress({ current: i + 1, total: selectedGuestsData.length });
+      }
+
+      // Build success message
+      let description = [];
+      if (successCount > 0) description.push(`${successCount} created`);
+      if (skippedCount > 0) description.push(`${skippedCount} already exist`);
+      if (errorCount > 0) description.push(`${errorCount} failed`);
+
+      toast({
+        title: "Bulk invitation creation completed",
+        description: description.join(", "),
+        status: errorCount === selectedGuestsData.length ? "error" : "success",
+        duration: 5000,
+        isClosable: true,
+      });
+
+      // Clear selection after creating
+      clearSelection();
+      setBulkProgress({ current: 0, total: 0 });
+    } catch (error) {
+      toast({
+        title: "Error creating bulk invitations",
+        description: error.message,
+        status: "error",
+        duration: 5000,
+        isClosable: true,
+      });
+      setBulkProgress({ current: 0, total: 0 });
+    } finally {
+      setIsBulkCreating(false);
+    }
+  };
+
   return {
     selectedGuests,
     isBulkSending,
+    isBulkCreating,
+    bulkProgress,
     toggleGuestSelection,
     selectAllGuests,
     clearSelection,
@@ -175,5 +255,6 @@ export function useBulkInvitations(
     isSomeSelected,
     getSelectedGuestsData,
     sendBulkSMS,
+    createBulkInvitations,
   };
 }
