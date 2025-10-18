@@ -404,7 +404,7 @@ export default function WeddingSelector() {
       <Modal isOpen={isOpen} onClose={onClose} size="xl">
         <ModalOverlay />
         <ModalContent>
-          <ModalHeader>Create New Wedding</ModalHeader>
+          <ModalHeader>Create New</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
             <VStack spacing={4}>

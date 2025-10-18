@@ -19,6 +19,7 @@ import {
 import { ViewIcon, ViewOffIcon } from '@chakra-ui/icons';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import GoogleLoginButton from '../../components/GoogleLoginButton';
 
 export default function Register() {
   const [firstName, setFirstName] = useState('');
@@ -156,6 +157,13 @@ export default function Register() {
                   disabled={loading}>
                   {loading ? 'Creating account...' : 'Sign up'}
                 </Button>
+                
+                <Box textAlign="center">
+                  <Text color="gray.500" mb={4}>
+                    or
+                  </Text>
+                  <GoogleLoginButton />
+                </Box>
               </Stack>
               <Stack pt={6}>
                 <Text align={'center'}>
