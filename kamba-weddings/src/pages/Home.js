@@ -23,10 +23,8 @@ import {
   ViewIcon,
   TimeIcon,
   CalendarIcon,
-  LinkIcon,
-  ArrowForwardIcon,
-  CheckIcon,
-  LockIcon,
+  LinkIcon, 
+  CheckIcon, 
   UnlockIcon,
 } from "@chakra-ui/icons";
 import { Link as RouterLink } from "react-router-dom";

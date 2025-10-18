@@ -74,7 +74,7 @@ export default function GuestTable({
             <Th>RSVP Status</Th>
             <Th>Invitation</Th>
             <Th>Plus One</Th>
-            <Th>Dietary</Th>
+           
             <Th>Actions</Th>
           </Tr>
         </Thead>
@@ -197,7 +197,7 @@ export default function GuestTable({
                     )}
                   </VStack>
                 </Td>
-                <Td>{guest.dietaryRestrictions}</Td>
+                 
                 <Td>
                   <HStack>
                     <IconButton

@@ -17,6 +17,7 @@ import {
 } from '@chakra-ui/react';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import GoogleLoginButton from '../../components/GoogleLoginButton';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -139,6 +140,14 @@ export default function Login() {
                   disabled={loading}>
                   {loading ? 'Signing in...' : 'Sign in'}
                 </Button>
+                
+                <Box textAlign="center">
+                  <Text color="gray.500" mb={4}>
+                    or
+                  </Text>
+                  <GoogleLoginButton />
+                </Box>
+                
                 <Text textAlign="center">
                   Don't have an account?{' '}
                   <Text as={RouterLink} to="/register" color="brand.500">

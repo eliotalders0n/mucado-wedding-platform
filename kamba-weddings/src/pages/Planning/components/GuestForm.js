@@ -43,16 +43,13 @@ export default function GuestForm({
     name: "",
     email: "",
     phone: "",
-    rsvpStatus: "pending",
-    guestType: "adult",
+    rsvpStatus: "pending", 
     plusOne: false,
     plusOneDetails: {
       name: "",
       email: "",
-      phone: "",
-      dietaryRestrictions: "none",
-    },
-    dietaryRestrictions: "none",
+      phone: "", 
+    }, 
     invitedDate: new Date().toISOString().split("T")[0],
     rsvpDate: "",
   });
@@ -134,16 +131,7 @@ export default function GuestForm({
                 value={formData.name}
                 onChange={(e) => updateFormData({ name: e.target.value })}
               />
-              <Select
-                value={formData.guestType}
-                onChange={(e) => updateFormData({ guestType: e.target.value })}
-              >
-                {guestTypes.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </Select>
+             
             </Stack>
 
             <Stack direction={{ base: "column", md: "row" }} w="100%">
@@ -171,18 +159,7 @@ export default function GuestForm({
                   </option>
                 ))}
               </Select>
-              <Select
-                value={formData.dietaryRestrictions}
-                onChange={(e) =>
-                  updateFormData({ dietaryRestrictions: e.target.value })
-                }
-              >
-                {dietaryRestrictions.map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </Select>
+         
             </Stack>
 
             <FormControl display="flex" alignItems="center">
@@ -235,27 +212,7 @@ export default function GuestForm({
                     }
                   />
                 </Stack>
-
-                {/* <Select
-                  value={formData.plusOneDetails?.dietaryRestrictions || "none"}
-                  onChange={(e) =>
-                    updatePlusOneDetails({ dietaryRestrictions: e.target.value })
-                  }
-                >
-                  {dietaryRestrictions.map((d) => (
-                    <option key={d} value={d}>
-                      {d}
-                    </option>
-                  ))}
-                </Select> */}
-                {/* 
-                <Textarea
-                  placeholder="Plus One Notes"
-                  value={formData.plusOneDetails?.notes || ""}
-                  onChange={(e) =>
-                    updatePlusOneDetails({ notes: e.target.value })
-                  }
-                /> */}
+ 
               </VStack>
             )}
           </VStack>
