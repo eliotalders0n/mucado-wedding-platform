@@ -40,14 +40,19 @@ const kambaTheme = extendTheme({
     }
   },
   fonts: {
-    heading: "'Playfair Display', serif",
-    body: "'Inter', sans-serif",
+    heading: "'DM Sans', sans-serif",
+    body: "'DM Sans', sans-serif",
   },
   styles: {
     global: {
       body: {
         bg: 'white',
-        color: 'elegant.900',
+        color: '#000000',
+        fontSize: '15px',
+        lineHeight: '1.7',
+      },
+      'h1, h2, h3, h4, h5, h6': {
+        color: '#000000',
       },
     },
   },

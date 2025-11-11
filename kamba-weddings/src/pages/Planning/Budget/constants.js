@@ -12,6 +12,122 @@ export const budgetCategories = [
   "Miscellaneous",
 ];
 
+// Category mapping to umbrella categories
+export const CATEGORY_MAPPING = {
+  // Venue
+  "venue": "Venue & Reception",
+  "reception": "Venue & Reception",
+
+  // Bridal & Beauty
+  "bridal": "Bridal & Beauty",
+  "makeup": "Bridal & Beauty",
+  "hair": "Bridal & Beauty",
+  "beauty": "Bridal & Beauty",
+  "bridal attire & beauty": "Bridal & Beauty",
+
+  // Photography & Videography
+  "photography": "Photography & Videography",
+  "videography": "Photography & Videography",
+  "photo": "Photography & Videography",
+  "video": "Photography & Videography",
+
+  // Catering & Food
+  "catering": "Catering & Food",
+  "food": "Catering & Food",
+  "bar": "Catering & Food",
+  "drinks": "Catering & Food",
+  "cake": "Catering & Food",
+  "desserts": "Catering & Food",
+  "catering & bar": "Catering & Food",
+
+  // Decoration & Flowers
+  "decoration": "Decoration & Flowers",
+  "flowers": "Decoration & Flowers",
+  "floral": "Decoration & Flowers",
+  "decor": "Decoration & Flowers",
+  "flowers & decorations": "Decoration & Flowers",
+
+  // Music & Entertainment
+  "music": "Music & Entertainment",
+  "entertainment": "Music & Entertainment",
+  "dj": "Music & Entertainment",
+  "band": "Music & Entertainment",
+  "mc": "Music & Entertainment",
+  "music & entertainment": "Music & Entertainment",
+
+  // Transportation
+  "transport": "Transportation",
+  "transportation": "Transportation",
+  "cars": "Transportation",
+  "vehicle": "Transportation",
+
+  // Invitations & Stationery
+  "invitations": "Invitations & Stationery",
+  "stationery": "Invitations & Stationery",
+  "printing": "Invitations & Stationery",
+  "invitations & stationery": "Invitations & Stationery",
+
+  // Planning & Coordination
+  "planning": "Planning & Coordination",
+  "coordinator": "Planning & Coordination",
+  "planner": "Planning & Coordination",
+  "event planning & coordination": "Planning & Coordination",
+
+  // Attire & Fashion
+  "fashion": "Attire & Fashion",
+  "suits": "Attire & Fashion",
+  "groom": "Attire & Fashion",
+  "attire": "Attire & Fashion",
+  "groom's attire": "Attire & Fashion",
+
+  // Accommodation
+  "accommodation": "Accommodation",
+  "hotel": "Accommodation",
+  "lodging": "Accommodation",
+  "accommodation (couple & guests)": "Accommodation",
+
+  // Rings & Jewelry
+  "rings": "Rings & Jewelry",
+  "jewelry": "Rings & Jewelry",
+  "wedding rings": "Rings & Jewelry",
+
+  // Honeymoon
+  "honeymoon": "Honeymoon",
+  "travel": "Honeymoon",
+
+  // Special Events
+  "traditional ceremony (chilanga mulilo / kitchen party)": "Traditional Ceremonies",
+  "kitchen party": "Traditional Ceremonies",
+  "chilanga mulilo": "Traditional Ceremonies",
+
+  // Legal
+  "marriage license & legal fees": "Legal & Documentation",
+  "legal": "Legal & Documentation",
+  "license": "Legal & Documentation",
+
+  // Gifts
+  "gifts & favors": "Gifts & Favors",
+  "favors": "Gifts & Favors",
+  "gifts": "Gifts & Favors",
+
+  // Security & Logistics
+  "security & logistics": "Security & Logistics",
+  "security": "Security & Logistics",
+  "logistics": "Security & Logistics",
+
+  // Lighting & Stage
+  "lighting & stage setup": "Lighting & Stage",
+  "lighting": "Lighting & Stage",
+  "stage": "Lighting & Stage",
+};
+
+export const normalizeCategory = (category) => {
+  if (!category) return "Miscellaneous";
+
+  const normalized = category.toLowerCase().trim();
+  return CATEGORY_MAPPING[normalized] || category;
+};
+
 export const budgetSuggestions = [
   {
     category: "Venue & Reception",

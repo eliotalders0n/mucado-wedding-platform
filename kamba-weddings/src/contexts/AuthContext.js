@@ -7,7 +7,7 @@ import {
   signOut,
   onAuthStateChanged,
 } from "firebase/auth";
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore";
 import { auth, db } from "../firebase/config";
 
 const AuthContext = createContext();
@@ -69,9 +69,43 @@ export function AuthProvider({ children }) {
     return userCredential;
   }
 
-  function loginWithGoogle() {
+  async function loginWithGoogle() {
     const provider = new GoogleAuthProvider();
-    return signInWithPopup(auth, provider);
+    const userCredential = await signInWithPopup(auth, provider);
+
+    // Create or update user document in Firestore
+    try {
+      const userDoc = doc(db, "users", userCredential.user.uid);
+      await setDoc(
+        userDoc,
+        {
+          email: userCredential.user.email,
+          displayName: userCredential.user.displayName || null,
+          photoURL: userCredential.user.photoURL || null,
+          lastLoginAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
+
+      // Set default role if this is a new user (no existing role)
+      const userSnapshot = await getDoc(userDoc);
+      if (!userSnapshot.exists() || !userSnapshot.data().role) {
+        await setDoc(
+          userDoc,
+          {
+            role: "planner",
+            status: "active",
+            createdAt: serverTimestamp(),
+          },
+          { merge: true }
+        );
+      }
+    } catch (error) {
+      console.error("Error creating/updating user document:", error);
+    }
+
+    return userCredential;
   }
 
   function logout() {
@@ -114,6 +148,7 @@ export function AuthProvider({ children }) {
     currentUser,
     signup,
     login,
+    loginWithGoogle,
     logout,
   };
 

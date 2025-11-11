@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import {
   Card,
   CardHeader,
@@ -8,13 +9,49 @@ import {
   HStack,
   Text,
   Progress,
+  Alert,
+  AlertIcon,
 } from "@chakra-ui/react";
+import { normalizeCategory } from "../constants";
 
-export default function CategoryBreakdown({
-  budgetCategories,
-  getCategoryTotal,
-  getCategoryActual,
-}) {
+export default function CategoryBreakdown({ budgetItems }) {
+  // Extract unique categories from actual budget items
+  const categories = useMemo(() => {
+    const categoryMap = new Map();
+
+    budgetItems.forEach((item) => {
+      const umbrellaCategory = normalizeCategory(item.category);
+
+      if (!categoryMap.has(umbrellaCategory)) {
+        categoryMap.set(umbrellaCategory, { budgeted: 0, actual: 0 });
+      }
+      const current = categoryMap.get(umbrellaCategory);
+      current.budgeted += item.budgeted || 0;
+      current.actual += item.actual || 0;
+    });
+
+    return Array.from(categoryMap.entries())
+      .map(([name, totals]) => ({ name, ...totals }))
+      .filter(cat => cat.budgeted > 0 || cat.actual > 0)
+      .sort((a, b) => b.budgeted - a.budgeted); // Sort by budgeted amount
+  }, [budgetItems]);
+
+  if (categories.length === 0) {
+    return (
+      <Card>
+        <CardHeader>
+          <Heading size="md">Category Breakdown</Heading>
+        </CardHeader>
+        <CardBody>
+          <Alert status="info">
+            <AlertIcon />
+            No budget items yet. Add items with vendors to see category breakdown.
+          </Alert>
+        </CardBody>
+      </Card>
+    );
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -22,30 +59,35 @@ export default function CategoryBreakdown({
       </CardHeader>
       <CardBody>
         <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={4}>
-          {budgetCategories.map((category) => {
-            const budgeted = getCategoryTotal(category);
-            const actual = getCategoryActual(category);
-            if (budgeted === 0 && actual === 0) return null;
+          {categories.map((category) => {
             const percentage =
-              budgeted > 0 ? Math.round((actual / budgeted) * 100) : 0;
+              category.budgeted > 0
+                ? Math.round((category.actual / category.budgeted) * 100)
+                : 0;
             return (
-              <Card key={category} variant="outline" size="sm">
+              <Card key={category.name} variant="outline" size="sm">
                 <CardBody>
                   <VStack align="stretch" spacing={2}>
                     <Heading size="xs" noOfLines={1}>
-                      {category}
+                      {category.name}
                     </Heading>
                     <HStack justify="space-between" fontSize="sm">
                       <Text color="gray.600">Budgeted:</Text>
-                      <Text fontWeight="600">K{budgeted.toLocaleString()}</Text>
+                      <Text fontWeight="600">
+                        K{category.budgeted.toLocaleString()}
+                      </Text>
                     </HStack>
                     <HStack justify="space-between" fontSize="sm">
                       <Text color="gray.600">Spent:</Text>
                       <Text
                         fontWeight="600"
-                        color={actual > budgeted ? "red.500" : "inherit"}
+                        color={
+                          category.actual > category.budgeted
+                            ? "red.500"
+                            : "inherit"
+                        }
                       >
-                        K{actual.toLocaleString()}
+                        K{category.actual.toLocaleString()}
                       </Text>
                     </HStack>
                     <Progress

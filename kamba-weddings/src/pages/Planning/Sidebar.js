@@ -187,7 +187,7 @@ export default function Sidebar({ onClose, ...rest }) {
           <Button
             onClick={handleLogout}
             size="sm"
-            colorScheme="gray"
+            colorScheme="blackAlpha"
             leftIcon={<ExternalLinkIcon />}
           >
             Logout

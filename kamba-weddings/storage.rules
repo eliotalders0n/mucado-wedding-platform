@@ -56,6 +56,13 @@ service firebase.storage {
       allow delete: if isAuthenticated() || isAdmin();
     }
 
+    // Payment receipts - authenticated users (admins)
+    match /receipts/{vendorId}/{allPaths=**} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated() && isValidFile();
+      allow delete: if isAuthenticated();
+    }
+
     // System files - admins only
     match /system/{allPaths=**} {
       allow read: if isAdmin();

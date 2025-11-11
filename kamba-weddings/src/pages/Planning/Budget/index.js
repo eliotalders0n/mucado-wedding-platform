@@ -21,7 +21,7 @@ import BudgetSuggestions from "./components/BudgetSuggestions";
 import CategoryBreakdown from "./components/CategoryBreakdown";
 import BudgetItemsTable from "./components/BudgetItemsTable";
 import BudgetItemModal from "./components/BudgetItemModal";
-import { budgetCategories, budgetSuggestions } from "./constants";
+import { budgetSuggestions } from "./constants";
 
 export default function Budget() {
   const [budgetItems, setBudgetItems] = useState([]);
@@ -296,18 +296,6 @@ export default function Budget() {
     }
   };
 
-  const getCategoryTotal = (category) => {
-    return budgetItems
-      .filter((item) => item.category === category)
-      .reduce((sum, item) => sum + item.budgeted, 0);
-  };
-
-  const getCategoryActual = (category) => {
-    return budgetItems
-      .filter((item) => item.category === category)
-      .reduce((sum, item) => sum + item.actual, 0);
-  };
-
   const handleSubmit = () => {
     if (editingItem) {
       updateItem();
@@ -320,7 +308,7 @@ export default function Budget() {
     <Container maxW="7xl" py={8}>
       <VStack spacing={8} align="stretch">
         <Box>
-          <Heading size="lg" color="gold.500" mb={2}>
+          <Heading size="lg" color="black" mb={2}>
             Wedding Budget Tracker
           </Heading>
           <Text color="gray.600">
@@ -343,11 +331,7 @@ export default function Budget() {
           onAddItem={handleModalOpen}
         />
 
-        <CategoryBreakdown
-          budgetCategories={budgetCategories}
-          getCategoryTotal={getCategoryTotal}
-          getCategoryActual={getCategoryActual}
-        />
+        <CategoryBreakdown budgetItems={budgetItems} />
 
         <BudgetItemsTable
           budgetItems={budgetItems}
@@ -366,7 +350,6 @@ export default function Budget() {
           editingItem={editingItem}
           newItem={newItem}
           setNewItem={setNewItem}
-          budgetCategories={budgetCategories}
           allServices={allServices}
           selectedService={selectedService}
           handleServiceChange={handleServiceChange}

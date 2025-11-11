@@ -1,7 +1,6 @@
 {
   "hosting": {
     "public": "build",
-    "site": "kamba-5ab4b",
     "ignore": [
       "firebase.json",
       "**/.*",
@@ -15,6 +14,8 @@
     ]
   },
   "firestore": {
+    "database": "(default)",
+    "location": "nam5",
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"
   },

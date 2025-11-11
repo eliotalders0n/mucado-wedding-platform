@@ -34,6 +34,7 @@ import {
   IconButton,
 } from "@chakra-ui/react";
 import { AddIcon, ChevronDownIcon, CalendarIcon } from "@chakra-ui/icons";
+import { MdLocationOn } from "react-icons/md";
 import { useWedding } from "../contexts/WeddingContext";
 
 export default function WeddingSelector() {
@@ -381,9 +382,12 @@ export default function WeddingSelector() {
                 </Text>
               )}
               {currentWedding.venue && (
-                <Text fontSize="sm" color="gray.600">
-                  📍 {currentWedding.venue}
-                </Text>
+                <HStack spacing={1}>
+                  <Box as={MdLocationOn} color="gray.600" />
+                  <Text fontSize="sm" color="gray.600">
+                    {currentWedding.venue}
+                  </Text>
+                </HStack>
               )}
             </HStack>
           )}

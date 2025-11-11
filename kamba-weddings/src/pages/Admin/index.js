@@ -11,6 +11,7 @@ import ContentReview from "./ContentReview";
 import QRGuestManagement from "./QRGuestManagement";
 import Analytics from "./Analytics";
 import SystemSettings from "./SystemSettings";
+import SeedVendors from "./SeedVendors";
 
 const AdminRoutes = () => {
   return (
@@ -21,6 +22,7 @@ const AdminRoutes = () => {
         <Route path="/roles" element={<RoleManagement />} />
         <Route path="/weddings" element={<WeddingManagement />} />
         <Route path="/vendors" element={<VendorManagement />} />
+        <Route path="/vendors/seed" element={<SeedVendors />} />
         <Route path="/finance" element={<FinanceManagement />} />
         <Route path="/content" element={<ContentReview />} />
         <Route path="/qr" element={<QRGuestManagement />} />

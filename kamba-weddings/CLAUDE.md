@@ -1,7 +1,11 @@
-# CLAUDE.md - Kamba Weddings Project
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Overview
 Kamba Weddings is a comprehensive React-based wedding planning platform combining Kamba's bridal styling expertise with Appfusion Studio's digital infrastructure. Features mobile-first design, QR code sharing, and granular portal access controls.
+
+**IMPORTANT:** The actual codebase is located in the `/kamba-weddings` subdirectory. All development commands should be run from that directory.
 
 ## Key Technologies
 - **Frontend**: React (no TypeScript), Chakra UI, React Router DOM
@@ -14,47 +18,37 @@ Kamba Weddings is a comprehensive React-based wedding planning platform combinin
 
 ## Development Commands
 
-### Start Development Server
+**Working Directory:** All commands must be run from the `/kamba-weddings` subdirectory.
+
 ```bash
-npm start
+cd kamba-weddings  # Always navigate here first
+npm start          # Start development server (localhost:3000)
+npm run build      # Build for production
+npm test           # Run tests
 ```
 
-### Build for Production
+### Environment Setup
+Create a `.env.local` file in `/kamba-weddings` with Firebase credentials (see `.env` for required variables):
 ```bash
-npm run build
-```
-
-### Run Tests
-```bash
-npm test
-```
-
-### Lint Code (if configured)
-```bash
-npm run lint
-```
-
-### Type Check (if configured)
-```bash
-npm run typecheck
+REACT_APP_FIREBASE_API_KEY=...
+REACT_APP_FIREBASE_AUTH_DOMAIN=...
+REACT_APP_FIREBASE_PROJECT_ID=...
+REACT_APP_FIREBASE_STORAGE_BUCKET=...
+REACT_APP_FIREBASE_MESSAGING_SENDER_ID=...
+REACT_APP_FIREBASE_APP_ID=...
 ```
 
 ## Firebase Commands
 
-### Deploy to Firebase Hosting
 ```bash
-firebase deploy
+firebase deploy              # Deploy hosting, Firestore rules, and storage rules
+firebase deploy --only hosting   # Deploy hosting only
+firebase deploy --only firestore # Deploy Firestore rules only
+firebase deploy --only storage   # Deploy storage rules only
+firebase login               # Authenticate Firebase CLI
 ```
 
-### Initialize Firebase (if needed)
-```bash
-firebase init
-```
-
-### Login to Firebase CLI
-```bash
-firebase login
-```
+**Note:** Firebase config is in `firebase.json`. Build output goes to `/build` directory.
 
 ## Git & GitHub Workflow
 
@@ -146,51 +140,65 @@ Follow this structure when adding entries:
 ## Project Structure
 
 ```
-src/
-├── components/
-│   ├── Layout/
-│   │   ├── Header.js          # Main navigation header
-│   │   └── Footer.js          # Site footer with branding
-│   ├── ProtectedRoute.js      # Route protection component
-│   └── WeddingSelector.js     # Wedding selection component
-├── contexts/
-│   ├── AuthContext.js         # Firebase authentication context
-│   ├── WeddingContext.js      # Wedding data management context
-│   └── GuestAuthContext.js    # Guest portal authentication
-├── firebase/
-│   ├── config.js              # Firebase configuration
-│   └── firestore.js           # Firestore database operations
-├── pages/
-│   ├── Auth/
-│   │   ├── Login.js           # User login page
-│   │   └── Register.js        # User registration page
-│   ├── Planning/
-│   │   ├── index.js           # Planning routes
-│   │   ├── PlanningDashboard.js  # Enhanced dashboard with wedding details management
-│   │   ├── PlanningLayout.js  # Planning page layout wrapper
-│   │   ├── Sidebar.js         # Planning navigation sidebar
-│   │   ├── Checklist.js       # Wedding checklist with tasks
-│   │   ├── Budget.js          # Budget tracker with categories
-│   │   ├── GuestList.js       # Guest management with RSVP
-│   │   └── PortalSettings.js  # Portal access control & QR code generation
-│   ├── Portal/
-│   │   ├── index.js           # Portal routes with wedding-specific URLs
-│   │   ├── PortalLayout.js    # Guest portal layout
-│   │   ├── PortalSidebar.js   # Portal navigation with dynamic filtering
-│   │   ├── PortalBottomNav.js # Mobile navigation with permission-based filtering
-│   │   ├── PortalMobileNav.js # Mobile top navigation
-│   │   ├── WeddingPortalLogin.js # Enhanced guest authentication with alphanumeric codes
-│   │   ├── GuestExperience.js # QR code guest experience
-│   │   ├── WeddingAlbum.js    # Post-wedding memories with access controls
-│   │   ├── Gallery.js         # Mobile-first photo gallery with full-screen viewing
-│   │   ├── Uploads.js         # Instagram-style camera capture & upload interface
-│   │   └── Timeline.js        # Live wedding timeline
-│   ├── Projection.js          # Advanced business projection tool with historical data
-│   ├── ProjectionGuide.js     # Comprehensive guide for projection tool usage
-│   └── Home.js                # Landing page
-└── theme/
-    └── index.js               # Chakra UI custom theme
+kamba-weddings/
+├── src/
+│   ├── components/
+│   │   ├── Layout/            # Header, Footer
+│   │   ├── Portal/Gallery/    # PhotoCard, VideoPlayer, AlbumGrid, CategoryTabs
+│   │   ├── ProtectedRoute.js  # Standard authentication wrapper
+│   │   ├── AdminProtectedRoute.js  # RBAC-enabled admin route protection
+│   │   └── WeddingSelector.js # Multi-wedding dropdown
+│   ├── contexts/
+│   │   ├── AuthContext.js     # User authentication & registration
+│   │   ├── RBACContext.js     # Role-Based Access Control system
+│   │   ├── WeddingContext.js  # Wedding CRUD operations
+│   │   └── GuestAuthContext.js # Guest portal authentication
+│   ├── firebase/
+│   │   ├── config.js          # Firebase initialization
+│   │   └── firestore.js       # Database helpers
+│   ├── pages/
+│   │   ├── Admin/             # Admin console (see Admin Panel Architecture below)
+│   │   ├── Auth/              # Login, Register
+│   │   ├── Planning/          # Dashboard, Budget, GuestList, Checklist, PortalSettings
+│   │   ├── Portal/            # Guest portal pages (Gallery, Uploads, Timeline, Album)
+│   │   ├── Error/             # Error pages
+│   │   ├── Home.js            # Landing page
+│   │   ├── Projection.js      # Business analytics tool
+│   │   └── PublicInvitation.js # Public invitation viewer
+│   ├── utils/
+│   │   ├── createSuperAdmin.js # Utility to create first super admin
+│   │   ├── photoUtils.js      # Photo processing helpers
+│   │   └── weddingUtils.js    # Wedding data helpers
+│   └── theme/
+│       └── index.js           # Chakra UI theme (black, white, gold)
+├── public/                    # Static assets
+├── firebase.json              # Firebase configuration
+├── firestore.rules            # Database security rules
+├── storage.rules              # Storage security rules
+└── package.json               # Dependencies
 ```
+
+## Admin Panel Architecture
+
+The admin console (`src/pages/Admin/`) provides comprehensive platform management:
+
+```
+Admin/
+├── AdminDashboard.js          # Overview stats and metrics
+├── AdminLayout.js             # Layout with RBAC-aware navigation
+├── AdminSidebar.js            # Permission-filtered menu
+├── UserManagement.js          # Manage couples and users
+├── WeddingManagement.js       # Oversee all wedding projects
+├── RoleManagement.js          # RBAC role configuration (super admin only)
+├── QRGuestManagement.js       # QR code analytics and guest interactions
+├── ContentReview.js           # Photo/content moderation
+├── Analytics.js               # Platform analytics and reports
+├── VendorManagement/          # Vendor management module
+├── FinanceManagement/         # Payment and payout tracking
+└── SystemSettings/            # Platform configuration
+```
+
+**Key Feature:** Admin routes use `AdminProtectedRoute` with RBAC permission checks.
 
 ## Key Features Status
 
@@ -264,33 +272,59 @@ src/
 | `allowPhotoUploads` | Upload functionality | Page-level blocking + navigation hiding |
 | `allowPhotoViewing` | Gallery/album access | Page-level blocking + navigation hiding |
 
-### 🚧 Features in Progress
-- **Planning Module Enhancements**:
-  - Advanced task categorization with deadlines and priorities
-  - Budget export functionality (PDF/CSV)
-  - Vendor management integration with contact tracking
-- **Event Day Features**:
-  - Real-time guest check-in system with QR code scanning
-  - Live event notifications and updates
-  - Guest interaction tracking and analytics
-- **Post-Wedding Features**:
-  - Automated album generation from uploaded photos
-  - Thank-you note generator with customizable templates
-  - Wedding memory compilation and sharing tools
+### ✅ Completed - Admin Console & RBAC
+- **Comprehensive Admin Panel** with dashboard, analytics, and management tools
+- **Role-Based Access Control (RBAC)** with 5 system roles and granular permissions
+- **User Management** - View, edit, suspend users with role assignment
+- **Wedding Management** - Oversee all weddings, tasks, guests, and budgets
+- **Content Review** - Photo moderation and approval workflows
+- **QR Guest Management** - Analytics and guest interaction tracking
+- **Role Management Page** - Visual permission matrix (super admin only)
+- **Dynamic Navigation** - Permission-filtered menus in admin interface
 
-### 🔮 Future Features
-- **AI-Powered Enhancements**:
-  - AI-driven styling suggestions based on preferences
-  - Automated photo categorization and tagging
-  - Smart timeline generation based on wedding details
-- **Advanced Integrations**:
-  - Vendor marketplace with booking capabilities
-  - Payment processing for services and deposits
-  - Social media integration for automatic sharing
-- **AR/VR Features**:
-  - AR try-on features for bridal wear
-  - Virtual venue tours and planning
-  - 360° photo/video integration
+### ✅ Completed - RBAC Implementation
+- Application-level permission system replacing complex Firebase rules
+- Real-time permission updates with Firestore listeners
+- Automatic user document creation with 'couple' role on signup
+- AdminProtectedRoute component with permission/role checks
+- Helper functions: hasPermission, hasRole, isAdmin, isSuperAdmin
+- Comprehensive permission categories across all platform features
+
+## Critical Architectural Decisions
+
+### No TypeScript
+This project uses **plain JavaScript** (not TypeScript). Maintain consistency by avoiding TypeScript syntax in all files.
+
+### RBAC Over Firebase Rules
+The platform uses **application-level RBAC** instead of complex Firebase security rules. This provides:
+- Centralized permission management in `RBACContext.js`
+- Flexible role definitions without rule redeployment
+- Easier testing and debugging
+- Simplified Firebase rules focusing on authentication only
+
+**Important:** When adding new features requiring permissions:
+1. Define permissions in RBACContext
+2. Use helper functions (hasPermission, hasRole) in components
+3. Keep Firebase rules simple (authenticated vs unauthenticated)
+
+### Real-Time Context Updates
+Key contexts (AuthContext, RBACContext, WeddingContext) use **Firestore listeners** rather than one-time fetches:
+- Permission changes take effect immediately
+- Wedding settings update without page refresh
+- Users see real-time data across devices
+
+### Portal URL Structure
+Guest portals use wedding-specific URLs: `/portal/{weddingId}`
+- Enables direct QR code linking
+- Separates guest experience from planning interface
+- Allows per-wedding access controls
+
+### Mobile-First Design Philosophy
+All UI components prioritize mobile experience:
+- Touch targets minimum 44x44px
+- Camera access as primary photo upload method
+- Full-screen interactions for immersive experience
+- Progressive enhancement for desktop
 
 ## Brand Identity
 
@@ -340,30 +374,120 @@ Located in `.env.local`:
 - Mobile-first responsive design approach
 - Professional error handling and loading states
 
+## Role-Based Access Control (RBAC) System
+
+**Context:** `RBACContext.js` provides comprehensive permission management.
+
+### System Roles
+1. **Super Admin** - Full system access (all permissions)
+2. **Admin** - User/wedding/content management (limited permissions)
+3. **Couple** - Own wedding management (default role on signup)
+4. **Vendor** - Assigned wedding and booking management
+5. **Guest** - Portal access only
+
+### Permission Categories
+- **User Management:** `users.read`, `users.write`, `users.delete`
+- **Wedding Management:** `weddings.read`, `weddings.write`, `weddings.delete`
+- **Photo Management:** `photos.read`, `photos.write`, `photos.delete`
+- **Guest Management:** `guests.read`, `guests.write`, `guests.delete`
+- **Budget/Task Management:** `budget.*`, `tasks.*`
+- **System:** `settings.*`, `roles.manage`, `reports.*`
+
+### RBAC Helper Functions
+```javascript
+const {
+  hasPermission,        // Check single permission
+  hasAnyPermission,     // Check if user has any of [permissions]
+  hasAllPermissions,    // Check if user has all of [permissions]
+  hasRole,              // Check specific role
+  isAdmin,              // Quick admin check
+  isSuperAdmin          // Quick super admin check
+} = useRBAC();
+```
+
+### Creating the First Super Admin
+Run utility from `/src/utils/createSuperAdmin.js` to create initial super admin account.
+
+**Reference:** See `RBAC_SETUP_GUIDE.md` for complete RBAC implementation details.
+
 ### Key Context Providers
-- **AuthContext**: Manages user authentication state and wedding access
-- **WeddingContext**: Handles wedding data, multi-wedding support, and CRUD operations
-- **GuestAuthContext**: Manages guest portal authentication with multiple access methods
+- **AuthContext**: User authentication, auto-creates user documents with 'couple' role on signup
+- **RBACContext**: Permission checking and role management
+- **WeddingContext**: Multi-wedding support, CRUD operations
+- **GuestAuthContext**: Guest portal authentication with alphanumeric codes
 
 ### Core Components
-- **ProtectedRoute**: Ensures authentication before accessing planning features
-- **WeddingSelector**: Dropdown component for switching between multiple weddings
-- **Layout Components**: Header, Footer, and specialized layouts for Planning and Portal
-- **Permission Components**: Dynamic navigation and page-level access controls
+- **ProtectedRoute**: Standard authentication wrapper for planning features
+- **AdminProtectedRoute**: RBAC-enabled route protection with permission checks
+- **WeddingSelector**: Multi-wedding dropdown for planners
+- **Layout Components**: Header, Footer, AdminLayout, PlanningLayout, PortalLayout
+- **Permission Components**: Dynamic navigation with permission-based filtering
 
-### Enhanced Database Schema
-- **Users Collection**: User profiles and authentication data
-- **Weddings Collection**: Wedding details, settings, and portal configurations
-  - `portalEnabled`: Boolean controlling overall portal access
-  - `guestCodeRequired`: Boolean requiring access code authentication
-  - `allowPhotoUploads`: Boolean controlling upload functionality
-  - `allowPhotoViewing`: Boolean controlling gallery/album access
-  - `guestAccessCode`: Alphanumeric code for portal access
-  - `portalMessage`: Custom welcome message for guests
-- **Tasks Subcollection**: Wedding planning tasks and checklists
-- **Budget Subcollection**: Budget items and expense tracking
-- **Guests Subcollection**: Guest lists and RSVP management
-- **Photos Collection**: Guest uploaded photos organized by wedding and category
+## Database Schema
+
+### Firestore Collections
+
+**users/** - User profiles with role-based permissions
+```javascript
+{
+  email: string,
+  role: 'couple' | 'admin' | 'superadmin' | 'vendor' | 'guest',
+  displayName: string,
+  firstName: string,
+  lastName: string,
+  phone: string,
+  createdAt: timestamp,
+  updatedAt: timestamp,
+  lastLoginAt: timestamp,
+  status: 'active' | 'suspended'
+}
+```
+
+**weddings/** - Wedding project data
+```javascript
+{
+  ownerId: string,                  // User ID of couple
+  coupleName: string,
+  weddingDate: timestamp,
+  venue: string,
+  portalEnabled: boolean,           // Master portal toggle
+  guestCodeRequired: boolean,       // Require access code for portal
+  guestAccessCode: string,          // Alphanumeric portal access code
+  allowPhotoUploads: boolean,       // Enable guest photo uploads
+  allowPhotoViewing: boolean,       // Enable guest gallery access
+  portalMessage: string,            // Custom guest welcome message
+  budget: number,
+  guestCount: number,
+  status: 'planning' | 'active' | 'completed',
+  createdAt: timestamp,
+  updatedAt: timestamp
+}
+```
+
+**weddings/{id}/tasks/** - Wedding planning tasks (subcollection)
+**weddings/{id}/budget/** - Budget items and tracking (subcollection)
+**weddings/{id}/guests/** - Guest list with RSVP status (subcollection)
+**weddings/{id}/invitations/** - Digital invitations (subcollection)
+**weddings/{id}/timeline/** - Wedding day timeline events (subcollection)
+
+**photos/** - Guest-uploaded media
+```javascript
+{
+  weddingId: string,
+  uploadedBy: string,
+  category: 'ceremony' | 'reception' | 'candid' | 'other',
+  url: string,
+  thumbnailUrl: string,
+  caption: string,
+  uploadedAt: timestamp,
+  approved: boolean,
+  isVideo: boolean
+}
+```
+
+**vendors/** - Wedding service providers (vendor management module)
+**payments/** - Transaction records (finance module)
+**roles/** - Custom role definitions for RBAC system
 
 ### QR Code Integration
 - **Dynamic Generation**: Wedding-specific portal URLs with unique QR codes
@@ -384,23 +508,61 @@ Located in `.env.local`:
 - **Dynamic Navigation**: Menu items show/hide based on permissions
 - **User Guidance**: Clear alternative suggestions when features are disabled
 
-### Testing Guidelines
-- Test authentication flows across all access methods
-- Verify Firebase integration and real-time updates
-- Check responsive design on multiple screen sizes
-- Validate form submissions and error handling
-- Test QR code generation and scanning functionality
-- Verify portal permission enforcement across all pages
-- Test mobile camera integration and photo upload flows
-- **Projection Tool Testing**: Validate historical data integration and regional pricing
-- **Financial Model Accuracy**: Test seasonality patterns and volatility scenarios
+## Testing & Development Guidelines
+
+### Testing Priority Areas
+1. **Authentication Flows**
+   - User signup/login with automatic role assignment
+   - Guest portal access with alphanumeric codes
+   - RBAC permission enforcement across routes
+   - Admin authentication and role verification
+
+2. **Permission System**
+   - Test all RBAC helper functions (hasPermission, hasRole, etc.)
+   - Verify AdminProtectedRoute blocks unauthorized access
+   - Check dynamic navigation filtering based on permissions
+   - Test role-specific feature visibility
+
+3. **Firebase Integration**
+   - Real-time listeners for wedding data and settings
+   - Photo upload/download functionality
+   - Firestore rules enforcement
+   - Storage rules validation
+
+4. **Mobile-First Features**
+   - Camera integration on mobile devices
+   - Touch interactions and swipe gestures
+   - Full-screen gallery viewing
+   - QR code generation and scanning
+
+5. **Portal Access Controls**
+   - portalEnabled master toggle enforcement
+   - Photo upload/viewing permission checks
+   - Guest access code validation
+   - Real-time settings updates without page refresh
+
+### Running Tests
+```bash
+cd kamba-weddings
+npm test                    # Run all tests
+npm test -- --coverage      # With coverage report
+npm test -- --watch         # Watch mode for development
+```
 
 ### Deployment Process
-1. **Build Project**: `npm run build`
-2. **Deploy to Firebase**: `firebase deploy`
-3. **Verify Deployment**: Test at Firebase hosting URL
-4. **QR Code Testing**: Verify QR codes work with deployed URLs
-5. **Mobile Testing**: Test on actual mobile devices for camera functionality
+```bash
+cd kamba-weddings
+npm run build              # Build production bundle
+firebase deploy            # Deploy everything (hosting + rules)
+```
+
+**Post-Deployment Checklist:**
+1. Test authentication flows on production URL
+2. Verify QR codes work with deployed portal URLs
+3. Test mobile camera integration on real devices
+4. Validate Firestore and Storage rules enforcement
+5. Check admin panel RBAC permissions
+6. Verify portal access controls work correctly
 
 ### Performance Considerations
 - **Image Optimization**: Automatic compression for uploaded photos
@@ -409,5 +571,45 @@ Located in `.env.local`:
 - **Caching**: Component-level caching for wedding settings
 - **Mobile Optimization**: Touch-friendly interactions with smooth animations
 
-## Support & Development
-For technical development and feature implementation, reference this document and the SETUP.md guide. The platform now includes comprehensive portal controls, mobile-first design, professional user experience across all wedding planning and guest portal features, plus an advanced business projection tool with historical market data integration for accurate financial modeling.
+## Additional Documentation
+
+This codebase includes comprehensive guides for specific features:
+
+- **RBAC_SETUP_GUIDE.md** - Complete RBAC implementation with Firebase rules setup
+- **RBAC_AUDIT_REPORT.md** - Security audit findings and permission alignment
+- **RBAC_ROUTE_PROTECTION_GUIDE.md** - Route protection implementation patterns
+- **ADMIN_SPEC.md** - Admin console architecture and data flow specifications
+- **GUEST_PORTAL_PERMISSIONS_GUIDE.md** - Guest portal access control documentation
+- **VENDOR_PAYOUT_SYSTEM_GUIDE.md** - Vendor payment and commission tracking
+- **SIGNUP_SETUP_GUIDE.md** - User registration and onboarding flow
+- **SETUP.md** - Initial project setup and configuration
+- **CHANGELOG.md** - Historical changes and version history (MUST update before commits)
+- **AUTHENTICATION_UPDATE_SUMMARY.md** - Authentication system enhancements
+
+## Common Development Patterns
+
+### Adding a New Admin Feature
+1. Create page in `src/pages/Admin/`
+2. Wrap route with `<AdminProtectedRoute requiredPermissions={[...]} />`
+3. Use `useRBAC()` hook for permission checks within component
+4. Add navigation item to `AdminSidebar.js` with permission filter
+5. Update `Admin/index.js` with new route
+
+### Adding a New Portal Feature
+1. Create page in `src/pages/Portal/`
+2. Add settings toggle to `weddings` collection schema (if needed)
+3. Implement setting check in `PortalSettings.js` management page
+4. Add permission enforcement in portal page component
+5. Update `PortalSidebar.js` and `PortalBottomNav.js` navigation
+
+### Modifying RBAC Permissions
+1. Update role definitions in `src/contexts/RBACContext.js`
+2. Adjust Firestore rules in `firestore.rules` if needed
+3. Test permission changes in RoleManagement admin page
+4. Document changes in CHANGELOG.md
+
+### Working with Firebase
+- **Config:** `src/firebase/config.js` - Firebase initialization
+- **Helpers:** `src/firebase/firestore.js` - Database operation helpers
+- **Rules:** `firestore.rules` and `storage.rules` - Security rules
+- **Deploy Rules Only:** `firebase deploy --only firestore` or `--only storage`
