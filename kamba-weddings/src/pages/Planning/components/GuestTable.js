@@ -48,7 +48,7 @@ export default function GuestTable({
   onClearSelection,
 }) {
   const getRSVPStatusColor = (status) =>
-    ({ attending: "green", declined: "red", pending: "gray" }[status] ||
+  ({ attending: "green", declined: "red", pending: "gray" }[status] ||
     "gray");
 
   return (
@@ -74,7 +74,7 @@ export default function GuestTable({
             <Th>RSVP Status</Th>
             <Th>Invitation</Th>
             <Th>Plus One</Th>
-           
+
             <Th>Actions</Th>
           </Tr>
         </Thead>
@@ -133,31 +133,8 @@ export default function GuestTable({
                   </Menu>
                 </Td>
                 <Td>
-                  <VStack spacing={1}>
-                    <Badge
-                      colorScheme={
-                        invitation
-                          ? invitation.status === "sent"
-                            ? "green"
-                            : invitation.status === "responded"
-                            ? "blue"
-                            : "yellow"
-                          : "gray"
-                      }
-                      size="sm"
-                    >
-                      {invitation ? invitation.status : "none"}
-                    </Badge>
-                    {!invitation ? (
-                      <Button
-                        size="xs"
-                        colorScheme="brand"
-                        leftIcon={<LinkIcon />}
-                        onClick={() => onCreateInvitation(guest.id)}
-                      >
-                        Create
-                      </Button>
-                    ) : (
+                  <VStack spacing={1} align="start">
+                    {invitation && (
                       <HStack spacing={1}>
                         {invitation.status === "pending" && (
                           <Button
@@ -168,19 +145,19 @@ export default function GuestTable({
                             Send
                           </Button>
                         )}
-                        <IconButton
-                          size="xs"
-                          variant="outline"
-                          icon={<CopyIcon />}
+                        <Badge
+                          colorScheme={"orange"}
+                          size="sm"
                           onClick={() => onCopyInvitationLink(invitation.id)}
-                        />
-                        <IconButton
-                          size="xs"
-                          variant="outline"
-                          colorScheme="red"
-                          icon={<DeleteIcon />}
-                          onClick={() => onRemoveInvitation(invitation.id)}
-                        />
+                        >
+                          <IconButton
+                            size="xs"
+                            variant="outline"
+                            icon={<CopyIcon />}
+                            title="Copy invitation link"
+                          />
+                          Copy
+                        </Badge>
                       </HStack>
                     )}
                   </VStack>
@@ -197,7 +174,7 @@ export default function GuestTable({
                     )}
                   </VStack>
                 </Td>
-                 
+
                 <Td>
                   <HStack>
                     <IconButton

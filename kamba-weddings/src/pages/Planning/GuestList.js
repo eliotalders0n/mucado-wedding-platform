@@ -2,40 +2,22 @@ import { useState, useRef, useEffect } from "react";
 import {
   Box,
   Container,
-  Heading,
   Text,
   VStack,
-  HStack,
   Card,
   CardBody,
   CardHeader,
-  Button,
-  Input,
-  Select,
   useDisclosure,
-  Menu,
-  MenuButton,
-  MenuList,
-  MenuItem,
-  useBreakpointValue,
   Flex,
-  Stack,
-  Badge,
-  Progress,
 } from "@chakra-ui/react";
-import {
-  AddIcon,
-  ChevronDownIcon,
-  AttachmentIcon,
-  ChatIcon,
-  DownloadIcon,
-  EmailIcon,
-} from "@chakra-ui/icons";
 
-// Import new components
+// Import components
+import GuestListHeader from "./components/GuestListHeader";
 import GuestStats from "./components/GuestStats";
-import GuestCard from "./components/GuestCard";
-import GuestTable from "./components/GuestTable";
+import ActionButtons from "./components/ActionButtons";
+import BulkActionsBar from "./components/BulkActionsBar";
+import SearchAndFilter from "./components/SearchAndFilter";
+import GuestListDisplay from "./components/GuestListDisplay";
 import GuestForm from "./components/GuestForm";
 import SendInvitationModal from "./components/SendInvitationModal";
 import ExcelImportModal from "./components/ExcelImportModal";
@@ -64,13 +46,12 @@ export default function GuestList() {
     onClose: onSendModalClose,
   } = useDisclosure();
 
-  const isDesktop = useBreakpointValue({ base: false, md: true });
-
   // Use custom hooks
   const {
     guests,
     invitations,
     loading,
+    loadData,
     addGuestToFirestore,
     updateGuestInFirestore,
     deleteGuestFromFirestore,
@@ -98,6 +79,10 @@ export default function GuestList() {
     isSomeSelected,
     sendBulkSMS,
     createBulkInvitations,
+    bulkDeleteGuests,
+    bulkUpdateRSVP,
+    bulkExportCSV,
+    bulkEmail,
   } = useBulkInvitations(guests, createGuestInvitation, markInvitationSent);
 
   // Excel import functionality
@@ -113,7 +98,7 @@ export default function GuestList() {
     handleFileUpload,
     confirmImport,
     cancelImport,
-  } = useExcelImport(addGuestToFirestore, updateGuestInFirestore, guests);
+  } = useExcelImport(addGuestToFirestore, updateGuestInFirestore, guests, createGuestInvitation, loadData);
 
   // Filter guests based on search and status
   const filteredGuests = guests.filter((guest) => {
@@ -247,14 +232,7 @@ export default function GuestList() {
     <Container maxW="7xl" py={8}>
       <VStack spacing={8} align="stretch">
         {/* Header */}
-        <Box>
-          <Heading size="lg" color="brand.500" mb={2}>
-            Guest List Management
-          </Heading>
-          <Text color="gray.600">
-            Manage your wedding guest list, track RSVPs, and organize seating
-          </Text>
-        </Box>
+        <GuestListHeader />
 
         {/* Statistics */}
         <GuestStats guests={guests} />
@@ -269,273 +247,79 @@ export default function GuestList() {
               gap={2}
             >
               <Box>
-                <Heading size="md">Guest Management</Heading>
+                <Text fontWeight="bold" fontSize="lg">
+                  Guest Management
+                </Text>
                 <Text color="gray.600" fontSize="sm">
                   Add guests and send invitations
                 </Text>
               </Box>
-              <HStack wrap="wrap" justify="flex-end" spacing={2}>
-                <Button
-                  leftIcon={<DownloadIcon />}
-                  colorScheme="gold"
-                  variant={"outline"}
-                  onClick={downloadExcelTemplate}
-                  size="sm"
-                >
-                  Download Excel Template
-                </Button>
-                {/* Import/Export Menu */}
-                <Menu>
-                  <MenuButton
-                    as={Button}
-                    rightIcon={<ChevronDownIcon />}
-                    leftIcon={<AttachmentIcon />}
-                    colorScheme="gold"
-                    variant="outline"
-                    size="sm"
-                  >
-                    Import/Export
-                  </MenuButton>
-                  <MenuList>
-                    <MenuItem onClick={() => fileInputRef.current?.click()}>
-                      Import from Excel/CSV
-                    </MenuItem>
-                    <MenuItem onClick={() => {}}>Export as CSV</MenuItem>
-                  </MenuList>
-                </Menu>
-
-                <Button
-                  leftIcon={<AddIcon />}
-                  colorScheme="gold"
-                  onClick={onOpen}
-                  size="sm"
-                >
-                  Add Guest
-                </Button>
-
-                {/* Hidden file input for Excel import */}
-                <Input
-                  type="file"
-                  ref={fileInputRef}
-                  accept=".csv,.xlsx,.xls"
-                  onChange={handleFileInputChange}
-                  display="none"
-                />
-              </HStack>
+              <ActionButtons
+                fileInputRef={fileInputRef}
+                onDownloadTemplate={downloadExcelTemplate}
+                onAddGuest={onOpen}
+                onFileInputChange={handleFileInputChange}
+              />
             </Flex>
           </CardHeader>
           <CardBody pt={0}>
             <VStack spacing={4} align="stretch">
               {/* Bulk Actions - Show when guests are selected */}
-              {selectedGuests.length > 0 && (
-                <VStack spacing={3} align="stretch">
-                  <HStack
-                    wrap="wrap"
-                    justify="space-between"
-                    p={3}
-                    bg="blue.50"
-                    rounded="md"
-                    border="1px solid"
-                    borderColor="blue.200"
-                  >
-                    <Badge colorScheme="blue" fontSize="sm" px={2} py={1}>
-                      {selectedGuests.length} selected
-                    </Badge>
-                    <HStack spacing={2} wrap="wrap">
-                      <Button
-                        leftIcon={<EmailIcon />}
-                        colorScheme="gold"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => createBulkInvitations(invitations)}
-                        isLoading={isBulkCreating}
-                        loadingText={bulkProgress.total > 0 ? `${bulkProgress.current}/${bulkProgress.total}` : "Creating..."}
-                      >
-                        Create Invitations
-                      </Button>
-                      <Button
-                        leftIcon={<ChatIcon />}
-                        colorScheme="blue"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => sendBulkSMS(invitations)}
-                        isLoading={isBulkSending}
-                        loadingText="Sending..."
-                      >
-                        Bulk SMS
-                      </Button>
-                      <Button variant="ghost" size="sm" onClick={clearSelection}>
-                        Clear
-                      </Button>
-                    </HStack>
-                  </HStack>
-
-                  {/* Progress Bar for Bulk Create */}
-                  {isBulkCreating && bulkProgress.total > 0 && (
-                    <Box p={3} bg="gray.50" rounded="md">
-                      <HStack justify="space-between" mb={2}>
-                        <Text fontSize="sm" fontWeight="medium">
-                          Creating invitations...
-                        </Text>
-                        <Text fontSize="sm" color="gray.600">
-                          {bulkProgress.current} / {bulkProgress.total}
-                        </Text>
-                      </HStack>
-                      <Progress
-                        value={(bulkProgress.current / bulkProgress.total) * 100}
-                        size="md"
-                        colorScheme="gold"
-                        hasStripe
-                        isAnimated
-                        borderRadius="md"
-                      />
-                    </Box>
-                  )}
-                </VStack>
-              )}
+              <BulkActionsBar
+                selectedCount={selectedGuests.length}
+                isBulkCreating={isBulkCreating}
+                isBulkSending={isBulkSending}
+                bulkProgress={bulkProgress}
+                onCreateInvitations={() => createBulkInvitations(invitations)}
+                onSendBulkSMS={() => sendBulkSMS(invitations)}
+                onBulkDelete={() => bulkDeleteGuests(deleteGuestFromFirestore)}
+                onBulkUpdateRSVP={(status) => bulkUpdateRSVP(status, updateRSVP)}
+                onBulkExport={bulkExportCSV}
+                onBulkEmail={bulkEmail}
+                onClearSelection={clearSelection}
+              />
 
               {/* Search and Filter */}
-              <Stack direction={{ base: "column", md: "row" }} spacing={4}>
-                <Input
-                  placeholder="Search guests..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
-                <Select
-                  value={filterStatus}
-                  onChange={(e) => setFilterStatus(e.target.value)}
-                >
-                  <option value="all">All Status</option>
-                  {rsvpStatuses.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </Select>
-              </Stack>
+              <SearchAndFilter
+                searchTerm={searchTerm}
+                filterStatus={filterStatus}
+                rsvpStatuses={rsvpStatuses}
+                onSearchChange={setSearchTerm}
+                onFilterChange={setFilterStatus}
+              />
             </VStack>
           </CardBody>
         </Card>
 
         {/* Guest List */}
-        <Card>
-          <CardHeader>
-            <HStack justify="space-between" align="center">
-              <Heading size="md">Guest Details</Heading>
-              <Text fontSize="sm" color="gray.600">
-                Showing {startIndex + 1}-{Math.min(endIndex, filteredGuests.length)} of {filteredGuests.length}
-              </Text>
-            </HStack>
-          </CardHeader>
-          <CardBody>
-            {isDesktop ? (
-              <GuestTable
-                guests={paginatedGuests}
-                getGuestInvitation={getGuestInvitation}
-                onEditGuest={handleEditGuest}
-                onDeleteGuest={deleteGuestFromFirestore}
-                onUpdateRSVP={updateRSVP}
-                onCreateInvitation={createGuestInvitation}
-                onSendInvitation={handleSendInvitation}
-                onCopyInvitationLink={copyInvitationLink}
-                onRemoveInvitation={removeInvitation}
-                // Bulk selection props
-                selectedGuests={selectedGuests}
-                onToggleGuestSelection={toggleGuestSelection}
-                isAllSelected={isAllSelected}
-                isSomeSelected={isSomeSelected}
-                onSelectAll={selectAllGuests}
-                onClearSelection={clearSelection}
-              />
-            ) : (
-              <VStack spacing={4} align="stretch">
-                {paginatedGuests.map((guest) => (
-                  <GuestCard
-                    key={guest.id}
-                    guest={guest}
-                    invitation={getGuestInvitation(guest.id)}
-                    rsvpStatuses={rsvpStatuses}
-                    onEditGuest={handleEditGuest}
-                    onDeleteGuest={deleteGuestFromFirestore}
-                    onUpdateRSVP={updateRSVP}
-                    onCreateInvitation={createGuestInvitation}
-                    onSendInvitation={handleSendInvitation}
-                    onCopyInvitationLink={copyInvitationLink}
-                    onRemoveInvitation={removeInvitation}
-                    // Bulk selection props
-                    isSelected={selectedGuests.includes(guest.id)}
-                    onToggleSelection={toggleGuestSelection}
-                  />
-                ))}
-              </VStack>
-            )}
-
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <HStack justify="space-between" align="center" mt={6} pt={6} borderTop="1px solid" borderColor="gray.200">
-                <Button
-                  onClick={handlePreviousPage}
-                  isDisabled={currentPage === 1}
-                  size="sm"
-                  variant="outline"
-                  colorScheme="gold"
-                >
-                  Previous
-                </Button>
-
-                <HStack spacing={2}>
-                  {/* Show page numbers */}
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => {
-                    // Show first page, last page, current page, and pages around current
-                    const showPage =
-                      page === 1 ||
-                      page === totalPages ||
-                      (page >= currentPage - 1 && page <= currentPage + 1);
-
-                    // Show ellipsis
-                    const showEllipsisBefore = page === currentPage - 2 && currentPage > 3;
-                    const showEllipsisAfter = page === currentPage + 2 && currentPage < totalPages - 2;
-
-                    if (!showPage && !showEllipsisBefore && !showEllipsisAfter) {
-                      return null;
-                    }
-
-                    if (showEllipsisBefore || showEllipsisAfter) {
-                      return (
-                        <Text key={`ellipsis-${page}`} px={2} color="gray.500">
-                          ...
-                        </Text>
-                      );
-                    }
-
-                    return (
-                      <Button
-                        key={page}
-                        onClick={() => handlePageChange(page)}
-                        size="sm"
-                        variant={currentPage === page ? "solid" : "outline"}
-                        colorScheme="gold"
-                        minW="40px"
-                      >
-                        {page}
-                      </Button>
-                    );
-                  })}
-                </HStack>
-
-                <Button
-                  onClick={handleNextPage}
-                  isDisabled={currentPage === totalPages}
-                  size="sm"
-                  variant="outline"
-                  colorScheme="gold"
-                >
-                  Next
-                </Button>
-              </HStack>
-            )}
-          </CardBody>
-        </Card>
+        <GuestListDisplay
+          paginatedGuests={paginatedGuests}
+          filteredGuests={filteredGuests}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          itemsPerPage={itemsPerPage}
+          rsvpStatuses={rsvpStatuses}
+          // Pagination handlers
+          onPageChange={handlePageChange}
+          onPreviousPage={handlePreviousPage}
+          onNextPage={handleNextPage}
+          // Guest action handlers
+          getGuestInvitation={getGuestInvitation}
+          onEditGuest={handleEditGuest}
+          onDeleteGuest={deleteGuestFromFirestore}
+          onUpdateRSVP={updateRSVP}
+          onCreateInvitation={createGuestInvitation}
+          onSendInvitation={handleSendInvitation}
+          onCopyInvitationLink={copyInvitationLink}
+          onRemoveInvitation={removeInvitation}
+          // Bulk selection props
+          selectedGuests={selectedGuests}
+          onToggleGuestSelection={toggleGuestSelection}
+          isAllSelected={isAllSelected}
+          isSomeSelected={isSomeSelected}
+          onSelectAll={selectAllGuests}
+          onClearSelection={clearSelection}
+        />
 
         {/* Guest Form Modal */}
         <GuestForm

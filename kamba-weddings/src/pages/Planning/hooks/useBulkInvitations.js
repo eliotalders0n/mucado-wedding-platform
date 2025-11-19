@@ -243,6 +243,267 @@ export function useBulkInvitations(
     }
   };
 
+  // Bulk delete guests
+  const bulkDeleteGuests = async (deleteGuestFromFirestore) => {
+    if (!selectedGuests.length) {
+      toast({
+        title: "No guests selected",
+        description: "Please select guests to delete",
+        status: "warning",
+        duration: 3000,
+        isClosable: true,
+      });
+      return;
+    }
+
+    // Confirm deletion
+    const confirmDelete = window.confirm(
+      `Are you sure you want to delete ${selectedGuests.length} guest${
+        selectedGuests.length > 1 ? "s" : ""
+      }? This action cannot be undone.`
+    );
+
+    if (!confirmDelete) return;
+
+    setIsBulkCreating(true);
+    setBulkProgress({ current: 0, total: selectedGuests.length });
+
+    let successCount = 0;
+    let errorCount = 0;
+
+    try {
+      for (let i = 0; i < selectedGuests.length; i++) {
+        const guestId = selectedGuests[i];
+        try {
+          await deleteGuestFromFirestore(guestId);
+          successCount++;
+        } catch (error) {
+          console.error(`Error deleting guest ${guestId}:`, error);
+          errorCount++;
+        }
+        setBulkProgress({ current: i + 1, total: selectedGuests.length });
+      }
+
+      toast({
+        title: "Bulk delete completed",
+        description: `${successCount} deleted${
+          errorCount > 0 ? `, ${errorCount} failed` : ""
+        }`,
+        status: errorCount === 0 ? "success" : "warning",
+        duration: 5000,
+        isClosable: true,
+      });
+
+      clearSelection();
+      setBulkProgress({ current: 0, total: 0 });
+    } catch (error) {
+      toast({
+        title: "Error deleting guests",
+        description: error.message,
+        status: "error",
+        duration: 5000,
+        isClosable: true,
+      });
+      setBulkProgress({ current: 0, total: 0 });
+    } finally {
+      setIsBulkCreating(false);
+    }
+  };
+
+  // Bulk update RSVP status
+  const bulkUpdateRSVP = async (status, updateRSVP) => {
+    if (!selectedGuests.length) {
+      toast({
+        title: "No guests selected",
+        description: "Please select guests to update RSVP",
+        status: "warning",
+        duration: 3000,
+        isClosable: true,
+      });
+      return;
+    }
+
+    setIsBulkCreating(true);
+    setBulkProgress({ current: 0, total: selectedGuests.length });
+
+    let successCount = 0;
+    let errorCount = 0;
+
+    try {
+      for (let i = 0; i < selectedGuests.length; i++) {
+        const guestId = selectedGuests[i];
+        try {
+          await updateRSVP(guestId, status);
+          successCount++;
+        } catch (error) {
+          console.error(`Error updating RSVP for guest ${guestId}:`, error);
+          errorCount++;
+        }
+        setBulkProgress({ current: i + 1, total: selectedGuests.length });
+      }
+
+      toast({
+        title: "Bulk RSVP update completed",
+        description: `${successCount} updated to ${status}${
+          errorCount > 0 ? `, ${errorCount} failed` : ""
+        }`,
+        status: errorCount === 0 ? "success" : "warning",
+        duration: 5000,
+        isClosable: true,
+      });
+
+      clearSelection();
+      setBulkProgress({ current: 0, total: 0 });
+    } catch (error) {
+      toast({
+        title: "Error updating RSVP",
+        description: error.message,
+        status: "error",
+        duration: 5000,
+        isClosable: true,
+      });
+      setBulkProgress({ current: 0, total: 0 });
+    } finally {
+      setIsBulkCreating(false);
+    }
+  };
+
+  // Bulk export to CSV
+  const bulkExportCSV = () => {
+    if (!selectedGuests.length) {
+      toast({
+        title: "No guests selected",
+        description: "Please select guests to export",
+        status: "warning",
+        duration: 3000,
+        isClosable: true,
+      });
+      return;
+    }
+
+    try {
+      const selectedGuestsData = getSelectedGuestsData();
+
+      // Create CSV headers
+      const headers = [
+        "Name",
+        "Email",
+        "Phone",
+        "RSVP Status",
+        "Plus One",
+        "Plus One Name",
+        "Notes",
+      ];
+
+      // Create CSV rows
+      const rows = selectedGuestsData.map((guest) => [
+        guest.name || "",
+        guest.email || "",
+        guest.phone || "",
+        guest.rsvpStatus || "pending",
+        guest.plusOne ? "Yes" : "No",
+        guest.plusOneDetails?.name || "",
+        guest.notes || "",
+      ]);
+
+      // Combine headers and rows
+      let csvContent = headers.join(",") + "\n";
+      rows.forEach((row) => {
+        const escapedRow = row.map((cell) => {
+          const cellStr = String(cell);
+          return cellStr.includes(",") ? `"${cellStr.replace(/"/g, '""')}"` : cellStr;
+        });
+        csvContent += escapedRow.join(",") + "\n";
+      });
+
+      // Download CSV
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      link.setAttribute("href", url);
+      link.setAttribute(
+        "download",
+        `selected_guests_${new Date().toISOString().split("T")[0]}.csv`
+      );
+      link.style.visibility = "hidden";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      toast({
+        title: "Export successful",
+        description: `${selectedGuests.length} guests exported to CSV`,
+        status: "success",
+        duration: 3000,
+        isClosable: true,
+      });
+    } catch (error) {
+      toast({
+        title: "Export failed",
+        description: error.message,
+        status: "error",
+        duration: 5000,
+        isClosable: true,
+      });
+    }
+  };
+
+  // Bulk email
+  const bulkEmail = () => {
+    if (!selectedGuests.length) {
+      toast({
+        title: "No guests selected",
+        description: "Please select guests to email",
+        status: "warning",
+        duration: 3000,
+        isClosable: true,
+      });
+      return;
+    }
+
+    try {
+      const selectedGuestsData = getSelectedGuestsData();
+      const emails = selectedGuestsData
+        .filter((guest) => guest.email)
+        .map((guest) => guest.email);
+
+      if (emails.length === 0) {
+        toast({
+          title: "No email addresses",
+          description: "Selected guests don't have email addresses",
+          status: "warning",
+          duration: 3000,
+          isClosable: true,
+        });
+        return;
+      }
+
+      // Create mailto link with BCC (to hide recipients from each other)
+      const subject = encodeURIComponent(
+        `Wedding Invitation - ${currentWedding?.couple || "Our Wedding"}`
+      );
+      const mailtoLink = `mailto:?bcc=${emails.join(",")}&subject=${subject}`;
+
+      window.location.href = mailtoLink;
+
+      toast({
+        title: "Email client opened",
+        description: `${emails.length} recipients added to BCC`,
+        status: "success",
+        duration: 3000,
+        isClosable: true,
+      });
+    } catch (error) {
+      toast({
+        title: "Error opening email client",
+        description: error.message,
+        status: "error",
+        duration: 3000,
+        isClosable: true,
+      });
+    }
+  };
+
   return {
     selectedGuests,
     isBulkSending,
@@ -256,5 +517,9 @@ export function useBulkInvitations(
     getSelectedGuestsData,
     sendBulkSMS,
     createBulkInvitations,
+    bulkDeleteGuests,
+    bulkUpdateRSVP,
+    bulkExportCSV,
+    bulkEmail,
   };
 }
