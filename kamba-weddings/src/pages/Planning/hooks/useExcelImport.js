@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useToast } from "@chakra-ui/react";
 
-export function useExcelImport(addGuestToFirestore, updateGuestInFirestore, existingGuests = []) {
+export function useExcelImport(addGuestToFirestore, updateGuestInFirestore, existingGuests = [], createGuestInvitation = null, loadData = null) {
   const [isImporting, setIsImporting] = useState(false);
   const [importPreview, setImportPreview] = useState([]);
   const [showPreview, setShowPreview] = useState(false);
@@ -311,16 +311,32 @@ export function useExcelImport(addGuestToFirestore, updateGuestInFirestore, exis
             if (duplicateHandling === "overwrite") {
               // Update existing guest
               const { isDuplicate, existingGuestId, ...guestData } = guest;
-              await updateGuestInFirestore(existingGuestId, guestData);
+              // Don't show toast or reload data for each guest
+              await updateGuestInFirestore(existingGuestId, guestData, { showToast: false, reloadData: false });
+
+              // Create invitation if it doesn't exist and createGuestInvitation is available
+              if (createGuestInvitation) {
+                try {
+                  // Check if guest already has an invitation by looking at existing guest
+                  const existingGuest = existingGuests.find(g => g.id === existingGuestId);
+                  if (!existingGuest?.invitationId) {
+                    await createGuestInvitation(existingGuestId, false);
+                  }
+                } catch (invError) {
+                  console.error(`Error creating invitation for updated guest ${guest.name}:`, invError);
+                }
+              }
+
               updatedCount++;
             } else {
               // Skip duplicate
               skippedCount++;
             }
           } else {
-            // Add new guest
+            // Add new guest (invitation is automatically created by Firebase)
             const { isDuplicate, ...guestData } = guest;
-            await addGuestToFirestore(guestData);
+            // Don't show toast or reload data for each guest
+            await addGuestToFirestore(guestData, { showToast: false, reloadData: false });
             addedCount++;
           }
         } catch (error) {
@@ -330,6 +346,11 @@ export function useExcelImport(addGuestToFirestore, updateGuestInFirestore, exis
 
         // Update progress
         setImportProgress({ current: i + 1, total: importPreview.length });
+      }
+
+      // Reload all data once at the end
+      if (loadData && (addedCount > 0 || updatedCount > 0)) {
+        await loadData();
       }
 
       // Build success message

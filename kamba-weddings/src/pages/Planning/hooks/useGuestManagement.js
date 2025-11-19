@@ -10,6 +10,7 @@ import {
   getWeddingInvitations,
   updateInvitationStatus,
   deleteInvitation,
+  updateInvitationRSVP,
 } from "../../../firebase/firestore";
 
 export function useGuestManagement() {
@@ -19,8 +20,8 @@ export function useGuestManagement() {
   const toast = useToast();
   const { currentWedding } = useWedding();
 
-  // Load data when wedding changes
-  useEffect(() => {
+  // Load data function
+  const loadData = async () => {
     if (!currentWedding) {
       setGuests([]);
       setInvitations([]);
@@ -28,89 +29,158 @@ export function useGuestManagement() {
       return;
     }
 
-    const loadData = async () => {
-      try {
-        setLoading(true);
-        const [firestoreGuests, weddingInvitations] = await Promise.all([
-          getGuests(currentWedding.id),
-          getWeddingInvitations(currentWedding.id),
-        ]);
-        setGuests(firestoreGuests);
-        setInvitations(weddingInvitations);
-      } catch (error) {
-        console.error("Error loading data:", error);
+    try {
+      setLoading(true);
+      const [firestoreGuests, weddingInvitations] = await Promise.all([
+        getGuests(currentWedding.id),
+        getWeddingInvitations(currentWedding.id),
+      ]);
+      setGuests(firestoreGuests);
+      setInvitations(weddingInvitations);
+    } catch (error) {
+      console.error("Error loading data:", error);
+      toast({
+        title: "Error loading data",
+        description: error.message,
+        status: "error",
+        duration: 3000,
+        isClosable: true,
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Load data when wedding changes
+  useEffect(() => {
+    loadData();
+  }, [currentWedding]);
+
+  // Add guest
+  const addGuestToFirestore = async (guestData, options = {}) => {
+    const { showToast = true, reloadData = true } = options;
+
+    if (!guestData.name.trim()) {
+      if (showToast) {
         toast({
-          title: "Error loading data",
+          title: "Name required",
+          description: "Please enter a guest name",
+          status: "error",
+          duration: 3000,
+          isClosable: true,
+        });
+      }
+      throw new Error("Guest name is required");
+    }
+
+    if (!currentWedding) {
+      if (showToast) {
+        toast({
+          title: "No wedding selected",
+          description: "Please create or select a wedding first",
+          status: "error",
+          duration: 3000,
+          isClosable: true,
+        });
+      }
+      throw new Error("No wedding selected");
+    }
+
+    try {
+      const guestId = await addGuest(currentWedding.id, guestData);
+
+      // Reload data to get the complete guest and invitation data from Firebase
+      if (reloadData) {
+        await loadData();
+      }
+
+      if (showToast) {
+        toast({
+          title: "Guest added!",
+          description: guestData.name,
+          status: "success",
+          duration: 2000,
+          isClosable: true,
+        });
+      }
+      return guestId;
+    } catch (error) {
+      if (showToast) {
+        toast({
+          title: "Error adding guest",
           description: error.message,
           status: "error",
           duration: 3000,
           isClosable: true,
         });
-      } finally {
-        setLoading(false);
       }
-    };
-
-    loadData();
-  }, [currentWedding, toast]);
-
-  // Add guest
-  const addGuestToFirestore = async (guestData) => {
-    if (!guestData.name.trim() || !currentWedding) return;
-    try {
-      const guestId = await addGuest(currentWedding.id, guestData);
-      setGuests([...guests, { ...guestData, id: guestId }]);
-      toast({
-        title: "Guest added!",
-        description: guestData.name,
-        status: "success",
-        duration: 2000,
-        isClosable: true,
-      });
-      return guestId;
-    } catch (error) {
-      toast({
-        title: "Error adding guest",
-        description: error.message,
-        status: "error",
-        duration: 3000,
-        isClosable: true,
-      });
       throw error;
     }
   };
 
   // Update guest
-  const updateGuestInFirestore = async (guestId, guestData) => {
-    if (!currentWedding) return;
+  const updateGuestInFirestore = async (guestId, guestData, options = {}) => {
+    const { showToast = true, reloadData = false } = options;
+
+    if (!currentWedding) {
+      if (showToast) {
+        toast({
+          title: "No wedding selected",
+          description: "Please create or select a wedding first",
+          status: "error",
+          duration: 3000,
+          isClosable: true,
+        });
+      }
+      throw new Error("No wedding selected");
+    }
     try {
       await updateGuest(currentWedding.id, guestId, guestData);
-      setGuests(
-        guests.map((g) =>
-          g.id === guestId ? { ...guestData, id: guestId } : g
-        )
-      );
-      toast({
-        title: "Guest updated!",
-        status: "success",
-        duration: 2000,
-        isClosable: true,
-      });
+
+      if (reloadData) {
+        await loadData();
+      } else {
+        setGuests(
+          guests.map((g) =>
+            g.id === guestId ? { ...guestData, id: guestId } : g
+          )
+        );
+      }
+
+      if (showToast) {
+        toast({
+          title: "Guest updated!",
+          status: "success",
+          duration: 2000,
+          isClosable: true,
+        });
+      }
     } catch (error) {
-      toast({
-        title: "Error updating guest",
-        description: error.message,
-        status: "error",
-        duration: 3000,
-        isClosable: true,
-      });
+      if (showToast) {
+        toast({
+          title: "Error updating guest",
+          description: error.message,
+          status: "error",
+          duration: 3000,
+          isClosable: true,
+        });
+      }
       throw error;
     }
   };
 
   // Delete guest
   const deleteGuestFromFirestore = async (guestId) => {
-    if (!currentWedding) return;
+    if (!currentWedding) {
+      toast({
+        title: "No wedding selected",
+        description: "Please create or select a wedding first",
+        status: "error",
+        duration: 3000,
+        isClosable: true,
+      });
+      throw new Error("No wedding selected");
+    }
     try {
       await deleteGuest(currentWedding.id, guestId);
       setGuests(guests.filter((guest) => guest.id !== guestId));
@@ -132,19 +202,50 @@ export function useGuestManagement() {
     }
   };
 
-  // Update RSVP
+  // Update RSVP - syncs both guest and invitation
   const updateRSVP = async (guestId, status) => {
-    if (!currentWedding) return;
+    if (!currentWedding) {
+      toast({
+        title: "No wedding selected",
+        description: "Please create or select a wedding first",
+        status: "error",
+        duration: 3000,
+        isClosable: true,
+      });
+      throw new Error("No wedding selected");
+    }
     const guest = guests.find((g) => g.id === guestId);
-    if (!guest) return;
+    if (!guest) {
+      toast({
+        title: "Guest not found",
+        description: "Unable to find guest to update",
+        status: "error",
+        duration: 3000,
+        isClosable: true,
+      });
+      throw new Error("Guest not found");
+    }
     try {
-      const updates = {
-        ...guest,
-        rsvpStatus: status,
-        rsvpDate: new Date().toISOString().split("T")[0],
-      };
-      await updateGuest(currentWedding.id, guestId, updates);
-      setGuests(guests.map((g) => (g.id === guestId ? updates : g)));
+      // Find the guest's invitation
+      const invitation = invitations.find((inv) => inv.guestId === guestId);
+
+      // If invitation exists, use updateInvitationRSVP which syncs both
+      if (invitation) {
+        await updateInvitationRSVP(currentWedding.id, invitation.id, status);
+
+        // Reload data to get updated guest and invitation
+        await loadData();
+      } else {
+        // No invitation exists, just update guest
+        const updates = {
+          ...guest,
+          rsvpStatus: status,
+          rsvpDate: new Date().toISOString().split("T")[0],
+        };
+        await updateGuest(currentWedding.id, guestId, updates);
+        setGuests(guests.map((g) => (g.id === guestId ? updates : g)));
+      }
+
       toast({
         title: `RSVP updated for ${guest.name}`,
         description: `Status: ${status}`,
@@ -170,7 +271,7 @@ export function useGuestManagement() {
   };
 
   // Create invitation for guest
-  const createGuestInvitation = async (guestId) => {
+  const createGuestInvitation = async (guestId, showToast = true) => {
     if (!currentWedding) return;
     try {
       const invitationId = await createInvitation(currentWedding.id, guestId);
@@ -194,22 +295,26 @@ export function useGuestManagement() {
       );
       setGuests(updatedGuests);
 
-      toast({
-        title: "Invitation created!",
-        description: "Invitation is ready to be sent",
-        status: "success",
-        duration: 2000,
-        isClosable: true,
-      });
+      if (showToast) {
+        toast({
+          title: "Invitation created!",
+          description: "Invitation is ready to be sent",
+          status: "success",
+          duration: 2000,
+          isClosable: true,
+        });
+      }
       return invitationId;
     } catch (error) {
-      toast({
-        title: "Error creating invitation",
-        description: error.message,
-        status: "error",
-        duration: 3000,
-        isClosable: true,
-      });
+      if (showToast) {
+        toast({
+          title: "Error creating invitation",
+          description: error.message,
+          status: "error",
+          duration: 3000,
+          isClosable: true,
+        });
+      }
       throw error;
     }
   };
@@ -311,6 +416,7 @@ export function useGuestManagement() {
     guests,
     invitations,
     loading,
+    loadData,
     addGuestToFirestore,
     updateGuestInFirestore,
     deleteGuestFromFirestore,

@@ -107,11 +107,11 @@ export default function GuestCard({
                     : invitation.status === "responded"
                     ? "blue"
                     : "yellow"
-                  : "gray"
+                  : "orange"
               }
               size="sm"
             >
-              {invitation ? invitation.status : "no invitation"}
+              {invitation ? invitation.status : "loading..."}
             </Badge>
           </HStack>
 
@@ -183,18 +183,8 @@ export default function GuestCard({
             <Text>{guest.dietaryRestrictions}</Text>
           </HStack>
 
-          <VStack spacing={2}>
-            {!invitation ? (
-              <Button
-                size="xs"
-                colorScheme="brand"
-                leftIcon={<LinkIcon />}
-                onClick={() => onCreateInvitation(guest.id)}
-                w="full"
-              >
-                Create Invitation
-              </Button>
-            ) : (
+          {invitation && (
+            <VStack spacing={2} w="full">
               <HStack spacing={2} w="full">
                 {invitation.status === "pending" && (
                   <Button
@@ -215,16 +205,9 @@ export default function GuestCard({
                 >
                   Copy Link
                 </Button>
-                <IconButton
-                  size="xs"
-                  variant="outline"
-                  colorScheme="red"
-                  icon={<DeleteIcon />}
-                  onClick={() => onRemoveInvitation(invitation.id)}
-                />
               </HStack>
-            )}
-          </VStack>
+            </VStack>
+          )}
         </VStack>
       </CardBody>
     </Card>

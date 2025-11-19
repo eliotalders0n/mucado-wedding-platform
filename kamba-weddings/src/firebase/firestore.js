@@ -10,7 +10,8 @@ import {
   where,
   orderBy,
   onSnapshot,
-  serverTimestamp
+  serverTimestamp,
+  writeBatch
 } from 'firebase/firestore';
 import { db } from './config';
 
@@ -123,11 +124,42 @@ export const deleteBudgetItem = async (weddingId, budgetId) => {
 
 // Guest Management
 export const addGuest = async (weddingId, guestData) => {
-  const guestRef = await addDoc(collection(db, 'weddings', weddingId, 'guests'), {
+  // Create references for the new documents
+  const guestRef = doc(collection(db, 'weddings', weddingId, 'guests'));
+  const invitationRef = doc(collection(db, 'weddings', weddingId, 'invitations'));
+
+  // Generate invitation code
+  const invitationCode = Math.random().toString(36).substring(2, 10).toUpperCase();
+
+  // Use batch write for atomic operation
+  const batch = writeBatch(db);
+
+  // Add guest document
+  batch.set(guestRef, {
     ...guestData,
+    invitationId: invitationRef.id,
+    invitationStatus: 'pending',
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp()
   });
+
+  // Add invitation document
+  batch.set(invitationRef, {
+    guestId: guestRef.id,
+    invitationCode,
+    status: 'pending',
+    sentDate: null,
+    deliveredDate: null,
+    openedDate: null,
+    rsvpResponse: 'pending',
+    rsvpDate: null,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp()
+  });
+
+  // Commit the batch
+  await batch.commit();
+
   return guestRef.id;
 };
 
