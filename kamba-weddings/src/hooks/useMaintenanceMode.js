@@ -14,10 +14,13 @@ export const useMaintenanceMode = () => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    let mounted = true;
+
     // Set up real-time listener for system settings
     const unsubscribe = onSnapshot(
       doc(db, 'admin', 'systemSettings'),
       (docSnapshot) => {
+        if (!mounted) return;
         try {
           if (docSnapshot.exists()) {
             const data = docSnapshot.data();
@@ -37,6 +40,7 @@ export const useMaintenanceMode = () => {
         }
       },
       (err) => {
+        if (!mounted) return;
         console.error('Error listening to maintenance mode:', err);
         setError(err.message);
         setIsMaintenanceMode(false);
@@ -45,7 +49,10 @@ export const useMaintenanceMode = () => {
     );
 
     // Cleanup listener on unmount
-    return () => unsubscribe();
+    return () => {
+      mounted = false;
+      unsubscribe();
+    };
   }, []);
 
   return { isMaintenanceMode, loading, error };

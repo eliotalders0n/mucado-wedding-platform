@@ -72,7 +72,7 @@ export default function Footer() {
             <Stack direction={"row"} align={"center"} spacing={2}>
               <Text fontSize={"sm"}>Powered by</Text>
               <Tag size={"sm"} variant={"solid"} colorScheme={"brand"}>
-                Appfusion Studio
+                <a href="https://appsetstudio.com/">Appfusion Studio</a>
               </Tag>
             </Stack>
             <Text fontSize={"xs"} color={"gray.500"} mb={10}>

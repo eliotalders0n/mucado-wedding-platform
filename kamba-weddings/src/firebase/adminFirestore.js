@@ -491,6 +491,11 @@ export const subscribeToAdminDashboard = (callback) => {
     (snapshot) => {
       // This will trigger when weddings are added/removed
       callback({ type: 'weddings_changed', count: snapshot.size });
+    },
+    (error) => {
+      console.error('Error subscribing to weddings:', error);
+      // Return 0 count on error to prevent UI issues
+      callback({ type: 'weddings_changed', count: 0, error: true });
     }
   );
   unsubscribers.push(weddingsUnsub);
@@ -500,13 +505,24 @@ export const subscribeToAdminDashboard = (callback) => {
     collection(db, 'users'),
     (snapshot) => {
       callback({ type: 'users_changed', count: snapshot.size });
+    },
+    (error) => {
+      console.error('Error subscribing to users:', error);
+      // Return 0 count on error to prevent UI issues
+      callback({ type: 'users_changed', count: 0, error: true });
     }
   );
   unsubscribers.push(usersUnsub);
 
   // Return function to unsubscribe from all
   return () => {
-    unsubscribers.forEach(unsub => unsub());
+    unsubscribers.forEach(unsub => {
+      try {
+        unsub();
+      } catch (err) {
+        console.error('Error unsubscribing from dashboard:', err);
+      }
+    });
   };
 };
 

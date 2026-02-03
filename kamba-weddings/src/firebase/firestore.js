@@ -79,16 +79,28 @@ export const deleteTask = async (weddingId, taskId) => {
 };
 
 // Real-time task updates
-export const subscribeToTasks = (weddingId, callback) => {
+export const subscribeToTasks = (weddingId, callback, onError) => {
   const q = query(
     collection(db, 'weddings', weddingId, 'tasks'),
     orderBy('category'),
     orderBy('dueDate')
   );
-  return onSnapshot(q, (querySnapshot) => {
-    const tasks = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    callback(tasks);
-  });
+  return onSnapshot(
+    q,
+    (querySnapshot) => {
+      const tasks = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      callback(tasks);
+    },
+    (error) => {
+      console.error('Error subscribing to tasks:', error);
+      if (onError) {
+        onError(error);
+      } else {
+        // Default: return empty array to prevent UI issues
+        callback([]);
+      }
+    }
+  );
 };
 
 // Budget Management
@@ -309,15 +321,27 @@ export const deleteTimelineEvent = async (weddingId, eventId) => {
 };
 
 // Real-time timeline updates
-export const subscribeToTimelineEvents = (weddingId, callback) => {
+export const subscribeToTimelineEvents = (weddingId, callback, onError) => {
   const q = query(
     collection(db, 'weddings', weddingId, 'timeline'),
     orderBy('time')
   );
-  return onSnapshot(q, (querySnapshot) => {
-    const events = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    callback(events);
-  });
+  return onSnapshot(
+    q,
+    (querySnapshot) => {
+      const events = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      callback(events);
+    },
+    (error) => {
+      console.error('Error subscribing to timeline events:', error);
+      if (onError) {
+        onError(error);
+      } else {
+        // Default: return empty array to prevent UI issues
+        callback([]);
+      }
+    }
+  );
 };
 
 // Guest Portal Access

@@ -125,14 +125,14 @@ export default function PlanningDashboard() {
   }, [currentWedding]);
 
   const completedTasks = dashboardData.tasks.filter(
-    (task) => task.completed
+    (task) => task.completed,
   ).length;
   const totalBudgetUsed = dashboardData.budgetItems.reduce(
     (sum, item) => sum + (item.actual || 0),
-    0
+    0,
   );
   const confirmedGuests = dashboardData.guests.filter(
-    (guest) => guest.rsvpStatus === "attending"
+    (guest) => guest.rsvpStatus === "attending",
   ).length;
   const totalGuestsWithPlusOnes = dashboardData.guests.reduce(
     (total, guest) => {
@@ -142,7 +142,7 @@ export default function PlanningDashboard() {
       }
       return total + count;
     },
-    0
+    0,
   );
   const confirmedGuestsWithPlusOnes = dashboardData.guests
     .filter((guest) => guest.rsvpStatus === "attending")
@@ -156,7 +156,7 @@ export default function PlanningDashboard() {
 
   const daysUntilWedding = currentWedding?.date
     ? Math.ceil(
-        (new Date(currentWedding.date) - new Date()) / (1000 * 60 * 60 * 24)
+        (new Date(currentWedding.date) - new Date()) / (1000 * 60 * 60 * 24),
       )
     : null;
 
@@ -317,7 +317,7 @@ export default function PlanningDashboard() {
                                 year: "numeric",
                                 month: "long",
                                 day: "numeric",
-                              }
+                              },
                             )
                           : "Not set"}
                       </Text>
@@ -373,7 +373,7 @@ export default function PlanningDashboard() {
                 helpText={`${
                   dashboardData.tasks.length > 0
                     ? Math.round(
-                        (completedTasks / dashboardData.tasks.length) * 100
+                        (completedTasks / dashboardData.tasks.length) * 100,
                       )
                     : 0
                 }% complete`}
@@ -405,7 +405,7 @@ export default function PlanningDashboard() {
                           {dashboardData.tasks.length > 0
                             ? Math.round(
                                 (completedTasks / dashboardData.tasks.length) *
-                                  100
+                                  100,
                               )
                             : 0}
                           %
@@ -578,13 +578,13 @@ export default function PlanningDashboard() {
                       <Text fontSize="sm" color="gray.600">
                         {
                           dashboardData.timelineEvents.filter(
-                            (e) => e.status === "completed"
+                            (e) => e.status === "completed",
                           ).length
                         }{" "}
                         completed,{" "}
                         {
                           dashboardData.timelineEvents.filter(
-                            (e) => e.status === "scheduled"
+                            (e) => e.status === "scheduled",
                           ).length
                         }{" "}
                         scheduled
@@ -593,7 +593,7 @@ export default function PlanningDashboard() {
                         value={
                           dashboardData.timelineEvents.length > 0
                             ? (dashboardData.timelineEvents.filter(
-                                (e) => e.status === "completed"
+                                (e) => e.status === "completed",
                               ).length /
                                 dashboardData.timelineEvents.length) *
                               100
@@ -637,7 +637,7 @@ export default function PlanningDashboard() {
                             new Set(
                               dashboardData.photos
                                 .map((p) => p.uploadedBy)
-                                .filter(Boolean)
+                                .filter(Boolean),
                             ).size
                           }{" "}
                           contributors
@@ -697,7 +697,7 @@ export default function PlanningDashboard() {
               <Text fontSize="sm" color="gray.600">
                 Digital planning powered by{" "}
                 <Text as="span" fontWeight="600" color="gold.500">
-                  Appfusion Studio
+                  <a href="https://appsetstudio.com/">Appfusion Studio</a>
                 </Text>
               </Text>
             </Box>

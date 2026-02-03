@@ -1,6 +1,14 @@
 import { useState, useEffect } from 'react';
-import { collection, onSnapshot } from 'firebase/firestore';
+import { doc, onSnapshot } from 'firebase/firestore';
 import { db } from '../firebase/config';
+
+const DEFAULT_GUEST_PERMISSIONS = [
+  'portal.access',
+  'photos.view',
+  'photos.upload',
+  'timeline.read',
+  'guests.read'
+];
 
 /**
  * Hook to get real-time guest role permissions from systemRoles
@@ -11,46 +19,42 @@ export const useGuestRolePermissions = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Listen to systemRoles collection for real-time updates
-    const rolesRef = collection(db, 'systemRoles');
+    let mounted = true;
 
-    const unsubscribe = onSnapshot(rolesRef, (querySnapshot) => {
-      let guestRole = null;
+    // Listen to only the guest document instead of entire collection
+    const guestRoleRef = doc(db, 'systemRoles', 'guest');
 
-      querySnapshot.forEach((doc) => {
-        if (doc.id === 'guest') {
-          guestRole = doc.data();
+    const unsubscribe = onSnapshot(
+      guestRoleRef,
+      (docSnapshot) => {
+        if (!mounted) return;
+
+        if (docSnapshot.exists()) {
+          const guestRole = docSnapshot.data();
+          if (guestRole && guestRole.permissions) {
+            setGuestPermissions(guestRole.permissions);
+          } else {
+            setGuestPermissions(DEFAULT_GUEST_PERMISSIONS);
+          }
+        } else {
+          // Guest role document doesn't exist, use defaults
+          setGuestPermissions(DEFAULT_GUEST_PERMISSIONS);
         }
-      });
-
-      if (guestRole && guestRole.permissions) {
-        setGuestPermissions(guestRole.permissions);
-      } else {
-        // Fallback to default guest permissions if not found
-        setGuestPermissions([
-          'portal.access',
-          'photos.view',
-          'photos.upload',
-          'timeline.read',
-          'guests.read'
-        ]);
+        setLoading(false);
+      },
+      (error) => {
+        if (!mounted) return;
+        console.error('Error loading guest role permissions:', error);
+        // Fallback to default permissions on error
+        setGuestPermissions(DEFAULT_GUEST_PERMISSIONS);
+        setLoading(false);
       }
+    );
 
-      setLoading(false);
-    }, (error) => {
-      console.error('Error loading guest role permissions:', error);
-      // Fallback to default permissions on error
-      setGuestPermissions([
-        'portal.access',
-        'photos.view',
-        'photos.upload',
-        'timeline.read',
-        'guests.read'
-      ]);
-      setLoading(false);
-    });
-
-    return () => unsubscribe();
+    return () => {
+      mounted = false;
+      unsubscribe();
+    };
   }, []);
 
   /**

@@ -181,8 +181,9 @@ export const RBACProvider = ({ children }) => {
   useEffect(() => {
     let mounted = true;
     let unsubscribe = null;
+    let setupTimeoutId = null;
 
-    const setupUserListener = async () => {
+    const setupUserListener = () => {
       try {
         if (!currentUser) {
           if (mounted) {
@@ -195,45 +196,60 @@ export const RBACProvider = ({ children }) => {
 
         // Wait for system roles to load before loading user permissions
         if (rolesLoading) {
+          // Keep loading state true while waiting for roles
           return;
         }
 
         if (!mounted) return;
 
-        // Set up real-time listener for user document
-        const userRef = doc(db, 'users', currentUser.uid);
-        unsubscribe = onSnapshot(
-          userRef,
-          (userDoc) => {
-            if (!mounted) return;
+        // Add a small delay to prevent rapid subscription/unsubscription cycles
+        // that can cause Firestore internal state errors
+        setupTimeoutId = setTimeout(() => {
+          if (!mounted) return;
 
-            try {
-              if (userDoc.exists()) {
-                const userData = userDoc.data();
-                const role = userData.role || 'couple';
-                setUserRole(role);
-              } else {
-                // Default to couple role if user document doesn't exist
-                setUserRole('couple');
-              }
-              setLoading(false);
-            } catch (err) {
-              console.error('Error processing user data:', err);
-              if (mounted) {
+          try {
+            // Set up real-time listener for user document
+            const userRef = doc(db, 'users', currentUser.uid);
+            unsubscribe = onSnapshot(
+              userRef,
+              (userDoc) => {
+                if (!mounted) return;
+
+                try {
+                  if (userDoc.exists()) {
+                    const userData = userDoc.data();
+                    const role = userData.role || 'couple';
+                    setUserRole(role);
+                  } else {
+                    // Default to couple role if user document doesn't exist
+                    setUserRole('couple');
+                  }
+                  setLoading(false);
+                } catch (err) {
+                  console.error('Error processing user data:', err);
+                  if (mounted) {
+                    setUserRole('couple');
+                    setLoading(false);
+                  }
+                }
+              },
+              (error) => {
+                if (!mounted) return;
+                console.error('Error loading user role:', error);
                 setUserRole('couple');
                 setLoading(false);
               }
+            );
+          } catch (err) {
+            console.error('Error setting up user listener:', err);
+            if (mounted) {
+              setUserRole('couple');
+              setLoading(false);
             }
-          },
-          (error) => {
-            if (!mounted) return;
-            console.error('Error loading user role:', error);
-            setUserRole('couple');
-            setLoading(false);
           }
-        );
+        }, 100);
       } catch (err) {
-        console.error('Error setting up user listener:', err);
+        console.error('Error in setupUserListener:', err);
         if (mounted) {
           setUserRole('couple');
           setLoading(false);
@@ -246,6 +262,9 @@ export const RBACProvider = ({ children }) => {
     // Cleanup listener on unmount
     return () => {
       mounted = false;
+      if (setupTimeoutId) {
+        clearTimeout(setupTimeoutId);
+      }
       if (unsubscribe) {
         try {
           unsubscribe();
