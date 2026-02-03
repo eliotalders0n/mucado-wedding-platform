@@ -22,6 +22,7 @@ import {
   ViewIcon,
   LinkIcon,
   EditIcon,
+  EmailIcon,
 } from "@chakra-ui/icons";
 
 export default function Sidebar({ onClose, ...rest }) {
@@ -188,6 +189,18 @@ export default function Sidebar({ onClose, ...rest }) {
         >
           <HStack>
             <EditIcon /> <Text>Planner Profile</Text>
+          </HStack>
+        </Link>
+
+        <Link
+          as={NavLink}
+          to="/planning/inquiries"
+          sx={linkStyles}
+          style={({ isActive }) => (isActive ? activeLinkStyles : undefined)}
+          onClick={onClose}
+        >
+          <HStack>
+            <EmailIcon /> <Text>Inquiries</Text>
           </HStack>
         </Link>
       </VStack>

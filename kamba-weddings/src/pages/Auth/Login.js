@@ -15,11 +15,14 @@ import {
   AlertIcon,
   useToast,
 } from '@chakra-ui/react';
-import { Link as RouterLink, useNavigate } from 'react-router-dom';
+import { Link as RouterLink, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import GoogleLoginButton from '../../components/GoogleLoginButton';
 
 export default function Login() {
+  const [searchParams] = useSearchParams();
+  const redirectUrl = searchParams.get('redirect');
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -50,8 +53,8 @@ export default function Login() {
         isClosable: true,
       });
 
-      // Navigate to planning dashboard
-      navigate('/planning');
+      // Navigate to redirect URL if provided, otherwise planning dashboard
+      navigate(redirectUrl || '/planning');
     } catch (error) {
       console.error('Login error:', error);
 

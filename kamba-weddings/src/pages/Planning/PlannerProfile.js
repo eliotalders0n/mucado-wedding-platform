@@ -43,13 +43,18 @@ import {
   Image,
   Progress,
   AspectRatio,
+  Switch,
+  Badge,
+  Alert,
+  AlertIcon,
 } from "@chakra-ui/react";
-import { AddIcon, DeleteIcon, StarIcon, EditIcon } from "@chakra-ui/icons";
+import { AddIcon, DeleteIcon, StarIcon, EditIcon, ViewIcon, ExternalLinkIcon } from "@chakra-ui/icons";
 import { useAuth } from "../../contexts/AuthContext";
 import {
   getPlannerProfile,
   updateUserProfile,
 } from "../../firebase/onboardingFirestore";
+import { updatePlannerRatingStats } from "../../firebase/plannerDirectoryFirestore";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import { db, storage } from "../../firebase/config";
 import {
@@ -113,6 +118,7 @@ const PlannerProfile = () => {
   const [uploadProgress, setUploadProgress] = useState(null);
   const [photoUrls, setPhotoUrls] = useState({});
   const fileInputRef = useRef(null);
+  const [isPublic, setIsPublic] = useState(false);
 
   useEffect(() => {
     const fetchPlannerData = async () => {
@@ -154,6 +160,8 @@ const PlannerProfile = () => {
               ...plannerProfileData.portfolio,
             }));
           }
+          // Load publish status
+          setIsPublic(plannerProfileData.isPublic || false);
         }
       } catch (error) {
         toast({
@@ -196,21 +204,29 @@ const PlannerProfile = () => {
           weddingsCompleted: portfolio.weddingsCompleted || 0,
           photos: portfolio.photos || [],
         },
+        isPublic,
         updatedAt: serverTimestamp(),
       };
 
       if (!existingDoc.exists()) {
         plannerData.createdAt = serverTimestamp();
-        plannerData.isPublic = false;
-        plannerData.publishedAt = null;
+        plannerData.publishedAt = isPublic ? serverTimestamp() : null;
+        plannerData.averageRating = 0;
+        plannerData.totalReviews = 0;
         plannerData.stats = {
           profileViews: 0,
           inquiries: 0,
           lastActive: serverTimestamp(),
         };
+      } else if (isPublic && !existingDoc.data().isPublic) {
+        // First time publishing
+        plannerData.publishedAt = serverTimestamp();
       }
 
       await setDoc(profileRef, plannerData);
+
+      // Recompute average rating from testimonials
+      await updatePlannerRatingStats(currentUser.uid);
 
       toast({
         title: "Profile saved successfully!",
@@ -419,6 +435,64 @@ const PlannerProfile = () => {
             Save Changes
           </Button>
         </HStack>
+
+        {/* Publish Status Card */}
+        <Card shadow="lg" variant="outline" bg={isPublic ? "green.50" : "gray.50"}>
+          <CardBody>
+            <Flex justify="space-between" align="center" wrap="wrap" gap={4}>
+              <HStack spacing={4}>
+                <Box>
+                  <HStack mb={1}>
+                    <Heading size="sm" color={isPublic ? "green.700" : "gray.700"}>
+                      Profile Visibility
+                    </Heading>
+                    <Badge colorScheme={isPublic ? "green" : "gray"}>
+                      {isPublic ? "Published" : "Draft"}
+                    </Badge>
+                  </HStack>
+                  <Text fontSize="sm" color="gray.600">
+                    {isPublic
+                      ? "Your profile is visible in the public planner directory"
+                      : "Your profile is hidden from the public directory"}
+                  </Text>
+                </Box>
+              </HStack>
+              <HStack spacing={4}>
+                {isPublic && (
+                  <Button
+                    as="a"
+                    href={`/planners/${currentUser?.uid}`}
+                    target="_blank"
+                    size="sm"
+                    variant="outline"
+                    colorScheme="green"
+                    leftIcon={<ExternalLinkIcon />}
+                  >
+                    View Public Profile
+                  </Button>
+                )}
+                <FormControl display="flex" alignItems="center" w="auto">
+                  <FormLabel htmlFor="publish-toggle" mb="0" mr={3} fontWeight="semibold">
+                    {isPublic ? "Published" : "Publish"}
+                  </FormLabel>
+                  <Switch
+                    id="publish-toggle"
+                    colorScheme="green"
+                    size="lg"
+                    isChecked={isPublic}
+                    onChange={(e) => setIsPublic(e.target.checked)}
+                  />
+                </FormControl>
+              </HStack>
+            </Flex>
+            {!isPublic && (
+              <Alert status="info" mt={4} borderRadius="md">
+                <AlertIcon />
+                Toggle the switch and save to make your profile visible to potential clients
+              </Alert>
+            )}
+          </CardBody>
+        </Card>
 
         <Tabs isLazy colorScheme="brand">
           <TabList>

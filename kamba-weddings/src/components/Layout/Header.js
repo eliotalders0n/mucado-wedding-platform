@@ -46,6 +46,11 @@ export default function Header() {
 
   const NAV_ITEMS = [
     {
+      label: "Find a Planner",
+      href: "/planners",
+      auth: false,
+    },
+    {
       label: "Planning",
       href: "/planning",
       auth: true,

@@ -9,6 +9,7 @@ import PortalSettings from './PortalSettings';
 import TimelineManager from './TimelineManager';
 import PhotoManager from './PhotoManager';
 import PlannerProfile from './PlannerProfile';
+import PlannerInquiries from './PlannerInquiries';
 
 export default function Planning() {
   return (
@@ -23,6 +24,7 @@ export default function Planning() {
         <Route path="timeline" element={<TimelineManager />} />
         <Route path="photos" element={<PhotoManager />} />
         <Route path="profile" element={<PlannerProfile />} />
+        <Route path="inquiries" element={<PlannerInquiries />} />
       </Route>
     </Routes>
   );

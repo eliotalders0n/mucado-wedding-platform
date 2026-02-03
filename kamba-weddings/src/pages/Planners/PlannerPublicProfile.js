@@ -79,30 +79,44 @@ export default function PlannerPublicProfile() {
 
   const handleSendInquiry = async (e) => {
     e.preventDefault();
+
+    if (!currentUser) {
+      toast({ title: "Please sign in to send an inquiry.", status: "warning", duration: 3000 });
+      return;
+    }
+
     if (!inquiry.clientName || !inquiry.clientEmail || !inquiry.message) {
       toast({ title: "Please fill in all required fields.", status: "warning", duration: 3000 });
       return;
     }
 
     setIsSending(true);
-    const result = await createInquiry({
-      plannerId,
-      plannerName: planner.business?.name || "Planner",
-      clientId: currentUser.uid,
-      clientName: inquiry.clientName,
-      clientEmail: inquiry.clientEmail,
-      weddingDate: inquiry.weddingDate || null,
-      estimatedBudget: inquiry.estimatedBudget || null,
-      guestCount: inquiry.guestCount ? Number(inquiry.guestCount) : null,
-      message: inquiry.message,
-    });
-    setIsSending(false);
+    try {
+      const inquiryData = {
+        plannerId,
+        plannerName: planner.business?.name || "Planner",
+        clientId: currentUser.uid,
+        clientName: inquiry.clientName,
+        clientEmail: inquiry.clientEmail,
+        weddingDate: inquiry.weddingDate || null,
+        estimatedBudget: inquiry.estimatedBudget || null,
+        guestCount: inquiry.guestCount ? Number(inquiry.guestCount) : null,
+        message: inquiry.message,
+      };
 
-    if (result.success) {
-      toast({ title: "Inquiry sent successfully!", description: "The planner will get back to you.", status: "success", duration: 5000 });
-      setInquiry({ clientName: currentUser?.displayName || "", clientEmail: currentUser?.email || "", weddingDate: "", estimatedBudget: "", guestCount: "", message: "" });
-    } else {
-      toast({ title: "Failed to send inquiry.", description: result.error, status: "error", duration: 5000 });
+      const result = await createInquiry(inquiryData);
+
+      if (result.success) {
+        toast({ title: "Inquiry sent successfully!", description: "The planner will get back to you.", status: "success", duration: 5000 });
+        setInquiry({ clientName: currentUser?.displayName || "", clientEmail: currentUser?.email || "", weddingDate: "", estimatedBudget: "", guestCount: "", message: "" });
+      } else {
+        toast({ title: "Failed to send inquiry.", description: result.error || "Unknown error", status: "error", duration: 5000 });
+      }
+    } catch (error) {
+      console.error("Error sending inquiry:", error);
+      toast({ title: "Failed to send inquiry.", description: error.message, status: "error", duration: 5000 });
+    } finally {
+      setIsSending(false);
     }
   };
 

@@ -45,6 +45,8 @@ export default function Register() {
   const { signup } = useAuth();
   const navigate = useNavigate();
   const toast = useToast();
+  const bgColor = useColorModeValue("gray.50", "gray.800");
+  const cardBgColor = useColorModeValue("white", "gray.700");
 
   const isClientFlow = intent === "client";
 
@@ -117,7 +119,7 @@ export default function Register() {
         minH={"calc(100vh - 120px)"}
         align={"center"}
         justify={"center"}
-        bg={useColorModeValue("gray.50", "gray.800")}
+        bg={bgColor}
       >
         <Stack spacing={8} mx={"auto"} maxW={"2xl"} py={12} px={6}>
           <Stack align={"center"}>
@@ -185,7 +187,7 @@ export default function Register() {
       minH={"calc(100vh - 120px)"}
       align={"center"}
       justify={"center"}
-      bg={useColorModeValue("gray.50", "gray.800")}
+      bg={bgColor}
     >
       <Stack spacing={8} mx={"auto"} maxW={"lg"} py={12} px={6}>
         <Stack align={"center"}>
@@ -208,7 +210,7 @@ export default function Register() {
         </Stack>
         <Box
           rounded={"lg"}
-          bg={useColorModeValue("white", "gray.700")}
+          bg={cardBgColor}
           boxShadow={"lg"}
           p={8}
         >

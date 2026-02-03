@@ -19,6 +19,8 @@ import Terms from "./pages/Terms";
 import Privacy from "./pages/Privacy";
 import Projection from "./pages/Projection";
 import ProjectionGuide from "./pages/ProjectionGuide";
+import PlannerDirectory from "./pages/Planners";
+import PlannerPublicProfile from "./pages/Planners/PlannerPublicProfile";
 
 // Error Pages
 import { Unauthorized, Forbidden, NotFound } from "./pages/Error";
@@ -67,6 +69,10 @@ function AppContent() {
           />
           <Route path="/projection" element={<Projection />} />
           <Route path="/projection-guide" element={<ProjectionGuide />} />
+
+          {/* Planner Directory - Public */}
+          <Route path="/planners" element={<PlannerDirectory />} />
+          <Route path="/planners/:plannerId" element={<PlannerPublicProfile />} />
 
           {/* Protected Routes - Require Authentication */}
           <Route

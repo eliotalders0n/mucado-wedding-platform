@@ -16,6 +16,7 @@ import { db } from "./config";
 // Get all public planner profiles, sorted by averageRating desc
 export const getPublicPlanners = async () => {
   try {
+    // First try with orderBy (requires index and all docs to have averageRating)
     const q = query(
       collection(db, "plannerProfiles"),
       where("isPublic", "==", true),
@@ -24,8 +25,22 @@ export const getPublicPlanners = async () => {
     const snapshot = await getDocs(q);
     return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
   } catch (error) {
-    console.error("Error fetching public planners:", error);
-    return [];
+    console.error("Error fetching public planners with orderBy:", error);
+
+    // Fallback: fetch without orderBy and sort client-side
+    try {
+      const fallbackQuery = query(
+        collection(db, "plannerProfiles"),
+        where("isPublic", "==", true)
+      );
+      const snapshot = await getDocs(fallbackQuery);
+      const planners = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+      // Sort by averageRating desc (treat missing as 0)
+      return planners.sort((a, b) => (b.averageRating || 0) - (a.averageRating || 0));
+    } catch (fallbackError) {
+      console.error("Error fetching public planners (fallback):", fallbackError);
+      return [];
+    }
   }
 };
 
@@ -55,6 +70,14 @@ export const getPublicPlannerProfile = async (userId) => {
 // Create an inquiry from a client to a planner
 export const createInquiry = async (inquiryData) => {
   try {
+    // Validate required fields
+    if (!inquiryData.plannerId) {
+      throw new Error("Planner ID is required");
+    }
+    if (!inquiryData.clientId) {
+      throw new Error("Client ID is required");
+    }
+
     const docRef = await addDoc(collection(db, "inquiries"), {
       ...inquiryData,
       status: "new",
@@ -62,16 +85,16 @@ export const createInquiry = async (inquiryData) => {
       updatedAt: serverTimestamp(),
     });
 
-    // Increment inquiry count on planner profile
+    // Increment inquiry count on planner profile (fire and forget)
     const plannerRef = doc(db, "plannerProfiles", inquiryData.plannerId);
     updateDoc(plannerRef, {
       "stats.inquiries": increment(1),
-    }).catch(() => {});
+    }).catch((err) => console.warn("Failed to increment inquiry count:", err));
 
     return { success: true, id: docRef.id };
   } catch (error) {
     console.error("Error creating inquiry:", error);
-    return { success: false, error: error.message };
+    return { success: false, error: error.message || "Failed to create inquiry" };
   }
 };
 
