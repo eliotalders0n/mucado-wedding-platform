@@ -63,6 +63,14 @@ service firebase.storage {
       allow delete: if isAuthenticated();
     }
 
+    // Planner portfolio photos - owner can read/write, public can read
+    match /plannerProfiles/{userId}/{allPaths=**} {
+      allow read: if true;
+      allow create: if isAuthenticated() && request.auth.uid == userId && isValidImage();
+      allow update: if isAuthenticated() && request.auth.uid == userId && isValidImage();
+      allow delete: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+    }
+
     // System files - admins only
     match /system/{allPaths=**} {
       allow read: if isAdmin();

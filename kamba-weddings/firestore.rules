@@ -33,6 +33,29 @@ service cloud.firestore {
       allow delete: if isSuperAdmin();
     }
 
+    // Planner Profiles collection - public profiles readable by anyone
+    match /plannerProfiles/{userId} {
+      allow read: if resource.data.isPublic == true || isOwner(userId) || isAdmin();
+      allow write: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId);
+      allow delete: if isSuperAdmin();
+    }
+
+    // Inquiries collection - messages from clients to planners
+    match /inquiries/{inquiryId} {
+      allow read: if isAuthenticated() && (
+        resource.data.plannerId == request.auth.uid ||
+        resource.data.clientId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && (
+        resource.data.plannerId == request.auth.uid ||
+        isAdmin()
+      );
+      allow delete: if isAdmin();
+    }
+
     // Roles collection - defines system roles and permissions
     match /roles/{roleId} {
       allow read: if isAuthenticated();
@@ -104,7 +127,7 @@ service cloud.firestore {
 
     // Admin collection - for centralized admin data
     match /admin/{documentId} {
-      allow read: if isAdmin();
+      allow read: if documentId == 'systemSettings' || isAdmin();
       allow write: if isAdmin();
     }
 

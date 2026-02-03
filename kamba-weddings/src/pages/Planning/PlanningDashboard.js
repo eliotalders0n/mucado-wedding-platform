@@ -57,9 +57,17 @@ import {
   EditIcon,
   InfoIcon,
 } from "@chakra-ui/icons";
+import { useOnboarding, OnboardingWizard, OnboardingReminder } from "../../components/Onboarding";
 
 export default function PlanningDashboard() {
   const { currentWedding, updateCurrentWedding } = useWedding();
+  const {
+    showWizard,
+    needsOnboarding,
+    incompleteSteps,
+    openWizard,
+    isLoading: onboardingLoading
+  } = useOnboarding();
   const [dashboardData, setDashboardData] = useState({
     tasks: [],
     budgetItems: [],
@@ -249,6 +257,14 @@ export default function PlanningDashboard() {
 
   return (
     <Container maxW="7xl" py={8}>
+      {/* Onboarding Reminder Banner */}
+      {!onboardingLoading && incompleteSteps.length > 0 && (
+        <OnboardingReminder
+          incompleteSteps={incompleteSteps}
+          onCompleteClick={openWizard}
+        />
+      )}
+
       <Stack spacing={8}>
         <WeddingSelector />
 
@@ -867,6 +883,9 @@ export default function PlanningDashboard() {
           </ModalFooter>
         </ModalContent>
       </Modal>
+
+      {/* Onboarding Wizard Modal */}
+      <OnboardingWizard isOpen={showWizard || needsOnboarding} />
     </Container>
   );
 }

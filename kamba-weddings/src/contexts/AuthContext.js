@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -30,7 +30,7 @@ export function AuthProvider({ children }) {
     // Create user document in Firestore with default role
     await setDoc(doc(db, "users", userCredential.user.uid), {
       email: email,
-      role: "planner", // Default role for new users
+      role: additionalData.role || "planner",
       displayName: additionalData.displayName || null,
       firstName: additionalData.firstName || null,
       lastName: additionalData.lastName || null,
@@ -69,34 +69,40 @@ export function AuthProvider({ children }) {
     return userCredential;
   }
 
-  async function loginWithGoogle() {
+  async function loginWithGoogle(role = "planner") {
     const provider = new GoogleAuthProvider();
     const userCredential = await signInWithPopup(auth, provider);
+    let isNewUser = false;
 
     // Create or update user document in Firestore
     try {
       const userDoc = doc(db, "users", userCredential.user.uid);
-      await setDoc(
-        userDoc,
-        {
-          email: userCredential.user.email,
-          displayName: userCredential.user.displayName || null,
-          photoURL: userCredential.user.photoURL || null,
-          lastLoginAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        },
-        { merge: true }
-      );
 
-      // Set default role if this is a new user (no existing role)
+      // Check if this is a new user (no existing role)
       const userSnapshot = await getDoc(userDoc);
       if (!userSnapshot.exists() || !userSnapshot.data().role) {
+        isNewUser = true;
         await setDoc(
           userDoc,
           {
-            role: "planner",
+            email: userCredential.user.email,
+            displayName: userCredential.user.displayName || null,
+            photoURL: userCredential.user.photoURL || null,
+            role: role,
             status: "active",
             createdAt: serverTimestamp(),
+            lastLoginAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          },
+          { merge: true }
+        );
+      } else {
+        // Existing user - just update login timestamp
+        await setDoc(
+          userDoc,
+          {
+            lastLoginAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
           },
           { merge: true }
         );
@@ -105,7 +111,7 @@ export function AuthProvider({ children }) {
       console.error("Error creating/updating user document:", error);
     }
 
-    return userCredential;
+    return { userCredential, isNewUser };
   }
 
   function logout() {

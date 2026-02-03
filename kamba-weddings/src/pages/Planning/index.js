@@ -8,6 +8,7 @@ import PlanningLayout from './PlanningLayout';
 import PortalSettings from './PortalSettings';
 import TimelineManager from './TimelineManager';
 import PhotoManager from './PhotoManager';
+import PlannerProfile from './PlannerProfile';
 
 export default function Planning() {
   return (
@@ -21,6 +22,7 @@ export default function Planning() {
         <Route path="portal-settings" element={<PortalSettings />} />
         <Route path="timeline" element={<TimelineManager />} />
         <Route path="photos" element={<PhotoManager />} />
+        <Route path="profile" element={<PlannerProfile />} />
       </Route>
     </Routes>
   );

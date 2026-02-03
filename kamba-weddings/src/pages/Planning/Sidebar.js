@@ -75,8 +75,8 @@ export default function Sidebar({ onClose, ...rest }) {
           as={NavLink}
           to="/planning"
           sx={linkStyles}
-          activeStyle={activeLinkStyles}
-          exact
+          style={({ isActive }) => (isActive ? activeLinkStyles : undefined)}
+          end
           onClick={onClose}
         >
           <HStack>
@@ -87,7 +87,7 @@ export default function Sidebar({ onClose, ...rest }) {
           as={NavLink}
           to="/planning/checklist"
           sx={linkStyles}
-          activeStyle={activeLinkStyles}
+          style={({ isActive }) => (isActive ? activeLinkStyles : undefined)}
           onClick={onClose}
         >
           <HStack>
@@ -98,7 +98,7 @@ export default function Sidebar({ onClose, ...rest }) {
           as={NavLink}
           to="/planning/budget"
           sx={linkStyles}
-          activeStyle={activeLinkStyles}
+          style={({ isActive }) => (isActive ? activeLinkStyles : undefined)}
           onClick={onClose}
         >
           <HStack>
@@ -109,7 +109,7 @@ export default function Sidebar({ onClose, ...rest }) {
           as={NavLink}
           to="/planning/guests"
           sx={linkStyles}
-          activeStyle={activeLinkStyles}
+          style={({ isActive }) => (isActive ? activeLinkStyles : undefined)}
           onClick={onClose}
         >
           <HStack>
@@ -121,7 +121,7 @@ export default function Sidebar({ onClose, ...rest }) {
           as={NavLink}
           to="/planning/invitation"
           sx={linkStyles}
-          activeStyle={activeLinkStyles}
+          style={({ isActive }) => (isActive ? activeLinkStyles : undefined)}
           onClick={onClose}
         >
           <HStack>
@@ -140,7 +140,7 @@ export default function Sidebar({ onClose, ...rest }) {
           as={NavLink}
           to="/planning/portal-settings"
           sx={linkStyles}
-          activeStyle={activeLinkStyles}
+          style={({ isActive }) => (isActive ? activeLinkStyles : undefined)}
           onClick={onClose}
         >
           <HStack>
@@ -152,7 +152,7 @@ export default function Sidebar({ onClose, ...rest }) {
           as={NavLink}
           to="/planning/timeline"
           sx={linkStyles}
-          activeStyle={activeLinkStyles}
+          style={({ isActive }) => (isActive ? activeLinkStyles : undefined)}
           onClick={onClose}
         >
           <HStack>
@@ -164,11 +164,30 @@ export default function Sidebar({ onClose, ...rest }) {
           as={NavLink}
           to="/planning/photos"
           sx={linkStyles}
-          activeStyle={activeLinkStyles}
+          style={({ isActive }) => (isActive ? activeLinkStyles : undefined)}
           onClick={onClose}
         >
           <HStack>
             <ViewIcon /> <Text>Photo Gallery</Text>
+          </HStack>
+        </Link>
+
+        {/* Planner Section */}
+        <Box pt={4} pb={2}>
+          <Text fontSize="xs" fontWeight="bold" color="gray.500" px={3}>
+            PLANNER
+          </Text>
+        </Box>
+
+        <Link
+          as={NavLink}
+          to="/planning/profile"
+          sx={linkStyles}
+          style={({ isActive }) => (isActive ? activeLinkStyles : undefined)}
+          onClick={onClose}
+        >
+          <HStack>
+            <EditIcon /> <Text>Planner Profile</Text>
           </HStack>
         </Link>
       </VStack>

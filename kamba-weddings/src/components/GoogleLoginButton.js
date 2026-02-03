@@ -10,6 +10,7 @@ import {
 import { FaGoogle } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { initializeOnboarding } from '../firebase/onboardingFirestore';
 
 export default function GoogleLoginButton({ 
   size = 'lg', 
@@ -27,12 +28,17 @@ export default function GoogleLoginButton({
     try {
       setError('');
       setLoading(true);
-      
-      const result = await loginWithGoogle();
-      
+
+      const { userCredential, isNewUser } = await loginWithGoogle();
+
+      // Initialize onboarding for new users
+      if (isNewUser && userCredential?.user?.uid) {
+        await initializeOnboarding(userCredential.user.uid);
+      }
+
       // Call success callback if provided
       if (onSuccess) {
-        onSuccess(result);
+        onSuccess({ userCredential, isNewUser });
       } else {
         // Default behavior - navigate to planning
         navigate('/planning');
@@ -40,7 +46,7 @@ export default function GoogleLoginButton({
     } catch (error) {
       const errorMessage = 'Failed to sign in with Google. Please try again.';
       setError(errorMessage);
-      
+
       // Call error callback if provided
       if (onError) {
         onError(error);

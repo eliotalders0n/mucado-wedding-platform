@@ -28,6 +28,7 @@ import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { WeddingProvider } from "./contexts/WeddingContext";
 import { GuestAuthProvider } from "./contexts/GuestAuthContext";
 import { RBACProvider } from "./contexts/RBACContext";
+import { OnboardingProvider } from "./components/Onboarding";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminProtectedRoute from "./components/AdminProtectedRoute";
 import PermissionProtectedRoute from "./components/PermissionProtectedRoute";
@@ -110,13 +111,15 @@ function App() {
   return (
     <AuthProvider>
       <RBACProvider>
-        <WeddingProvider>
-          <GuestAuthProvider>
-            <Router>
-              <AppContent />
-            </Router>
-          </GuestAuthProvider>
-        </WeddingProvider>
+        <OnboardingProvider>
+          <WeddingProvider>
+            <GuestAuthProvider>
+              <Router>
+                <AppContent />
+              </Router>
+            </GuestAuthProvider>
+          </WeddingProvider>
+        </OnboardingProvider>
       </RBACProvider>
     </AuthProvider>
   );
