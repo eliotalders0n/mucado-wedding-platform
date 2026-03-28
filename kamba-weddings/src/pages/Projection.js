@@ -182,7 +182,7 @@ const Projection = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `kamba-projection-${new Date()
+    a.download = `mucado-projection-${new Date()
       .toISOString()
       .slice(0, 10)}.csv`;
     document.body.appendChild(a);
@@ -223,7 +223,7 @@ const Projection = () => {
       <Container maxW="7xl">
         <HStack mb={6} align="center" justify="space-between">
           <HStack>
-            <Heading size="lg">Kamba Weddings — Projection Tool</Heading>
+            <Heading size="lg">MUCADO — Projection Tool</Heading>
             <Badge bg="#eef2ff" color="#3730a3" px={3} py={1} borderRadius="md">
               Interactive financial & bookings model
             </Badge>

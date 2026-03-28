@@ -92,7 +92,7 @@ export default function Header() {
           <Box as={RouterLink} to="/" display="flex" alignItems="center">
             <Image
               src="/logo.png"
-              alt="Kamba Weddings"
+              alt="MUCADO"
               height={{ base: "80px", md: "70px" }}
               objectFit="contain"
             />

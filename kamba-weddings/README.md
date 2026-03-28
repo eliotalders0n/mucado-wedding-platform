@@ -1,4 +1,4 @@
-# Kamba Weddings - Digital Wedding Planning Platform
+# MUCADO - Digital Wedding Planning Platform
 
 ## Project Funding Proposal
 
@@ -6,7 +6,7 @@
 
 ### Executive Summary
 
-Kamba Weddings is a comprehensive digital wedding planning platform that combines professional bridal styling expertise with cutting-edge technology to revolutionize the wedding industry in Zambia and across Africa. This innovative React-based platform offers mobile-first design, QR code sharing capabilities, and granular portal access controls, creating an Instagram-style experience for modern couples and their guests.
+MUCADO is a comprehensive digital wedding planning platform that combines professional bridal styling expertise with cutting-edge technology to revolutionize the wedding industry in Zambia and across Africa. This innovative React-based platform offers mobile-first design, QR code sharing capabilities, and granular portal access controls, creating an Instagram-style experience for modern couples and their guests.
 
 ---
 
@@ -22,7 +22,7 @@ Kamba Weddings is a comprehensive digital wedding planning platform that combine
 
 ### Project Overview
 
-Kamba Weddings is a full-stack wedding planning solution that bridges the gap between traditional wedding planning and modern digital convenience. The platform serves both wedding planners and couples, providing comprehensive tools for:
+MUCADO is a full-stack wedding planning solution that bridges the gap between traditional wedding planning and modern digital convenience. The platform serves both wedding planners and couples, providing comprehensive tools for:
 
 - **Wedding Planning Dashboard** - Complete event management with budget tracking, guest lists, and task management
 - **Mobile-First Guest Portal** - Instagram-style photo sharing and guest interaction
@@ -269,7 +269,7 @@ Kamba Weddings is a full-stack wedding planning solution that bridges the gap be
 
 ### Investment Opportunity
 
-Kamba Weddings represents a unique opportunity to invest in the growing African technology sector while addressing a real market need. The platform combines proven technology with deep local market understanding, positioning it for significant growth and market leadership.
+MUCADO represents a unique opportunity to invest in the growing African technology sector while addressing a real market need. The platform combines proven technology with deep local market understanding, positioning it for significant growth and market leadership.
 
 #### Why Invest Now?
 
@@ -413,7 +413,7 @@ _This proposal is confidential and proprietary to Appfusion Studio. All informat
 
 ---
 
-👉 If we think **future-forward**, the guest side could become its own **“Kamba Guest App”**, which lives on past the wedding:
+👉 If we think **future-forward**, the guest side could become its own **“MUCADO Guest App”**, which lives on past the wedding:
 
 - Keeps all attended wedding albums.
 - Acts as a social hub (you build a community around Zambian weddings).

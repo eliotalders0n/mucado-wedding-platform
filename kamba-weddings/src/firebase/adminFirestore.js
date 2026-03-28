@@ -2145,7 +2145,7 @@ export const getGuestInteractions = async (weddingId) => {
 // Default system settings
 const defaultSystemSettings = {
   general: {
-    siteName: 'Kamba Weddings',
+    siteName: 'MUCADO',
     siteDescription: 'Professional Wedding Planning Platform',
     maintenanceMode: false,
     allowRegistrations: true,

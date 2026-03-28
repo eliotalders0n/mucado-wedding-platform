@@ -144,7 +144,7 @@ const SystemSettings = () => {
     const url = URL.createObjectURL(dataBlob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `kamba-settings-${new Date()
+    link.download = `mucado-settings-${new Date()
       .toISOString()
       .slice(0, 10)}.json`;
     document.body.appendChild(link);

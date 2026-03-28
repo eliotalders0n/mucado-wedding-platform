@@ -3,9 +3,9 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Overview
-Kamba Weddings is a comprehensive React-based wedding planning platform combining Kamba's bridal styling expertise with Appfusion Studio's digital infrastructure. Features mobile-first design, QR code sharing, and granular portal access controls.
+MUCADO is a comprehensive React-based wedding planning platform combining MUCADO's bridal styling expertise with Appfusion Studio's digital infrastructure. Features mobile-first design, QR code sharing, and granular portal access controls.
 
-**IMPORTANT:** The actual codebase is located in the `/kamba-weddings` subdirectory. All development commands should be run from that directory.
+**IMPORTANT:** The actual codebase is located in the `/mucado` subdirectory. All development commands should be run from that directory.
 
 ## Key Technologies
 - **Frontend**: React (no TypeScript), Chakra UI, React Router DOM
@@ -18,17 +18,17 @@ Kamba Weddings is a comprehensive React-based wedding planning platform combinin
 
 ## Development Commands
 
-**Working Directory:** All commands must be run from the `/kamba-weddings` subdirectory.
+**Working Directory:** All commands must be run from the `/mucado` subdirectory.
 
 ```bash
-cd kamba-weddings  # Always navigate here first
+cd mucado  # Always navigate here first
 npm start          # Start development server (localhost:3000)
 npm run build      # Build for production
 npm test           # Run tests
 ```
 
 ### Environment Setup
-Create a `.env.local` file in `/kamba-weddings` with Firebase credentials (see `.env` for required variables):
+Create a `.env.local` file in `/mucado` with Firebase credentials (see `.env` for required variables):
 ```bash
 REACT_APP_FIREBASE_API_KEY=...
 REACT_APP_FIREBASE_AUTH_DOMAIN=...
@@ -140,7 +140,7 @@ Follow this structure when adding entries:
 ## Project Structure
 
 ```
-kamba-weddings/
+mucado/
 ├── src/
 │   ├── components/
 │   │   ├── Layout/            # Header, Footer
@@ -340,7 +340,7 @@ All UI components prioritize mobile experience:
 - **Mobile-Optimized**: Large touch targets and readable font sizes
 
 ### Brand Positioning
-- **Primary Brand**: Kamba Weddings (glamorous wedding authority)
+- **Primary Brand**: MUCADO (glamorous wedding authority)
 - **Technology Partner**: "Powered by Appfusion Studio" (digital infrastructure)
 - **Design Philosophy**: Mobile-first, Instagram-inspired, professional elegance
 
@@ -543,7 +543,7 @@ Run utility from `/src/utils/createSuperAdmin.js` to create initial super admin 
 
 ### Running Tests
 ```bash
-cd kamba-weddings
+cd mucado
 npm test                    # Run all tests
 npm test -- --coverage      # With coverage report
 npm test -- --watch         # Watch mode for development
@@ -551,7 +551,7 @@ npm test -- --watch         # Watch mode for development
 
 ### Deployment Process
 ```bash
-cd kamba-weddings
+cd mucado
 npm run build              # Build production bundle
 firebase deploy            # Deploy everything (hosting + rules)
 ```

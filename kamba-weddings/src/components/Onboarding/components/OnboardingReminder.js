@@ -4,9 +4,9 @@ import {
   AlertTitle,
   AlertDescription,
   Button,
-  HStack,
   CloseButton,
-  Box
+  Box,
+  Stack,
 } from '@chakra-ui/react';
 import { useState } from 'react';
 
@@ -32,30 +32,50 @@ const OnboardingReminder = ({ incompleteSteps = [], onCompleteClick }) => {
     <Alert
       status="info"
       variant="subtle"
-      borderRadius="lg"
+      borderRadius="2xl"
       mb={6}
-      py={4}
+      px={{ base: 4, md: 5 }}
+      py={{ base: 4, md: 5 }}
+      alignItems="stretch"
     >
-      <AlertIcon />
-      <Box flex="1">
-        <AlertTitle>Complete your profile</AlertTitle>
-        <AlertDescription display="block">
-          You skipped: {incompleteNames}. Complete your setup to unlock all features.
-        </AlertDescription>
-      </Box>
-      <HStack spacing={2}>
-        <Button
-          size="sm"
-          colorScheme="blue"
-          onClick={onCompleteClick}
+      <Stack
+        direction={{ base: 'column', md: 'row' }}
+        spacing={{ base: 4, md: 5 }}
+        align={{ base: 'stretch', md: 'center' }}
+        w="full"
+      >
+        <Stack direction="row" spacing={3} align="flex-start" flex="1">
+          <AlertIcon mt={1} />
+          <Box minW={0}>
+            <AlertTitle fontSize={{ base: 'lg', md: 'md' }} mb={1}>
+              Complete your profile
+            </AlertTitle>
+            <AlertDescription display="block" lineHeight="1.7">
+              You skipped: {incompleteNames}. Complete your setup to unlock all features.
+            </AlertDescription>
+          </Box>
+        </Stack>
+
+        <Stack
+          direction={{ base: 'column', sm: 'row' }}
+          spacing={2}
+          w={{ base: 'full', md: 'auto' }}
+          align={{ base: 'stretch', sm: 'center' }}
         >
-          Complete Now
-        </Button>
-        <CloseButton
-          onClick={() => setIsDismissed(true)}
-          alignSelf="flex-start"
-        />
-      </HStack>
+          <Button
+            size="sm"
+            colorScheme="blue"
+            onClick={onCompleteClick}
+            w={{ base: 'full', sm: 'auto' }}
+          >
+            Complete Now
+          </Button>
+          <CloseButton
+            onClick={() => setIsDismissed(true)}
+            alignSelf={{ base: 'flex-end', sm: 'center' }}
+          />
+        </Stack>
+      </Stack>
     </Alert>
   );
 };

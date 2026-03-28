@@ -33,7 +33,7 @@ const WelcomeStep = ({ onNext }) => {
         </Box>
 
         <Heading size="xl" color="black">
-          Welcome to Kamba Weddings
+          Welcome to MUCADO
         </Heading>
 
         <Text fontSize="lg" color="gray.600" maxW="md">
@@ -43,7 +43,7 @@ const WelcomeStep = ({ onNext }) => {
 
       <VStack spacing={3} align="start" w="full" maxW="md">
         <Text fontWeight="semibold" color="black">
-          With Kamba Weddings, you can:
+          With MUCADO, you can:
         </Text>
         {features.map((feature, index) => (
           <Box key={index} display="flex" alignItems="center" gap={3}>

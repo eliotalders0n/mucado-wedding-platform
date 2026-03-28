@@ -75,7 +75,7 @@ export const taskSuggestions = [
   // ========== 9-12 MONTHS BEFORE ==========
   {
     title: 'Choose Wedding Dress',
-    description: 'Schedule appointments with Kamba for bridal styling consultation and dress selection',
+    description: 'Schedule appointments with MUCADO for bridal styling consultation and dress selection',
     category: '9-12 Months Before',
     priority: 'high',
   },
@@ -393,7 +393,7 @@ export const taskSuggestions = [
   },
   {
     title: 'Update Wedding Website',
-    description: 'Add final details to wedding website or Kamba Weddings portal',
+    description: 'Add final details to wedding website or MUCADO portal',
     category: '2-4 Months Before',
     priority: 'low',
   },
@@ -463,7 +463,7 @@ export const taskSuggestions = [
   // ========== 2-4 WEEKS BEFORE ==========
   {
     title: 'Final Dress Fitting',
-    description: 'Complete final dress fitting with Kamba styling team',
+    description: 'Complete final dress fitting with MUCADO styling team',
     category: '2-4 Weeks Before',
     priority: 'high',
   },
@@ -573,7 +573,7 @@ export const taskSuggestions = [
   },
   {
     title: 'Pick Up Wedding Dress',
-    description: 'Collect dress from Kamba and store safely',
+    description: 'Collect dress from MUCADO and store safely',
     category: '1 Week Before',
     priority: 'high',
   },
@@ -726,8 +726,8 @@ export const taskSuggestions = [
     priority: 'low',
   },
   {
-    title: 'Share Photos via Kamba Portal',
-    description: 'Upload and share wedding photos on your Kamba Weddings guest portal',
+    title: 'Share Photos via MUCADO Portal',
+    description: 'Upload and share wedding photos on your MUCADO guest portal',
     category: 'After Wedding',
     priority: 'medium',
   },

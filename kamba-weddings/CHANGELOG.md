@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to the Kamba Weddings platform are documented in this file.
+All notable changes to the MUCADO platform are documented in this file.
 
 ## [2025-10-16 Late PM] - RBAC Integration with Guest Portal
 
@@ -521,4 +521,4 @@ No new environment variables required
 
 ---
 
-*This changelog documents the comprehensive update to the Kamba Weddings platform, representing a major milestone in feature completeness and user experience enhancement.*
+*This changelog documents the comprehensive update to the MUCADO platform, representing a major milestone in feature completeness and user experience enhancement.*

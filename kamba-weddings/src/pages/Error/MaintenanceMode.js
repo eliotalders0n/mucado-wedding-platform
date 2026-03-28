@@ -56,7 +56,7 @@ const MaintenanceMode = () => {
 
           <VStack spacing={3} pt={4}>
             <Text fontSize="sm" color="gray.400" fontWeight="600">
-              Kamba Weddings
+              MUCADO
             </Text>
             <Text fontSize="xs" color="gray.400">
               Powered by Appfusion Studio

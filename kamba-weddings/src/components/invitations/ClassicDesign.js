@@ -29,7 +29,7 @@ const ClassicDesign = ({
 
   return (
     <Card
-      maxW="500px"
+      maxW={{ base: "320px", sm: "360px", md: "400px" }}
       mx="auto"
       shadow="2xl"
       bg={bgColor}
@@ -110,7 +110,7 @@ const ClassicDesign = ({
         </svg>
       </Box>
 
-      <CardBody p={{ base: 6, md: 8 }} position="relative" zIndex={1}>
+      <CardBody p={{ base: 5, md: 6 }} position="relative" zIndex={1}>
         <VStack spacing={{ base: 4, md: 6 }} textAlign="center">
           {/* Couple Names */}
           <VStack spacing={2}>

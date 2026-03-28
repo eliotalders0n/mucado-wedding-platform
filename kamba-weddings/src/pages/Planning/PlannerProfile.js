@@ -416,8 +416,13 @@ const PlannerProfile = () => {
   return (
     <Container maxW="7xl" py={8}>
       <Stack spacing={8}>
-        <HStack justifyContent="space-between" align="center">
-          <Box>
+        <Stack
+          direction={{ base: "column", md: "row" }}
+          justifyContent="space-between"
+          align={{ base: "stretch", md: "center" }}
+          spacing={4}
+        >
+          <Box minW={0}>
             <Heading size="lg" color="brand.500">
               Planner Profile
             </Heading>
@@ -431,33 +436,48 @@ const PlannerProfile = () => {
             isLoading={isSaving}
             loadingText="Saving..."
             leftIcon={<EditIcon />}
+            w={{ base: "full", md: "auto" }}
           >
             Save Changes
           </Button>
-        </HStack>
+        </Stack>
 
         {/* Publish Status Card */}
         <Card shadow="lg" variant="outline" bg={isPublic ? "green.50" : "gray.50"}>
           <CardBody>
-            <Flex justify="space-between" align="center" wrap="wrap" gap={4}>
-              <HStack spacing={4}>
-                <Box>
-                  <HStack mb={1}>
-                    <Heading size="sm" color={isPublic ? "green.700" : "gray.700"}>
-                      Profile Visibility
-                    </Heading>
-                    <Badge colorScheme={isPublic ? "green" : "gray"}>
-                      {isPublic ? "Published" : "Draft"}
-                    </Badge>
-                  </HStack>
-                  <Text fontSize="sm" color="gray.600">
-                    {isPublic
-                      ? "Your profile is visible in the public planner directory"
-                      : "Your profile is hidden from the public directory"}
-                  </Text>
-                </Box>
-              </HStack>
-              <HStack spacing={4}>
+            <Stack
+              direction={{ base: "column", lg: "row" }}
+              justify="space-between"
+              align={{ base: "stretch", lg: "center" }}
+              spacing={4}
+            >
+              <Box minW={0}>
+                <Stack
+                  direction={{ base: "column", sm: "row" }}
+                  spacing={{ base: 2, sm: 3 }}
+                  align={{ base: "flex-start", sm: "center" }}
+                  mb={1}
+                >
+                  <Heading size="sm" color={isPublic ? "green.700" : "gray.700"}>
+                    Profile Visibility
+                  </Heading>
+                  <Badge colorScheme={isPublic ? "green" : "gray"}>
+                    {isPublic ? "Published" : "Draft"}
+                  </Badge>
+                </Stack>
+                <Text fontSize="sm" color="gray.600">
+                  {isPublic
+                    ? "Your profile is visible in the public planner directory"
+                    : "Your profile is hidden from the public directory"}
+                </Text>
+              </Box>
+
+              <Stack
+                direction={{ base: "column", md: "row" }}
+                spacing={3}
+                align={{ base: "stretch", md: "center" }}
+                w={{ base: "full", lg: "auto" }}
+              >
                 {isPublic && (
                   <Button
                     as="a"
@@ -467,11 +487,17 @@ const PlannerProfile = () => {
                     variant="outline"
                     colorScheme="green"
                     leftIcon={<ExternalLinkIcon />}
+                    w={{ base: "full", md: "auto" }}
                   >
                     View Public Profile
                   </Button>
                 )}
-                <FormControl display="flex" alignItems="center" w="auto">
+                <FormControl
+                  display="flex"
+                  alignItems="center"
+                  justifyContent={{ base: "space-between", md: "flex-start" }}
+                  w={{ base: "full", md: "auto" }}
+                >
                   <FormLabel htmlFor="publish-toggle" mb="0" mr={3} fontWeight="semibold">
                     {isPublic ? "Published" : "Publish"}
                   </FormLabel>
@@ -483,8 +509,8 @@ const PlannerProfile = () => {
                     onChange={(e) => setIsPublic(e.target.checked)}
                   />
                 </FormControl>
-              </HStack>
-            </Flex>
+              </Stack>
+            </Stack>
             {!isPublic && (
               <Alert status="info" mt={4} borderRadius="md">
                 <AlertIcon />

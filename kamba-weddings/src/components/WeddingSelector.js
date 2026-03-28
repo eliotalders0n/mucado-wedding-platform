@@ -32,6 +32,8 @@ import {
   MenuList,
   MenuItem,
   IconButton,
+  SimpleGrid,
+  Stack,
 } from "@chakra-ui/react";
 import { AddIcon, ChevronDownIcon, CalendarIcon } from "@chakra-ui/icons";
 import { MdLocationOn } from "react-icons/md";
@@ -137,7 +139,7 @@ export default function WeddingSelector() {
         <VStack spacing={8} textAlign="center">
           <Box>
             <Heading size="xl" color="brand.500" mb={4}>
-              Welcome to Kamba Weddings!
+              Welcome to MUCADO!
             </Heading>
             <Text color="gray.600" fontSize="lg" mb={6}>
               Start planning your dream wedding by creating your first wedding
@@ -325,9 +327,15 @@ export default function WeddingSelector() {
   // If user has weddings, show wedding selector
   return (
     <Box mb={6}>
-      <HStack justify="space-between" mb={4}>
-        <Box>
-          <HStack>
+      <Stack
+        direction={{ base: "column", md: "row" }}
+        justify="space-between"
+        align={{ base: "stretch", md: "flex-start" }}
+        spacing={{ base: 4, md: 6 }}
+        mb={4}
+      >
+        <Box flex="1" minW={0}>
+          <HStack align="center" spacing={2}>
             <Heading size="md">
               {currentWedding?.couple || "Select a Wedding"}
             </Heading>
@@ -370,26 +378,41 @@ export default function WeddingSelector() {
             )}
           </HStack>
           {currentWedding && (
-            <HStack mt={1} spacing={4}>
+            <SimpleGrid columns={{ base: 1, sm: 2, lg: 3 }} spacing={{ base: 2, md: 3 }} mt={3}>
               {currentWedding.couple && (
-                <Text fontSize="sm" color="gray.600">
-                  {currentWedding.couple}
-                </Text>
+                <Box>
+                  <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.06em" color="gray.500">
+                    Couple
+                  </Text>
+                  <Text fontSize="sm" color="gray.700">
+                    {currentWedding.couple}
+                  </Text>
+                </Box>
               )}
               {currentWedding.date && (
-                <Text fontSize="sm" color="gray.600">
-                  {new Date(currentWedding.date).toLocaleDateString()}
-                </Text>
+                <Box>
+                  <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.06em" color="gray.500">
+                    Date
+                  </Text>
+                  <Text fontSize="sm" color="gray.700">
+                    {new Date(currentWedding.date).toLocaleDateString()}
+                  </Text>
+                </Box>
               )}
               {currentWedding.venue && (
-                <HStack spacing={1}>
-                  <Box as={MdLocationOn} color="gray.600" />
-                  <Text fontSize="sm" color="gray.600">
-                    {currentWedding.venue}
+                <Box minW={0}>
+                  <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.06em" color="gray.500">
+                    Venue
                   </Text>
-                </HStack>
+                  <HStack spacing={1} align="start">
+                    <Box as={MdLocationOn} color="gray.500" mt="1px" flexShrink={0} />
+                    <Text fontSize="sm" color="gray.700" noOfLines={2}>
+                      {currentWedding.venue}
+                    </Text>
+                  </HStack>
+                </Box>
               )}
-            </HStack>
+            </SimpleGrid>
           )}
         </Box>
 
@@ -399,10 +422,12 @@ export default function WeddingSelector() {
           variant="outline"
           size="sm"
           onClick={onOpen}
+          alignSelf={{ base: "stretch", md: "center" }}
+          w={{ base: "full", md: "auto" }}
         >
           New Wedding
         </Button>
-      </HStack>
+      </Stack>
 
       {/* Create Wedding Modal - Same as above */}
       <Modal isOpen={isOpen} onClose={onClose} size="xl">

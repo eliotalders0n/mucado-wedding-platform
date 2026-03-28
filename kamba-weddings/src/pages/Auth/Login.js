@@ -89,7 +89,7 @@ export default function Login() {
             Welcome back
           </Heading>
           <Text fontSize={'lg'} color={'gray.600'}>
-            to your <Text as="span" color={'brand.500'}>Kamba Weddings</Text> account
+            to your <Text as="span" color={'brand.500'}>MUCADO</Text> account
           </Text>
         </Stack>
         <Box

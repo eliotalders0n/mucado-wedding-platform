@@ -419,7 +419,7 @@ export default function PublicInvitation() {
             </Text>
             <HStack spacing={2}>
               <Text fontWeight="bold" color="brand.500">
-                Kamba Weddings
+                MUCADO
               </Text>
               <Text color="gray.400">×</Text>
               <Text fontWeight="bold" color="gold.500">

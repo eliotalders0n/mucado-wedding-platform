@@ -147,10 +147,10 @@ export const budgetSuggestions = [
   },
   {
     category: "Bridal Attire & Beauty",
-    item: "Kamba Bridal Package",
+    item: "MUCADO Bridal Package",
     budgeted: 8000,
     actual: 0,
-    vendor: "Kamba Weddings",
+    vendor: "MUCADO",
     notes: "Dress, makeup, hair, nails styling",
   },
   {

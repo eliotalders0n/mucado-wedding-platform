@@ -301,7 +301,7 @@ const AdminDashboard = () => {
               Appfusion Admin Dashboard
             </Heading>
             <Text color="gray.600" fontSize="sm">
-              Kamba Weddings System Overview
+              MUCADO System Overview
             </Text>
           </VStack>
           <VStack spacing={3}>
@@ -614,7 +614,7 @@ const AdminDashboard = () => {
         {/* Footer */}
         <Box mt={8} pt={6} borderTop="1px" borderColor="gray.200">
           <Text fontSize="sm" color="gray.600" textAlign="center">
-            Appfusion Studio Admin Panel • Kamba Weddings Management System •{" "}
+            Appfusion Studio Admin Panel • MUCADO Management System •{" "}
             <Text as="span" color="blue.600">
               Last updated: {lastCheckTime ? lastCheckTime.toLocaleTimeString() : 'Loading...'}
             </Text>

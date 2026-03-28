@@ -44,7 +44,7 @@ const LoginScreen = ({ onLogin }) => {
         <CardBody>
           <VStack spacing={6}>
             <Heading size="lg" textAlign="center">
-              Kamba Weddings
+              MUCADO
             </Heading>
             <Text textAlign="center" color="gray.600">
               Projection Tool Access

@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import App from './App';
 
-test('renders learn react link', () => {
+test('renders MUCADO branding', () => {
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+  const brandImages = screen.getAllByAltText(/MUCADO/i);
+  expect(brandImages.length).toBeGreaterThan(0);
 });

@@ -77,7 +77,7 @@ const PlannerTypeStep = ({ onNext, onSelect, initialValue }) => {
     <VStack spacing={6} py={6} px={4}>
       <VStack spacing={2} textAlign="center">
         <Heading size="lg" color="black">
-          How will you use Kamba Weddings?
+          How will you use MUCADO?
         </Heading>
         <Text color="gray.600">
           This helps us personalize your experience

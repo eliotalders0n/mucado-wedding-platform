@@ -302,7 +302,7 @@ export default function WeddingAlbum() {
           <Text fontSize="sm" color="gray.600">
             Your wedding memories are curated and delivered by the{' '}
             <Text as="span" fontWeight="600" color="brand.500">
-              Kamba Weddings
+              MUCADO
             </Text>{' '}
             team, powered by{' '}
             <Text as="span" fontWeight="600" color="gold.500">

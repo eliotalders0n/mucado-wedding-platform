@@ -80,7 +80,7 @@ export default function PricingSection() {
                         lineHeight={1.6}
                     >
                         All packages include mobile-optimized design, secure data storage,
-                        and professional customer support from the Kamba Weddings team.
+                        and professional customer support from the MUCADO team.
                     </Text>
                     <HStack spacing={{ base: 2, md: 4 }} color="gray.500" fontSize="sm">
                         <Text>✓ No setup fees</Text>

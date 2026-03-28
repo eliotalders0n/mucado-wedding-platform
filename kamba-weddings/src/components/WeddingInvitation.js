@@ -1,28 +1,51 @@
-import { Text, Card, CardBody, useColorModeValue } from "@chakra-ui/react";
+import { Box, Text, Card, CardBody, useColorModeValue } from "@chakra-ui/react";
+import { useLayoutEffect, useRef, useState } from "react";
 import ClassicDesign from "./invitations/ClassicDesign";
+import EditorialMonogramDesign from "./invitations/EditorialMonogramDesign";
+import GoldFrameDesign from "./invitations/GoldFrameDesign";
+import GildedBotanicalDesign from "./invitations/GildedBotanicalDesign";
 import ModernDesign from "./invitations/ModernDesign";
-import ElegantDesign from "./invitations/ElegantDesign";
-import FloralDesign from "./invitations/FloralDesign";
-import GeometricDesign from "./invitations/GeometricDesign";
-import VintageDesign from "./invitations/VintageDesign";
-import WatercolorDesign from "./invitations/WatercolorDesign";
-import BohoDesign from "./invitations/BohoDesign";
-import ArtDecoDesign from "./invitations/ArtDecoDesign";
-import RusticDesign from "./invitations/RusticDesign";
-import MarbleDesign from "./invitations/MarbleDesign";
-import SunsetDesign from "./invitations/SunsetDesign";
-import BotanicalDesign from "./invitations/BotanicalDesign";
-import CelestialDesign from "./invitations/CelestialDesign";
-import TropicalDesign from "./invitations/TropicalDesign";
+import SideBotanicalDesign from "./invitations/SideBotanicalDesign";
+import WreathMonogramDesign from "./invitations/WreathMonogramDesign";
 
 const WeddingInvitation = ({
   wedding,
   showRSVP = true,
   design = "classic",
+  isPreview = false,
 }) => {
   const bgColor = useColorModeValue("#f8f6f3", "gray.800");
   const textSecondary = useColorModeValue("#4a5568", "gray.300");
   const borderColor = useColorModeValue("gray.200", "gray.600");
+  const contentRef = useRef(null);
+  const [scale, setScale] = useState(1);
+  const frame = isPreview
+    ? { width: 280, height: 392 }
+    : { width: 400, height: 560 };
+
+  useLayoutEffect(() => {
+    if (!wedding) return;
+
+    const node = contentRef.current;
+    if (!node) return;
+
+    const measure = () => {
+      const width = node.offsetWidth;
+      const height = node.offsetHeight;
+      if (!width || !height) return;
+
+      const nextScale = Math.min(frame.width / width, frame.height / height, 1);
+      setScale(nextScale);
+    };
+
+    const rafId = requestAnimationFrame(measure);
+    window.addEventListener("resize", measure);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", measure);
+    };
+  }, [design, wedding, showRSVP, isPreview, frame.height, frame.width]);
 
   if (!wedding) {
     return (
@@ -161,38 +184,36 @@ const WeddingInvitation = ({
     switch (design) {
       case "modern":
         return <ModernDesign {...commonProps} />;
-      case "elegant":
-        return <ElegantDesign {...commonProps} />;
-      case "floral":
-        return <FloralDesign {...commonProps} />;
-      case "geometric":
-        return <GeometricDesign {...commonProps} />;
-      case "vintage":
-        return <VintageDesign {...commonProps} />;
-      case "watercolor":
-        return <WatercolorDesign {...commonProps} />;
-      case "boho":
-        return <BohoDesign {...commonProps} />;
-      case "artdeco":
-        return <ArtDecoDesign {...commonProps} />;
-      case "rustic":
-        return <RusticDesign {...commonProps} />;
-      case "marble":
-        return <MarbleDesign {...commonProps} />;
-      case "sunset":
-        return <SunsetDesign {...commonProps} />;
-      case "botanical":
-        return <BotanicalDesign {...commonProps} />;
-      case "celestial":
-        return <CelestialDesign {...commonProps} />;
-      case "tropical":
-        return <TropicalDesign {...commonProps} />;
+      case "editorial-monogram":
+        return <EditorialMonogramDesign {...commonProps} />;
+      case "gold-frame":
+        return <GoldFrameDesign {...commonProps} />;
+      case "gilded-botanical":
+        return <GildedBotanicalDesign {...commonProps} />;
+      case "side-botanical":
+        return <SideBotanicalDesign {...commonProps} />;
+      case "wreath-monogram":
+        return <WreathMonogramDesign {...commonProps} />;
       default:
         return <ClassicDesign {...commonProps} />;
     }
   };
 
-  return renderDesign();
+  return (
+    <Box w={`${frame.width}px`} maxW="100%" mx="auto">
+      <Box h={`${frame.height}px`} position="relative" overflow="hidden">
+        <Box
+          position="absolute"
+          left="50%"
+          top="50%"
+          transform={`translate(-50%, -50%) scale(${scale})`}
+          transformOrigin="center center"
+        >
+          <Box ref={contentRef}>{renderDesign()}</Box>
+        </Box>
+      </Box>
+    </Box>
+  );
 };
 
 export default WeddingInvitation;

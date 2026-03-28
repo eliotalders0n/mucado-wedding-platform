@@ -124,7 +124,7 @@ export default function Register() {
         <Stack spacing={8} mx={"auto"} maxW={"2xl"} py={12} px={6}>
           <Stack align={"center"}>
             <Heading fontSize={"4xl"} textAlign={"center"} color={"brand.500"}>
-              Welcome to Kamba Weddings
+              Welcome to MUCADO
             </Heading>
             <Text fontSize={"lg"} color={"gray.600"}>
               What would you like to do?
@@ -201,7 +201,7 @@ export default function Register() {
               <>
                 Create your{" "}
                 <Text as="span" color={"brand.500"}>
-                  Kamba Weddings
+                  MUCADO
                 </Text>{" "}
                 account
               </>

@@ -42,7 +42,7 @@ export default function Terms() {
                   1. Agreement to Terms
                 </Heading>
                 <Text color={textColor} lineHeight={1.6}>
-                  By accessing and using Kamba Weddings platform, you accept and agree to be bound by the terms and provision of this agreement. If you do not agree to abide by the above, please do not use this service.
+                  By accessing and using MUCADO platform, you accept and agree to be bound by the terms and provision of this agreement. If you do not agree to abide by the above, please do not use this service.
                 </Text>
               </Box>
 
@@ -51,7 +51,7 @@ export default function Terms() {
                   2. Service Description
                 </Heading>
                 <Text color={textColor} lineHeight={1.6} mb={4}>
-                  Kamba Weddings provides a comprehensive digital wedding planning platform that includes:
+                  MUCADO provides a comprehensive digital wedding planning platform that includes:
                 </Text>
                 <List spacing={2} pl={4}>
                   <ListItem color={textColor}>
@@ -113,10 +113,10 @@ export default function Terms() {
                   4. Content and Intellectual Property
                 </Heading>
                 <Text color={textColor} lineHeight={1.6} mb={4}>
-                  You retain ownership of content you upload to our platform. However, by uploading content, you grant Kamba Weddings a non-exclusive license to use, display, and distribute your content within the context of our services.
+                  You retain ownership of content you upload to our platform. However, by uploading content, you grant MUCADO a non-exclusive license to use, display, and distribute your content within the context of our services.
                 </Text>
                 <Text color={textColor} lineHeight={1.6}>
-                  All platform features, design, and technology are the intellectual property of Kamba Weddings and Appfusion Studio.
+                  All platform features, design, and technology are the intellectual property of MUCADO and Appfusion Studio.
                 </Text>
               </Box>
 
@@ -157,7 +157,7 @@ export default function Terms() {
                   7. Limitation of Liability
                 </Heading>
                 <Text color={textColor} lineHeight={1.6}>
-                  Kamba Weddings shall not be liable for any indirect, incidental, special, consequential, or punitive damages resulting from your use of our platform. Our total liability shall not exceed the amount paid by you for our services.
+                  MUCADO shall not be liable for any indirect, incidental, special, consequential, or punitive damages resulting from your use of our platform. Our total liability shall not exceed the amount paid by you for our services.
                 </Text>
               </Box>
 
@@ -205,7 +205,7 @@ export default function Terms() {
                   If you have any questions about these Terms of Service, please contact us at:
                 </Text>
                 <Box mt={4} p={4} bg={useColorModeValue("gray.100", "gray.700")} rounded="lg">
-                  <Text color={textColor} fontWeight="bold">Kamba Weddings</Text>
+                  <Text color={textColor} fontWeight="bold">MUCADO</Text>
                   <Text color={textColor}>Email: support@kambaweddings.com</Text>
                   <Text color={textColor}>Phone: +260 XXX XXX XXX</Text>
                   <Text color={textColor}>Location: Lusaka, Zambia</Text>
@@ -220,7 +220,7 @@ export default function Terms() {
               fontSize="sm"
               color={useColorModeValue("gray.500", "gray.400")}
             >
-              Powered by Appfusion Studio | © {new Date().getFullYear()} Kamba Weddings. All rights reserved.
+              Powered by Appfusion Studio | © {new Date().getFullYear()} MUCADO. All rights reserved.
             </Text>
           </VStack>
         </Box>

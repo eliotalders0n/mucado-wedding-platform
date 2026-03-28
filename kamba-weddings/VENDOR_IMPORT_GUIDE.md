@@ -1,7 +1,7 @@
 # Vendor CSV Import Guide
 
 ## Overview
-The Vendor Import feature allows you to bulk import wedding vendors into your Kamba Weddings platform using CSV files. This is much faster than manually adding vendors one by one.
+The Vendor Import feature allows you to bulk import wedding vendors into your MUCADO platform using CSV files. This is much faster than manually adding vendors one by one.
 
 ## Accessing the Import Tool
 
@@ -156,7 +156,7 @@ For large vendor lists:
 For issues or questions:
 - Check this guide first
 - Review Firebase console for database errors
-- Contact Kamba Weddings support
+- Contact MUCADO support
 - Report bugs via GitHub issues
 
 ## Technical Notes

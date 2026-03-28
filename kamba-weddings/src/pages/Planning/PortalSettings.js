@@ -3,6 +3,7 @@ import {
   Container,
   Heading,
   VStack,
+  Stack,
   Card,
   CardBody,
   Text,
@@ -250,41 +251,89 @@ export default function PortalSettings() {
         </Box>
 
         {/* Portal Stats */}
-        <SimpleGrid columns={{ base: 1, md: 4 }} spacing={6}>
-          <Stat>
-            <StatLabel>Portal Status</StatLabel>
-            <StatNumber>
-              <Badge
-                colorScheme={settings.portalEnabled ? "green" : "red"}
-                variant="solid"
-              >
-                {settings.portalEnabled ? "Active" : "Disabled"}
-              </Badge>
-            </StatNumber>
-            <StatHelpText>
-              {settings.portalEnabled ? "Guests can access" : "Access blocked"}
-            </StatHelpText>
-          </Stat>
+        <SimpleGrid columns={{ base: 2, md: 4 }} spacing={{ base: 3, md: 6 }}>
+          <Card>
+            <CardBody p={{ base: 3, md: 5 }}>
+              <Stat>
+                <StatLabel fontSize={{ base: "xs", md: "sm" }}>
+                  Portal Status
+                </StatLabel>
+                <StatNumber lineHeight="1.1">
+                  <Badge
+                    colorScheme={settings.portalEnabled ? "green" : "red"}
+                    variant="solid"
+                    fontSize={{ base: "0.72rem", md: "0.8rem" }}
+                  >
+                    {settings.portalEnabled ? "Active" : "Disabled"}
+                  </Badge>
+                </StatNumber>
+                <StatHelpText
+                  mb={0}
+                  fontSize={{ base: "xs", md: "sm" }}
+                  lineHeight="1.3"
+                >
+                  {settings.portalEnabled ? "Guests can access" : "Access blocked"}
+                </StatHelpText>
+              </Stat>
+            </CardBody>
+          </Card>
 
-          <Stat>
-            <StatLabel>Photos Shared</StatLabel>
-            <StatNumber color="brand.500">{totalPhotos}</StatNumber>
-            <StatHelpText>By guests</StatHelpText>
-          </Stat>
+          <Card>
+            <CardBody p={{ base: 3, md: 5 }}>
+              <Stat>
+                <StatLabel fontSize={{ base: "xs", md: "sm" }}>
+                  Photos Shared
+                </StatLabel>
+                <StatNumber
+                  color="brand.500"
+                  fontSize={{ base: "2xl", md: "3xl" }}
+                >
+                  {totalPhotos}
+                </StatNumber>
+                <StatHelpText mb={0} fontSize={{ base: "xs", md: "sm" }}>
+                  By guests
+                </StatHelpText>
+              </Stat>
+            </CardBody>
+          </Card>
 
-          <Stat>
-            <StatLabel>Guest Access</StatLabel>
-            <StatNumber color="gold.500">{guestsWithAccess}</StatNumber>
-            <StatHelpText>Have access codes</StatHelpText>
-          </Stat>
+          <Card>
+            <CardBody p={{ base: 3, md: 5 }}>
+              <Stat>
+                <StatLabel fontSize={{ base: "xs", md: "sm" }}>
+                  Guest Access
+                </StatLabel>
+                <StatNumber
+                  color="gold.500"
+                  fontSize={{ base: "2xl", md: "3xl" }}
+                >
+                  {guestsWithAccess}
+                </StatNumber>
+                <StatHelpText mb={0} fontSize={{ base: "xs", md: "sm" }}>
+                  Have access codes
+                </StatHelpText>
+              </Stat>
+            </CardBody>
+          </Card>
 
-          <Stat>
-            <StatLabel>Total Guests</StatLabel>
-            <StatNumber color="elegant.500">
-              {portalData.guests.length}
-            </StatNumber>
-            <StatHelpText>On guest list</StatHelpText>
-          </Stat>
+          <Card>
+            <CardBody p={{ base: 3, md: 5 }}>
+              <Stat>
+                <StatLabel fontSize={{ base: "xs", md: "sm" }}>
+                  Total Guests
+                </StatLabel>
+                <StatNumber
+                  color="elegant.500"
+                  fontSize={{ base: "2xl", md: "3xl" }}
+                >
+                  {portalData.guests.length}
+                </StatNumber>
+                <StatHelpText mb={0} fontSize={{ base: "xs", md: "sm" }}>
+                  On guest list
+                </StatHelpText>
+              </Stat>
+            </CardBody>
+          </Card>
         </SimpleGrid>
 
         {/* Portal URL */}
@@ -298,39 +347,51 @@ export default function PortalSettings() {
                 <Text fontWeight="semibold" mb={2}>
                   Portal URL
                 </Text>
-                <HStack>
+                <Stack direction={{ base: "column", md: "row" }} spacing={3}>
                   <Code
-                    flex={1}
+                    flex="1"
                     p={3}
                     fontSize="sm"
                     bg="gray.100"
                     borderRadius={"12px"}
+                    whiteSpace="normal"
+                    wordBreak="break-all"
                   >
                     {portalUrl}
                   </Code>
-                  <IconButton
-                    bg={"gray.700"}
-                    icon={<CopyIcon />}
-                    onClick={() => copyToClipboard(portalUrl, "Portal URL")}
-                    size="md"
-                    title="Copy URL"
-                  />
-                  <Button
-                    leftIcon={<ExternalLinkIcon />}
-                    bg={"gray.700"}
-                    size="md"
-                    onClick={() => window.open(portalUrl, "_blank")}
-                  >
-                    Preview
-                  </Button>
-                </HStack>
+                  <Stack direction={{ base: "row", sm: "row" }} spacing={2}>
+                    <IconButton
+                      bg={"gray.700"}
+                      icon={<CopyIcon />}
+                      onClick={() => copyToClipboard(portalUrl, "Portal URL")}
+                      size="md"
+                      title="Copy URL"
+                      flexShrink={0}
+                    />
+                    <Button
+                      leftIcon={<ExternalLinkIcon />}
+                      bg={"gray.700"}
+                      size="md"
+                      onClick={() => window.open(portalUrl, "_blank")}
+                      w={{ base: "full", md: "auto" }}
+                    >
+                      Preview
+                    </Button>
+                  </Stack>
+                </Stack>
 
-                <Flex gap={3} mt={4}>
+                <Stack
+                  direction={{ base: "column", sm: "row" }}
+                  gap={3}
+                  mt={4}
+                  align="stretch"
+                >
                   <Button
                     colorScheme="brand"
                     variant="outline"
                     onClick={onQROpen}
                     size="sm"
+                    w="full"
                   >
                     Show QR Code
                   </Button>
@@ -339,10 +400,11 @@ export default function PortalSettings() {
                     variant="outline"
                     onClick={sharePortal}
                     size="sm"
+                    w="full"
                   >
                     Share Portal
                   </Button>
-                </Flex>
+                </Stack>
               </Box>
 
               {settings.guestCodeRequired && (
@@ -350,7 +412,7 @@ export default function PortalSettings() {
                   <Text fontWeight="semibold" mb={2}>
                     Guest Access Code
                   </Text>
-                  <HStack>
+                  <Stack direction={{ base: "column", md: "row" }} spacing={3}>
                     <Input
                       value={settings.guestAccessCode}
                       onChange={(e) =>
@@ -358,23 +420,28 @@ export default function PortalSettings() {
                       }
                       placeholder="Enter access code"
                       bg="white"
+                      minW={0}
                     />
-                    <Button
-                      onClick={generateAccessCode}
-                      size="md"
-                      bg={"gray.700"}
-                    >
-                      Generate
-                    </Button>
-                    <IconButton
-                      icon={<CopyIcon />}
-                      bg={"gray.700"}
-                      onClick={() =>
-                        copyToClipboard(settings.guestAccessCode, "Access code")
-                      }
-                      isDisabled={!settings.guestAccessCode}
-                    />
-                  </HStack>
+                    <Stack direction="row" spacing={2} w={{ base: "full", md: "auto" }}>
+                      <Button
+                        onClick={generateAccessCode}
+                        size="md"
+                        bg={"gray.700"}
+                        flex={{ base: 1, md: "unset" }}
+                      >
+                        Generate
+                      </Button>
+                      <IconButton
+                        icon={<CopyIcon />}
+                        bg={"gray.700"}
+                        onClick={() =>
+                          copyToClipboard(settings.guestAccessCode, "Access code")
+                        }
+                        isDisabled={!settings.guestAccessCode}
+                        aria-label="Copy access code"
+                      />
+                    </Stack>
+                  </Stack>
                   <Text fontSize="sm" color="gray.500" mt={1}>
                     Guests will need this code to access the portal
                   </Text>
@@ -508,7 +575,12 @@ export default function PortalSettings() {
         {/* Save Button */}
         <Card>
           <CardBody>
-            <HStack justify="space-between">
+            <Stack
+              direction={{ base: "column", md: "row" }}
+              justify="space-between"
+              align={{ base: "stretch", md: "center" }}
+              spacing={4}
+            >
               <Box>
                 <Text fontWeight="semibold">Save Changes</Text>
                 <Text fontSize="sm" color="gray.600">
@@ -522,10 +594,11 @@ export default function PortalSettings() {
                 isLoading={settings.loading}
                 loadingText="Saving..."
                 variant={settings.hasUnsavedChanges ? "solid" : "outline"}
+                w={{ base: "full", md: "auto" }}
               >
                 {settings.hasUnsavedChanges ? "Save Changes" : "Save Portal Settings"}
               </Button>
-            </HStack>
+            </Stack>
           </CardBody>
         </Card>
 

@@ -3,6 +3,7 @@ import {
   Container,
   Heading,
   VStack,
+  Stack,
   Card,
   CardBody,
   Text,
@@ -27,7 +28,6 @@ import {
   IconButton,
   Badge,
   Flex,
-  Spacer,
   Icon,
   SimpleGrid,
   Stat,
@@ -249,8 +249,13 @@ export default function TimelineManager() {
   return (
     <Container maxW="7xl" py={8}>
       <VStack spacing={8} align="stretch">
-        <Flex align="center">
-          <Box>
+        <Stack
+          direction={{ base: 'column', md: 'row' }}
+          align={{ base: 'stretch', md: 'center' }}
+          justify="space-between"
+          spacing={4}
+        >
+          <Box minW={0}>
             <Heading size="lg" color="brand.500" mb={2}>
               Wedding Timeline Manager
             </Heading>
@@ -258,34 +263,66 @@ export default function TimelineManager() {
               Create and manage your wedding day timeline
             </Text>
           </Box>
-          <Spacer />
           <Button
             leftIcon={<AddIcon />}
             colorScheme="brand"
             onClick={() => handleOpenModal()}
+            w={{ base: 'full', md: 'auto' }}
           >
             Add Event
           </Button>
-        </Flex>
+        </Stack>
 
         {/* Timeline Stats */}
-        <SimpleGrid columns={{ base: 2, md: 4 }} spacing={6}>
-          <Stat>
-            <StatLabel>Total Events</StatLabel>
-            <StatNumber color="brand.500">{stats.total}</StatNumber>
-          </Stat>
-          <Stat>
-            <StatLabel>Scheduled</StatLabel>
-            <StatNumber color="blue.500">{stats.scheduled}</StatNumber>
-          </Stat>
-          <Stat>
-            <StatLabel>In Progress</StatLabel>
-            <StatNumber color="yellow.500">{stats.inProgress}</StatNumber>
-          </Stat>
-          <Stat>
-            <StatLabel>Completed</StatLabel>
-            <StatNumber color="green.500">{stats.completed}</StatNumber>
-          </Stat>
+        <SimpleGrid columns={{ base: 2, md: 4 }} spacing={{ base: 3, md: 6 }}>
+          <Card>
+            <CardBody p={{ base: 3, md: 5 }}>
+              <Stat>
+                <StatLabel fontSize={{ base: 'xs', md: 'sm' }}>
+                  Total Events
+                </StatLabel>
+                <StatNumber color="brand.500" fontSize={{ base: '2xl', md: '3xl' }}>
+                  {stats.total}
+                </StatNumber>
+              </Stat>
+            </CardBody>
+          </Card>
+          <Card>
+            <CardBody p={{ base: 3, md: 5 }}>
+              <Stat>
+                <StatLabel fontSize={{ base: 'xs', md: 'sm' }}>
+                  Scheduled
+                </StatLabel>
+                <StatNumber color="blue.500" fontSize={{ base: '2xl', md: '3xl' }}>
+                  {stats.scheduled}
+                </StatNumber>
+              </Stat>
+            </CardBody>
+          </Card>
+          <Card>
+            <CardBody p={{ base: 3, md: 5 }}>
+              <Stat>
+                <StatLabel fontSize={{ base: 'xs', md: 'sm' }}>
+                  In Progress
+                </StatLabel>
+                <StatNumber color="yellow.500" fontSize={{ base: '2xl', md: '3xl' }}>
+                  {stats.inProgress}
+                </StatNumber>
+              </Stat>
+            </CardBody>
+          </Card>
+          <Card>
+            <CardBody p={{ base: 3, md: 5 }}>
+              <Stat>
+                <StatLabel fontSize={{ base: 'xs', md: 'sm' }}>
+                  Completed
+                </StatLabel>
+                <StatNumber color="green.500" fontSize={{ base: '2xl', md: '3xl' }}>
+                  {stats.completed}
+                </StatNumber>
+              </Stat>
+            </CardBody>
+          </Card>
         </SimpleGrid>
 
         {/* Timeline Events */}

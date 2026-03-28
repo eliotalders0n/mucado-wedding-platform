@@ -40,7 +40,7 @@ const BackupSettings = ({ backupSettings, allSettings, updateSetting, formatDate
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `kamba-system-settings-backup-${new Date().toISOString()}.json`;
+      link.download = `mucado-system-settings-backup-${new Date().toISOString()}.json`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);

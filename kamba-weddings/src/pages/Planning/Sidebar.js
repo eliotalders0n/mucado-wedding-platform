@@ -25,6 +25,36 @@ import {
   EmailIcon,
 } from "@chakra-ui/icons";
 
+export const planningNavSections = [
+  {
+    key: "main",
+    items: [
+      { to: "/planning", label: "Dashboard", icon: InfoOutlineIcon, end: true },
+      { to: "/planning/checklist", label: "Checklist", icon: CopyIcon },
+      { to: "/planning/budget", label: "Budget", icon: SettingsIcon },
+      { to: "/planning/guests", label: "Guests", icon: ChatIcon },
+      { to: "/planning/invitation", label: "Invitation", icon: EditIcon },
+    ],
+  },
+  {
+    key: "portal",
+    heading: "GUEST PORTAL",
+    items: [
+      { to: "/planning/portal-settings", label: "Portal Settings", icon: LinkIcon },
+      { to: "/planning/timeline", label: "Timeline", icon: TimeIcon },
+      { to: "/planning/photos", label: "Photo Gallery", icon: ViewIcon },
+    ],
+  },
+  {
+    key: "planner",
+    heading: "PLANNER",
+    items: [
+      { to: "/planning/profile", label: "Planner Profile", icon: EditIcon },
+      { to: "/planning/inquiries", label: "Inquiries", icon: EmailIcon },
+    ],
+  },
+];
+
 export default function Sidebar({ onClose, ...rest }) {
   const { currentUser, logout } = useAuth();
   const navigate = useNavigate();
@@ -67,142 +97,45 @@ export default function Sidebar({ onClose, ...rest }) {
     >
       <Flex h="20" alignItems="center" mx="8" justifyContent="space-between">
         <Heading size="md" color="brand.500">
-          Kamba Weddings
+          MUCADO
         </Heading>
         <CloseButton display={{ base: "flex", md: "none" }} onClick={onClose} />
       </Flex>
       <VStack align="stretch" spacing={2} as="nav" px={4}>
-        <Link
-          as={NavLink}
-          to="/planning"
-          sx={linkStyles}
-          style={({ isActive }) => (isActive ? activeLinkStyles : undefined)}
-          end
-          onClick={onClose}
-        >
-          <HStack>
-            <InfoOutlineIcon /> <Text>Dashboard</Text>
-          </HStack>
-        </Link>
-        <Link
-          as={NavLink}
-          to="/planning/checklist"
-          sx={linkStyles}
-          style={({ isActive }) => (isActive ? activeLinkStyles : undefined)}
-          onClick={onClose}
-        >
-          <HStack>
-            <CopyIcon /> <Text>Checklist</Text>
-          </HStack>
-        </Link>
-        <Link
-          as={NavLink}
-          to="/planning/budget"
-          sx={linkStyles}
-          style={({ isActive }) => (isActive ? activeLinkStyles : undefined)}
-          onClick={onClose}
-        >
-          <HStack>
-            <SettingsIcon /> <Text>Budget</Text>
-          </HStack>
-        </Link>
-        <Link
-          as={NavLink}
-          to="/planning/guests"
-          sx={linkStyles}
-          style={({ isActive }) => (isActive ? activeLinkStyles : undefined)}
-          onClick={onClose}
-        >
-          <HStack>
-            <ChatIcon /> <Text>Guests</Text>
-          </HStack>
-        </Link>
+        {planningNavSections.map((section) => (
+          <Box key={section.key}>
+            {section.heading && (
+              <Box pt={4} pb={2}>
+                <Text fontSize="xs" fontWeight="bold" color="gray.500" px={3}>
+                  {section.heading}
+                </Text>
+              </Box>
+            )}
+            <VStack align="stretch" spacing={2}>
+              {section.items.map((item) => {
+                const IconComponent = item.icon;
 
-        <Link
-          as={NavLink}
-          to="/planning/invitation"
-          sx={linkStyles}
-          style={({ isActive }) => (isActive ? activeLinkStyles : undefined)}
-          onClick={onClose}
-        >
-          <HStack>
-            <EditIcon /> <Text>Invitation</Text>
-          </HStack>
-        </Link>
-
-        {/* Portal Management Section */}
-        <Box pt={4} pb={2}>
-          <Text fontSize="xs" fontWeight="bold" color="gray.500" px={3}>
-            GUEST PORTAL
-          </Text>
-        </Box>
-
-        <Link
-          as={NavLink}
-          to="/planning/portal-settings"
-          sx={linkStyles}
-          style={({ isActive }) => (isActive ? activeLinkStyles : undefined)}
-          onClick={onClose}
-        >
-          <HStack>
-            <LinkIcon /> <Text>Portal Settings</Text>
-          </HStack>
-        </Link>
-
-        <Link
-          as={NavLink}
-          to="/planning/timeline"
-          sx={linkStyles}
-          style={({ isActive }) => (isActive ? activeLinkStyles : undefined)}
-          onClick={onClose}
-        >
-          <HStack>
-            <TimeIcon /> <Text>Timeline</Text>
-          </HStack>
-        </Link>
-
-        <Link
-          as={NavLink}
-          to="/planning/photos"
-          sx={linkStyles}
-          style={({ isActive }) => (isActive ? activeLinkStyles : undefined)}
-          onClick={onClose}
-        >
-          <HStack>
-            <ViewIcon /> <Text>Photo Gallery</Text>
-          </HStack>
-        </Link>
-
-        {/* Planner Section */}
-        <Box pt={4} pb={2}>
-          <Text fontSize="xs" fontWeight="bold" color="gray.500" px={3}>
-            PLANNER
-          </Text>
-        </Box>
-
-        <Link
-          as={NavLink}
-          to="/planning/profile"
-          sx={linkStyles}
-          style={({ isActive }) => (isActive ? activeLinkStyles : undefined)}
-          onClick={onClose}
-        >
-          <HStack>
-            <EditIcon /> <Text>Planner Profile</Text>
-          </HStack>
-        </Link>
-
-        <Link
-          as={NavLink}
-          to="/planning/inquiries"
-          sx={linkStyles}
-          style={({ isActive }) => (isActive ? activeLinkStyles : undefined)}
-          onClick={onClose}
-        >
-          <HStack>
-            <EmailIcon /> <Text>Inquiries</Text>
-          </HStack>
-        </Link>
+                return (
+                  <Link
+                    key={item.to}
+                    as={NavLink}
+                    to={item.to}
+                    sx={linkStyles}
+                    style={({ isActive }) =>
+                      isActive ? activeLinkStyles : undefined
+                    }
+                    end={item.end}
+                    onClick={onClose}
+                  >
+                    <HStack>
+                      <IconComponent /> <Text>{item.label}</Text>
+                    </HStack>
+                  </Link>
+                );
+              })}
+            </VStack>
+          </Box>
+        ))}
       </VStack>
       <Box
         pos="absolute"

@@ -25,7 +25,7 @@ export default function Footer() {
             <Box>
               <Image
                 src="/logo.png"
-                alt="Kamba Weddings"
+                alt="MUCADO"
                 height="160px"
                 borderRadius={"full"}
                 objectFit="contain"
@@ -80,7 +80,7 @@ export default function Footer() {
             </Text>
             <a href="https://kambadesigns.web.app">
               <Tag size={"sm"} variant={"solid"} colorScheme={"gold"}>
-                Visit Kamba Designs
+                Visit MUCADO
               </Tag>
             </a>
           </Stack>
@@ -101,7 +101,7 @@ export default function Footer() {
           justify={{ base: "center", md: "space-between" }}
           align={{ base: "center", md: "center" }}
         >
-          <Text>© 2025 Kamba Weddings. All rights reserved</Text>
+          <Text>© 2025 MUCADO. All rights reserved</Text>
           <Stack direction={"row"} spacing={6}>
             <Box as="a" href={"/terms"}>
               Terms

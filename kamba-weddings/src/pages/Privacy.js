@@ -43,7 +43,7 @@ export default function Privacy() {
               <Box>
                 <AlertTitle>Your Privacy Matters!</AlertTitle>
                 <AlertDescription>
-                  At Kamba Weddings, we are committed to protecting your personal information and respecting your privacy.
+                  At MUCADO, we are committed to protecting your personal information and respecting your privacy.
                 </AlertDescription>
               </Box>
             </Alert>
@@ -353,7 +353,7 @@ export default function Privacy() {
                   If you have any questions about this Privacy Policy or our data practices, please contact us:
                 </Text>
                 <Box p={4} bg={useColorModeValue("gray.100", "gray.700")} rounded="lg">
-                  <Text color={textColor} fontWeight="bold">Kamba Weddings - Privacy Officer</Text>
+                  <Text color={textColor} fontWeight="bold">MUCADO - Privacy Officer</Text>
                   <Text color={textColor}>Email: privacy@kambaweddings.com</Text>
                   <Text color={textColor}>Phone: +260 XXX XXX XXX</Text>
                   <Text color={textColor}>Address: Lusaka, Zambia</Text>
@@ -368,7 +368,7 @@ export default function Privacy() {
               fontSize="sm"
               color={useColorModeValue("gray.500", "gray.400")}
             >
-              Powered by Appfusion Studio | © {new Date().getFullYear()} Kamba Weddings. All rights reserved.
+              Powered by Appfusion Studio | © {new Date().getFullYear()} MUCADO. All rights reserved.
             </Text>
           </VStack>
         </Box>

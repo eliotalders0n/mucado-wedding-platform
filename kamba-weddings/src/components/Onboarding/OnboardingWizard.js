@@ -99,7 +99,7 @@ const OnboardingWizard = ({ isOpen, onClose }) => {
     await completeOnboarding();
     toast({
       title: 'Setup complete!',
-      description: 'Welcome to Kamba Weddings',
+      description: 'Welcome to MUCADO',
       status: 'success',
       duration: 3000
     });

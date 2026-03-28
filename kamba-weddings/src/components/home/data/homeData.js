@@ -10,7 +10,7 @@ import {
 export const features = [
     {
         title: "Expert Bridal Styling",
-        text: "Kamba leads styling, gowns, makeup, nails, and hair services with glamorous expertise.",
+        text: "MUCADO leads styling, gowns, makeup, nails, and hair services with glamorous expertise.",
         icon: StarIcon,
     },
     {
@@ -87,14 +87,14 @@ export const testimonials = [
         role: "Happy Couple",
         avatar: "https://bit.ly/dan-abramov",
         content:
-            "Kamba Weddings made our dream a reality. The attention to detail and digital tools were a lifesaver!",
+            "MUCADO made our dream a reality. The attention to detail and digital tools were a lifesaver!",
     },
     {
         name: "Mutale & Bwalya",
         role: "Newlyweds",
         avatar: "https://bit.ly/kent-c-dodds",
         content:
-            "The bridal styling was exceptional. I felt like a queen on my wedding day. Thank you, Kamba!",
+            "The bridal styling was exceptional. I felt like a queen on my wedding day. Thank you, MUCADO!",
     },
     {
         name: "Aisha & David",

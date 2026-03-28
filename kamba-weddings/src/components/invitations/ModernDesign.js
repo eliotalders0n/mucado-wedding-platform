@@ -25,7 +25,7 @@ const ModernDesign = ({
 
   return (
     <Card
-      maxW="500px"
+      maxW={{ base: "320px", sm: "360px", md: "400px" }}
       mx="auto"
       shadow="xl"
       bg="white"
@@ -41,7 +41,7 @@ const ModernDesign = ({
       {/* Modern geometric accent */}
       <Box position="absolute" top="0" left="0" right="0" h="4px" bg={accentGold} />
 
-      <CardBody p={{ base: 8, md: 10 }} position="relative">
+      <CardBody p={{ base: 5, md: 6 }} position="relative">
         <VStack spacing={{ base: 6, md: 8 }} textAlign="center">
           {/* Couple Names */}
           <VStack spacing={4}>

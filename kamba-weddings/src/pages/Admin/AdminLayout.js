@@ -181,7 +181,7 @@ const AdminLayout = ({ children }) => {
             Appfusion Admin
           </Text>
           <Text fontSize="xs" color="gray.500">
-            Kamba Weddings System
+            MUCADO System
           </Text>
         </VStack>
       </Flex>

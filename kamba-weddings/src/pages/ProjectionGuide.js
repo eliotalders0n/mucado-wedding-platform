@@ -247,7 +247,7 @@ const ProjectionGuide = () => {
             <Text fontWeight="600">Professional Business Modeling Tool</Text>
             <Text fontSize="sm">
               This projection tool provides sophisticated financial modeling
-              capabilities for Kamba Wedding Planner. Use it to forecast
+              capabilities for MUCADO. Use it to forecast
               revenue, analyze profitability, and make data-driven business
               decisions.
             </Text>
@@ -678,7 +678,7 @@ const ProjectionGuide = () => {
         {/* Footer */}
         <Box mt={8} pt={6} borderTop="1px" borderColor="gray.200">
           <Text fontSize="sm" color="gray.600" textAlign="center">
-            Kamba Weddings Projection Tool • Professional Business Modeling •{" "}
+            MUCADO Projection Tool • Professional Business Modeling •{" "}
             <Text as="span" color="blue.600">
               Powered by Appfusion Studio
             </Text>

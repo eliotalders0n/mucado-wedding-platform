@@ -1,7 +1,7 @@
-# Kamba Weddings Setup Guide
+# MUCADO Setup Guide
 
 ## Overview
-This is a React-based wedding planning platform that combines Kamba's bridal styling expertise with Appfusion Studio's digital infrastructure.
+This is a React-based wedding planning platform that combines MUCADO's bridal styling expertise with Appfusion Studio's digital infrastructure.
 
 ## Technologies
 - **React** (without TypeScript) - Latest version 19.x
@@ -201,7 +201,7 @@ src/
 - **Body**: Inter (sans-serif)
 
 ### Branding
-- **Primary**: Kamba Weddings (glamorous wedding authority)
+- **Primary**: MUCADO (glamorous wedding authority)
 - **Technology**: "Powered by Appfusion Studio" (digital infrastructure)
 
 ## Features Status

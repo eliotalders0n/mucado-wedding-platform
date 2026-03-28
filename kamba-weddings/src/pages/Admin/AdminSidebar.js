@@ -101,7 +101,7 @@ const AdminSidebar = () => {
           Admin Panel
         </Text>
         <Text fontSize="sm" color="gray.600" mt={1}>
-          Kamba Weddings
+          MUCADO
         </Text>
       </Box>
 

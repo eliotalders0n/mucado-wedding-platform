@@ -232,7 +232,7 @@ const FinanceManagement = () => {
       const data = await exportFinancialData(dateFilter);
       // Create and download CSV
       const csv = convertToCSV(data);
-      downloadCSV(csv, `kamba-weddings-finance-${dateFilter}.csv`);
+      downloadCSV(csv, `mucado-finance-${dateFilter}.csv`);
 
       toast({
         title: "Export Complete",

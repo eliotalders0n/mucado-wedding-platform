@@ -23,7 +23,7 @@ export default function PortalFooter({ wedding }) {
         <Text fontSize="xs" color="gray.500">
           Guest portal powered by{" "}
           <Text as="span" fontWeight="600" color="gold.500">
-            Kamba Weddings
+            MUCADO
           </Text>{" "}
           &{" "}
           <Text as="span" fontWeight="600" color="brand.500">

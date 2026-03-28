@@ -5,6 +5,7 @@ import {
   Text,
   VStack,
   HStack,
+  Stack,
   Button,
   SimpleGrid,
   Card,
@@ -83,8 +84,18 @@ export default function InvitationPreview() {
             newDesign === "classic"
               ? "Classic Garden"
               : newDesign === "modern"
-              ? "Modern Minimal"
-              : "Elegant Traditional"
+                ? "Modern Minimal"
+                : newDesign === "editorial-monogram"
+                  ? "Editorial Monogram"
+                : newDesign === "gold-frame"
+                  ? "Gold Frame"
+                : newDesign === "wreath-monogram"
+                  ? "Wreath Monogram"
+                : newDesign === "side-botanical"
+                  ? "Side Botanical"
+                  : newDesign === "gilded-botanical"
+                    ? "Gilded Botanical"
+                  : "Elegant Traditional"
           }.`,
           status: "success",
           duration: 2000,
@@ -218,34 +229,52 @@ export default function InvitationPreview() {
         <VStack spacing={8} align="stretch">
           {/* Header */}
           <Box>
-            <HStack justify="space-between" align="center" mb={4}>
-              <VStack align="start" spacing={1}>
-                <Heading size="lg" color="brand.500">
+            <Stack
+              direction={{ base: "column", md: "row" }}
+              justify="space-between"
+              align={{ base: "stretch", md: "center" }}
+              spacing={{ base: 4, md: 6 }}
+              mb={4}
+            >
+              <VStack align="start" spacing={2} minW={0}>
+                <Heading
+                  size="lg"
+                  color="brand.500"
+                  fontSize={{ base: "2xl", md: "3xl" }}
+                >
                   Wedding Invitation Preview
                 </Heading>
-                <Text color="gray.600" fontSize="lg">
+                <Text color="gray.600" fontSize={{ base: "md", md: "lg" }}>
                   Customize and share your beautiful wedding invitation
                 </Text>
               </VStack>
 
-              <HStack spacing={3}>
+              <HStack
+                spacing={3}
+                justify={{ base: "stretch", md: "flex-end" }}
+                w={{ base: "full", md: "auto" }}
+              >
                 <Tooltip label="Edit invitation details" hasArrow>
                   <Button
                     leftIcon={<EditIcon />}
                     colorScheme="brand"
                     variant="outline"
                     onClick={openEditModal}
+                    w={{ base: "full", md: "auto" }}
                   >
                     Edit Details
                   </Button>
                 </Tooltip>
               </HStack>
-            </HStack>
+            </Stack>
 
             {/* Wedding Info Summary */}
             <Card shadow="sm" variant="outline">
               <CardBody py={4}>
-                <SimpleGrid columns={{ base: 2, md: 4 }} spacing={6}>
+                <SimpleGrid
+                  columns={{ base: 1, sm: 2, lg: 4 }}
+                  spacing={{ base: 4, md: 6 }}
+                >
                   <VStack align="start" spacing={1}>
                     <Text
                       fontSize="xs"
@@ -255,7 +284,11 @@ export default function InvitationPreview() {
                     >
                       Couple
                     </Text>
-                    <Text fontWeight="bold" color="brand.600">
+                    <Text
+                      fontWeight="bold"
+                      color="brand.600"
+                      fontSize={{ base: "lg", md: "md" }}
+                    >
                       {currentWedding.couple || "Not set"}
                     </Text>
                   </VStack>
@@ -268,7 +301,11 @@ export default function InvitationPreview() {
                     >
                       Date
                     </Text>
-                    <Text fontWeight="bold" color="brand.600">
+                    <Text
+                      fontWeight="bold"
+                      color="brand.600"
+                      fontSize={{ base: "lg", md: "md" }}
+                    >
                       {currentWedding.date
                         ? new Date(currentWedding.date).toLocaleDateString(
                             "en-US",
@@ -276,7 +313,7 @@ export default function InvitationPreview() {
                               month: "short",
                               day: "numeric",
                               year: "numeric",
-                            }
+                            },
                           )
                         : "Not set"}
                     </Text>
@@ -290,7 +327,12 @@ export default function InvitationPreview() {
                     >
                       Venue
                     </Text>
-                    <Text fontWeight="bold" color="brand.600">
+                    <Text
+                      fontWeight="bold"
+                      color="brand.600"
+                      fontSize={{ base: "lg", md: "md" }}
+                      wordBreak="break-word"
+                    >
                       {currentWedding.venue || "Not set"}
                     </Text>
                   </VStack>
@@ -357,13 +399,13 @@ export default function InvitationPreview() {
               </CardHeader>
               <CardBody>
                 <Box
-                  p={2}
+                  p={{ base: 1, md: 2 }}
                   bg="gray.50"
                   rounded="xl"
                   display="flex"
                   alignItems="center"
                   justifyContent="center"
-                  minH="600px"
+                  minH={{ base: "560px", md: "640px" }}
                 >
                   <Box ref={invitationRef}>
                     <WeddingInvitation
@@ -492,13 +534,20 @@ export default function InvitationPreview() {
                   </Heading>
                 </CardHeader>
                 <CardBody>
-                  <HStack spacing={3}>
+                  <Stack
+                    direction={{ base: "column", sm: "row" }}
+                    spacing={3}
+                    align="stretch"
+                  >
                     <Button
                       leftIcon={<EditIcon />}
                       colorScheme="brand"
                       variant="outline"
                       onClick={openEditModal}
                       size="sm"
+                      w="full"
+                      minH="44px"
+                      whiteSpace="normal"
                     >
                       Edit Invitation Details
                     </Button>
@@ -509,10 +558,13 @@ export default function InvitationPreview() {
                       onClick={handleCopyPortalLink}
                       isDisabled={!portalUrl}
                       size="sm"
+                      w="full"
+                      minH="44px"
+                      whiteSpace="normal"
                     >
                       Copy Portal Link
                     </Button>
-                  </HStack>
+                  </Stack>
                 </CardBody>
               </Card>
             </VStack>

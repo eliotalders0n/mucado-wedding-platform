@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Kamba Weddings platform now includes a comprehensive vendor payout system that automatically generates vendor payments from wedding budgets and tracks payment status throughout the entire lifecycle.
+The MUCADO platform now includes a comprehensive vendor payout system that automatically generates vendor payments from wedding budgets and tracks payment status throughout the entire lifecycle.
 
 ## System Architecture
 
@@ -11,11 +11,11 @@ The Kamba Weddings platform now includes a comprehensive vendor payout system th
 #### 1. **Wedding Budget Items** (`weddings/{weddingId}/budget/{budgetItemId}`)
 ```javascript
 {
-  vendor: "Kamba designs",           // Vendor name
+  vendor: "MUCADO",           // Vendor name
   vendorId: "3H5mcmGZAowP3eg9NLve",  // Vendor ID reference
   actual: 10000,                     // Actual amount spent
   budgeted: 8000,                    // Budgeted amount
-  item: "Kamba Bridal Package",      // Item description
+  item: "MUCADO Bridal Package",      // Item description
   service: "Wedding Gowns",          // Service type
   category: "Bridal Attire & Beauty",// Budget category
   notes: "Dress, makeup, hair, nails styling",
@@ -32,7 +32,7 @@ The Kamba Weddings platform now includes a comprehensive vendor payout system th
 ```javascript
 {
   vendorId: "3H5mcmGZAowP3eg9NLve",
-  vendorName: "Kamba designs",
+  vendorName: "MUCADO",
   vendorEmail: "vendor@example.com",
   category: "bridal",
   amount: 10000,                     // Total amount to pay
@@ -42,7 +42,7 @@ The Kamba Weddings platform now includes a comprehensive vendor payout system th
     {
       budgetItemId: "budget_item_id",
       weddingId: "wedding_id",
-      item: "Kamba Bridal Package",
+      item: "MUCADO Bridal Package",
       service: "Wedding Gowns",
       amount: 10000,
       category: "Bridal Attire & Beauty"
@@ -265,16 +265,16 @@ Vendors can have payment preferences stored in their profile:
 
 ## Usage Example
 
-### Scenario: Paying Kamba Designs for Bridal Services
+### Scenario: Paying MUCADO for Bridal Services
 
 1. **Couples create budgets**:
-   - Wedding A: Kamba Bridal Package - ZMW 10,000
+   - Wedding A: MUCADO Bridal Package - ZMW 10,000
    - Wedding B: Makeup Services - ZMW 5,000
    - Wedding C: Hair Styling - ZMW 3,000
 
 2. **Admin generates payout**:
    - Opens "Generate Payouts"
-   - Sees "Kamba designs" with 3 items totaling ZMW 18,000
+   - Sees "MUCADO" with 3 items totaling ZMW 18,000
    - Selects all items
    - Clicks "Generate Payout"
    - System creates payout record

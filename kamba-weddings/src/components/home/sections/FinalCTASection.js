@@ -82,7 +82,7 @@ export default function FinalCTASection() {
                             lineHeight={1.6}
                             maxW={{ base: "full", lg: "90%" }}
                         >
-                            Join couples who trust Kamba Weddings for their special day.
+                            Join couples who trust MUCADO for their special day.
                             Start planning today and experience the future of wedding
                             celebrations.
                         </Text>
