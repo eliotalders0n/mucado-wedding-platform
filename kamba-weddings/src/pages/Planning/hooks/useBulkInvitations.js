@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { useToast } from "@chakra-ui/react";
 import { useWedding } from "../../../contexts/WeddingContext";
+import {
+  getEventDisplayName,
+  getEventHostName,
+} from "../../../data/eventTypes";
 
 export function useBulkInvitations(
   guests,
@@ -13,6 +17,8 @@ export function useBulkInvitations(
   const [bulkProgress, setBulkProgress] = useState({ current: 0, total: 0 });
   const toast = useToast();
   const { currentWedding } = useWedding();
+  const eventName = getEventDisplayName(currentWedding);
+  const hostName = getEventHostName(currentWedding) || "The Hosts";
 
   // Toggle single guest selection
   const toggleGuestSelection = (guestId) => {
@@ -48,11 +54,7 @@ export function useBulkInvitations(
 
   // Generate SMS message for a guest
   const generateSMSMessage = (guest, invitationUrl) => {
-    return `Hi ${guest.name}! You're invited to ${
-      currentWedding?.couple || "our"
-    } wedding! View your invitation: ${invitationUrl} Please RSVP. - ${
-      currentWedding?.couple || "The Happy Couple"
-    }`;
+    return `Hi ${guest.name}! You're invited to ${eventName}. View your invitation: ${invitationUrl} Please RSVP. - ${hostName}`;
   };
 
   // Send bulk SMS invitations
@@ -479,9 +481,7 @@ export function useBulkInvitations(
       }
 
       // Create mailto link with BCC (to hide recipients from each other)
-      const subject = encodeURIComponent(
-        `Wedding Invitation - ${currentWedding?.couple || "Our Wedding"}`
-      );
+      const subject = encodeURIComponent(`Event Invitation - ${eventName}`);
       const mailtoLink = `mailto:?bcc=${emails.join(",")}&subject=${subject}`;
 
       window.location.href = mailtoLink;

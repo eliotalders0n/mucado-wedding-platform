@@ -47,8 +47,8 @@ const CompletionStep = ({ onComplete, skippedSteps = [], plannerType }) => {
 
         <Text fontSize="lg" color="gray.600" maxW="md">
           {plannerType === 'full_time'
-            ? "Your professional profile is ready. Start managing your client weddings!"
-            : "Your account is ready. Start planning your perfect wedding!"}
+            ? "Your professional profile is ready. Start managing client events!"
+            : "Your account is ready. Start planning your event!"}
         </Text>
       </VStack>
 
@@ -63,7 +63,7 @@ const CompletionStep = ({ onComplete, skippedSteps = [], plannerType }) => {
             <Text>
               Account Type:{' '}
               <Badge colorScheme="yellow" ml={2}>
-                {plannerType === 'full_time' ? 'Professional Planner' : 'Personal Planning'}
+                {plannerType === 'full_time' ? 'Event Professional' : 'Event Host'}
               </Badge>
             </Text>
           </ListItem>
@@ -101,7 +101,7 @@ const CompletionStep = ({ onComplete, skippedSteps = [], plannerType }) => {
       {plannerType === 'full_time' && (
         <Box w="full" maxW="md" bg="blue.50" p={4} borderRadius="lg">
           <Text fontSize="sm" color="blue.700">
-            <strong>Next Steps:</strong> Create your first client wedding from the dashboard, or complete any skipped profile sections to make your profile more attractive to potential clients.
+            <strong>Next Steps:</strong> Create your first client event from the dashboard, or complete any skipped profile sections to make your profile more attractive to potential clients.
           </Text>
         </Box>
       )}
@@ -109,7 +109,7 @@ const CompletionStep = ({ onComplete, skippedSteps = [], plannerType }) => {
       {plannerType === 'one_time' && (
         <Box w="full" maxW="md" bg="blue.50" p={4} borderRadius="lg">
           <Text fontSize="sm" color="blue.700">
-            <strong>Next Steps:</strong> Create your wedding from the dashboard and start adding guests, setting your budget, and planning your timeline.
+            <strong>Next Steps:</strong> Create your event from the dashboard and start adding guests, setting your budget, and planning your timeline.
           </Text>
         </Box>
       )}

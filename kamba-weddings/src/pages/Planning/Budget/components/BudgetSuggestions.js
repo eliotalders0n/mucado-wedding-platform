@@ -14,13 +14,14 @@ import {
 export default function BudgetSuggestions({
   availableSuggestions,
   onAddSuggestion,
+  eventTypeLabel = "Event",
 }) {
   if (availableSuggestions.length === 0) return null;
 
   return (
     <Card>
       <CardHeader>
-        <Heading size="md">Suggested Budget Items</Heading>
+        <Heading size="md">Suggested {eventTypeLabel} Budget Items</Heading>
       </CardHeader>
       <CardBody>
         <VStack spacing={2} align="stretch">

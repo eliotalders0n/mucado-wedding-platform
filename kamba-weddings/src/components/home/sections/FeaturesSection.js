@@ -29,7 +29,7 @@ export default function FeaturesSection() {
                         color={"brand.500"}
                         fontWeight="bold"
                     >
-                        A Complete Digital Wedding Experience
+                        A Complete Digital Event Experience
                     </Heading>
                     <Text
                         color={"gray.600"}

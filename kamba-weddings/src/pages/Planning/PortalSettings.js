@@ -41,6 +41,7 @@ import { getPhotos, getGuests } from "../../firebase/firestore";
 import { ExternalLinkIcon, CopyIcon, DownloadIcon } from "@chakra-ui/icons";
 import QRCode from "react-qr-code";
 import * as QRCodeLib from "qrcode";
+import { getEventDisplayName } from "../../data/eventTypes";
 
 export default function PortalSettings() {
   const { currentWedding, updateCurrentWedding } = useWedding();
@@ -61,6 +62,7 @@ export default function PortalSettings() {
     hasUnsavedChanges: false,
   });
   const toast = useToast();
+  const eventDisplayName = getEventDisplayName(currentWedding);
 
   useEffect(() => {
     if (currentWedding) {
@@ -143,7 +145,7 @@ export default function PortalSettings() {
 
       const link = document.createElement("a");
       link.href = qrCodeDataURL;
-      link.download = `${currentWedding.couple || "wedding"}-portal-qr.png`;
+      link.download = `${eventDisplayName || "event"}-portal-qr.png`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -167,8 +169,8 @@ export default function PortalSettings() {
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `${currentWedding.couple || "Our Wedding"} Portal`,
-          text: "Join us in celebrating our special day! View and share photos from our wedding.",
+          title: `${eventDisplayName} Portal`,
+          text: "Join us for the event. View details and share photos in the guest portal.",
           url: portalUrl,
         });
       } catch (error) {
@@ -228,7 +230,7 @@ export default function PortalSettings() {
       <Container maxW="7xl" py={8}>
         <Alert status="warning">
           <AlertIcon />
-          Please select a wedding to manage portal settings.
+          Please select an event to manage portal settings.
         </Alert>
       </Container>
     );
@@ -246,7 +248,7 @@ export default function PortalSettings() {
             Guest Portal Settings
           </Heading>
           <Text color="gray.600">
-            Manage how guests interact with your wedding portal
+            Manage how guests interact with your event portal
           </Text>
         </Box>
 
@@ -462,7 +464,7 @@ export default function PortalSettings() {
                 <Box>
                   <Text fontWeight="semibold">Enable Guest Portal</Text>
                   <Text fontSize="sm" color="gray.600">
-                    Allow guests to access the wedding portal
+                    Allow guests to access the event portal
                   </Text>
                 </Box>
                 <Switch
@@ -532,7 +534,7 @@ export default function PortalSettings() {
                 <Box>
                   <Text fontWeight="semibold">Allow Timeline Viewing</Text>
                   <Text fontSize="sm" color="gray.600">
-                    Guests can view the wedding timeline
+                    Guests can view the event timeline
                   </Text>
                 </Box>
                 <Switch
@@ -561,7 +563,7 @@ export default function PortalSettings() {
                 onChange={(e) =>
                   handleSettingChange("portalMessage", e.target.value)
                 }
-                placeholder="Welcome to our special day! Feel free to share your photos and memories..."
+                placeholder="Welcome to our event! Feel free to share your photos and memories..."
                 rows={4}
                 bg="white"
               />
@@ -624,7 +626,7 @@ export default function PortalSettings() {
           <ModalHeader textAlign="center">
             Portal QR Code
             <Text fontSize="sm" color="gray.600" fontWeight="normal" mt={1}>
-              {currentWedding.couple || "Wedding"} Guest Portal
+              {eventDisplayName} Guest Portal
             </Text>
           </ModalHeader>
           <ModalCloseButton />
@@ -640,7 +642,7 @@ export default function PortalSettings() {
               </Box>
 
               <Text fontSize="sm" color="gray.600" textAlign="center">
-                Guests can scan this QR code to access the wedding portal
+                Guests can scan this QR code to access the event portal
               </Text>
 
               <HStack spacing={3}>

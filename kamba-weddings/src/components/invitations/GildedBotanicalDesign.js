@@ -167,6 +167,7 @@ const GildedBotanicalDesign = ({
   secondName,
   dateInfo,
   weddingTime,
+  invitationCopy,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
 
@@ -288,7 +289,7 @@ const GildedBotanicalDesign = ({
                 lineHeight="1.15"
                 textShadow={`0 1px 0 rgba(255,255,255,0.75), 0 0 1px ${goldSoft}`}
               >
-                the engagement of our dear children
+                {invitationCopy?.celebrationLine || "this event"}
               </Text>
             </VStack>
 
@@ -303,15 +304,17 @@ const GildedBotanicalDesign = ({
               >
                 {firstName}
               </Text>
-              <Text
-                fontSize={{ base: "12px", md: "13px" }}
-                color={gold}
-                fontFamily="'Cormorant Garamond', Georgia, serif"
-                letterSpacing="0.18em"
-                textShadow={`0 1px 0 rgba(255,255,255,0.8), 0 0 1px ${goldSoft}`}
-              >
-                And
-              </Text>
+              {invitationCopy?.andConnector && (
+                <Text
+                  fontSize={{ base: "12px", md: "13px" }}
+                  color={gold}
+                  fontFamily="'Cormorant Garamond', Georgia, serif"
+                  letterSpacing="0.18em"
+                  textShadow={`0 1px 0 rgba(255,255,255,0.8), 0 0 1px ${goldSoft}`}
+                >
+                  {invitationCopy.andConnector}
+                </Text>
+              )}
               <Text
                 fontSize={{ base: "60px", md: "78px" }}
                 lineHeight="0.92"

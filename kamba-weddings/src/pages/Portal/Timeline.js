@@ -95,7 +95,7 @@ export default function Timeline() {
   if (error) {
     return (
       <Box>
-        <Heading mb={{ base: 6, md: 8 }} size={{ base: 'lg', md: 'xl' }}>Wedding Timeline</Heading>
+        <Heading mb={{ base: 6, md: 8 }} size={{ base: 'lg', md: 'xl' }}>Event Timeline</Heading>
         <Alert status="error">
           <AlertIcon />
           {error}
@@ -107,7 +107,7 @@ export default function Timeline() {
   if (events.length === 0) {
     return (
       <Box>
-        <Heading mb={{ base: 6, md: 8 }} size={{ base: 'lg', md: 'xl' }}>Wedding Timeline</Heading>
+        <Heading mb={{ base: 6, md: 8 }} size={{ base: 'lg', md: 'xl' }}>Event Timeline</Heading>
         <Alert status="info">
           <AlertIcon />
           No timeline events have been added yet. Check back later for updates!
@@ -118,7 +118,7 @@ export default function Timeline() {
 
   return (
     <Box px={{ base: 2, md: 4 }}>
-      <Heading mb={{ base: 6, md: 8 }} size={{ base: 'lg', md: 'xl' }}>Wedding Timeline</Heading>
+      <Heading mb={{ base: 6, md: 8 }} size={{ base: 'lg', md: 'xl' }}>Event Timeline</Heading>
       <VStack align="stretch" spacing={{ base: 2, md: 0 }}>
         {events.map((event, index) => {
           const eventWithFormatting = {

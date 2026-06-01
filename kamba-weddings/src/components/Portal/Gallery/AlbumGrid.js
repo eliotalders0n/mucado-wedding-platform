@@ -207,7 +207,7 @@ export default function AlbumGrid({ photos, loading }) {
                   ) : (
                     <Image
                       src={imageUrls[selectedPhoto.id]}
-                      alt={selectedPhoto.caption || "Wedding photo"}
+                      alt={selectedPhoto.caption || "Event photo"}
                       maxW="100%"
                       maxH="70vh"
                       objectFit="contain"

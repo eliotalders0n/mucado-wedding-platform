@@ -21,7 +21,7 @@ const WeddingSettings = ({ settings, updateSetting }) => {
   return (
     <VStack spacing={6} align="stretch">
       <Text fontSize="md" fontWeight="600">
-        Default Wedding Portal Settings
+        Default Event Portal Settings
       </Text>
 
       <SimpleGrid columns={{ base: 1, md: 2 }} spacing={6}>
@@ -36,12 +36,12 @@ const WeddingSettings = ({ settings, updateSetting }) => {
             <option value="premium">Premium (Livingstone)</option>
           </Select>
           <Text fontSize="xs" color="gray.600" mt={1}>
-            Default pricing region for new weddings
+            Default pricing region for new events
           </Text>
         </FormControl>
 
         <FormControl isRequired>
-          <FormLabel fontWeight="600">Max Guests Per Wedding</FormLabel>
+          <FormLabel fontWeight="600">Max Guests Per Event</FormLabel>
           <NumberInput
             value={settings.maxGuestsPerWedding}
             onChange={(value) => updateSetting("wedding", "maxGuestsPerWedding", parseInt(value) || 1000)}
@@ -104,7 +104,7 @@ const WeddingSettings = ({ settings, updateSetting }) => {
 
       <VStack spacing={4} align="stretch">
         <Text fontSize="md" fontWeight="600">
-          New Wedding Defaults
+          New Event Defaults
         </Text>
 
         <FormControl>
@@ -114,7 +114,7 @@ const WeddingSettings = ({ settings, updateSetting }) => {
                 Enable Guest Portal
               </FormLabel>
               <Text fontSize="sm" color="gray.600">
-                Guest portal enabled by default for new weddings
+                Guest portal enabled by default for new events
               </Text>
             </VStack>
             <Switch

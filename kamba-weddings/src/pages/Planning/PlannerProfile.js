@@ -1062,11 +1062,11 @@ const PlannerProfile = () => {
             {/* Portfolio Tab */}
             <TabPanel px={0}>
               <VStack spacing={6} align="stretch">
-                {/* Weddings Completed */}
+                {/* Events Completed */}
                 <Card shadow="lg" variant="outline">
                   <CardHeader>
                     <Heading size="md" color="elegant.700">
-                      Weddings Completed
+                      Events Completed
                     </Heading>
                   </CardHeader>
                   <CardBody pt={0}>
@@ -1135,7 +1135,7 @@ const PlannerProfile = () => {
                                 </HStack>
                                 {testimonial.weddingDate && (
                                   <Text fontSize="xs" color="gray.500">
-                                    Wedding:{" "}
+                                    Event:{" "}
                                     {new Date(
                                       testimonial.weddingDate,
                                     ).toLocaleDateString("en-US", {
@@ -1186,7 +1186,7 @@ const PlannerProfile = () => {
                               />
                               <Input
                                 type="date"
-                                placeholder="Wedding Date"
+                                placeholder="Event Date"
                                 value={newTestimonial.weddingDate}
                                 onChange={(e) =>
                                   setNewTestimonial({

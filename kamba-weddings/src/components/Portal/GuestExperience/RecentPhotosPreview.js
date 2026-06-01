@@ -17,7 +17,7 @@ import { Link as RouterLink } from "react-router-dom";
 /**
  * Recent photos preview component
  * @param {Array} recentPhotos - Array of recent photo objects with URLs
- * @param {string} weddingId - Wedding ID for routing
+ * @param {string} weddingId - Event ID for routing
  */
 export default function RecentPhotosPreview({ recentPhotos, weddingId }) {
   if (!recentPhotos || recentPhotos.length === 0) return null;
@@ -58,7 +58,7 @@ export default function RecentPhotosPreview({ recentPhotos, weddingId }) {
                     src={photo.url}
                     objectFit="cover"
                     rounded="md"
-                    alt={photo.caption || "Wedding photo"}
+                    alt={photo.caption || "Event photo"}
                   />
                 ) : (
                   <Skeleton height="100%" />

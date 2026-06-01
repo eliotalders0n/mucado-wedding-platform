@@ -19,25 +19,31 @@ import TaskSuggestions from "./components/TaskSuggestions";
 import TaskCategoryAccordion from "./components/TaskCategoryAccordion";
 import TaskModal from "./components/TaskModal";
 import {
-  taskSuggestions,
-  categories,
+  getTaskCategories,
+  getTaskSuggestions,
   priorities,
 } from "../../../data/taskSuggestions";
+import { getEventTypeLabel } from "../../../data/eventTypes";
+
+const createEmptyTask = (category) => ({
+  title: "",
+  description: "",
+  category,
+  priority: "medium",
+  dueDate: "",
+});
 
 export default function Checklist() {
+  const { currentWedding } = useWedding();
   const [tasks, setTasks] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [newTask, setNewTask] = useState({
-    title: "",
-    description: "",
-    category: "12+ Months Before",
-    priority: "medium",
-    dueDate: "",
-  });
+  const eventType = currentWedding?.eventType;
+  const taskSuggestions = getTaskSuggestions(eventType);
+  const categories = getTaskCategories(eventType);
+  const defaultCategory = categories[0];
+  const [newTask, setNewTask] = useState(() => createEmptyTask(defaultCategory));
   const [editingTask, setEditingTask] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const toast = useToast();
-  const { currentWedding } = useWedding();
 
   // Load tasks from Firestore
   useEffect(() => {
@@ -45,7 +51,6 @@ export default function Checklist() {
 
     const loadTasks = async () => {
       try {
-        setLoading(true);
         const firestoreTasks = await getTasks(currentWedding.id);
         setTasks(firestoreTasks);
       } catch (error) {
@@ -57,8 +62,6 @@ export default function Checklist() {
           duration: 3000,
           isClosable: true,
         });
-      } finally {
-        setLoading(false);
       }
     };
 
@@ -151,26 +154,14 @@ export default function Checklist() {
 
   // Handle modal open
   const handleModalOpen = () => {
-    setNewTask({
-      title: "",
-      description: "",
-      category: "12+ Months Before",
-      priority: "medium",
-      dueDate: "",
-    });
+    setNewTask(createEmptyTask(defaultCategory));
     setEditingTask(null);
     setIsModalOpen(true);
   };
 
   // Handle modal close
   const handleModalClose = () => {
-    setNewTask({
-      title: "",
-      description: "",
-      category: "12+ Months Before",
-      priority: "medium",
-      dueDate: "",
-    });
+    setNewTask(createEmptyTask(defaultCategory));
     setEditingTask(null);
     setIsModalOpen(false);
   };
@@ -256,10 +247,11 @@ export default function Checklist() {
       <VStack spacing={8} align="stretch">
         <Box>
           <Heading size="lg" color="brand.500" mb={2}>
-            Wedding Planning Checklist
+            Event Planning Checklist
           </Heading>
           <Text color="gray.600">
-            Stay organized with our comprehensive wedding planning checklist
+            Stay organized with a focused checklist for this{" "}
+            {getEventTypeLabel(eventType).toLowerCase()}
           </Text>
         </Box>
 
@@ -282,6 +274,7 @@ export default function Checklist() {
           availableSuggestions={availableSuggestions}
           onAddSuggestion={addSuggestedTask}
           categories={categories}
+          eventTypeLabel={getEventTypeLabel(eventType)}
         />
 
         <TaskModal

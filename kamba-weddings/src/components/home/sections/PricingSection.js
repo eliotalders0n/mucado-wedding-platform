@@ -42,7 +42,7 @@ export default function PricingSection() {
                         color={"brand.500"}
                         fontWeight="bold"
                     >
-                        Choose Your Perfect Wedding Package
+                        Choose Your Perfect Event Package
                     </Heading>
                     <Text
                         color={"gray.600"}
@@ -52,7 +52,7 @@ export default function PricingSection() {
                         mx="auto"
                     >
                         From essential planning tools to our revolutionary guest portal
-                        experience, find the perfect package for your dream wedding.
+                        experience, find the perfect package for your event.
                     </Text>
                 </Stack>
 

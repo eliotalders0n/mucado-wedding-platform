@@ -57,7 +57,7 @@ function ActionCard({ icon, iconColor, title, description, buttonText, linkTo, c
 
 /**
  * Quick actions grid component
- * @param {string} weddingId - Wedding ID for routing
+ * @param {string} weddingId - Event ID for routing
  * @param {number} totalPhotos - Total number of photos in gallery
  */
 export default function QuickActionsGrid({ weddingId, totalPhotos }) {
@@ -74,7 +74,7 @@ export default function QuickActionsGrid({ weddingId, totalPhotos }) {
     {
       icon: TimeIcon,
       iconColor: "gold.500",
-      title: "Wedding Timeline",
+      title: "Event Timeline",
       description: "See what's happening and when",
       buttonText: "View Timeline",
       linkTo: `/portal/${weddingId}/timeline`,

@@ -10,7 +10,7 @@ import { CheckCircleIcon } from '@chakra-ui/icons';
 
 const WelcomeStep = ({ onNext }) => {
   const features = [
-    'Plan your perfect wedding from start to finish',
+    'Plan one of MUCADO\'s tailored event types from start to finish',
     'Manage guests, budget, and timeline all in one place',
     'Share a beautiful portal with your guests',
     'Collaborate with vendors seamlessly'
@@ -37,7 +37,7 @@ const WelcomeStep = ({ onNext }) => {
         </Heading>
 
         <Text fontSize="lg" color="gray.600" maxW="md">
-          Your comprehensive wedding planning platform. Let's get you set up so you can start planning your dream wedding.
+          Your focused event planning platform. Let's get you set up so your workspace matches the event you are planning.
         </Text>
       </VStack>
 

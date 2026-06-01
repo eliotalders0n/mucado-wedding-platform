@@ -43,7 +43,7 @@ export default function PlannerCard({ planner }) {
           />
           <VStack align="start" spacing={1} flex={1}>
             <Heading size="sm" color="brand.500" noOfLines={1}>
-              {planner.business?.name || "Wedding Planner"}
+              {planner.business?.name || "Event Professional"}
             </Heading>
             {planner.business?.tagline && (
               <Text fontSize="sm" color="gray.600" noOfLines={1}>

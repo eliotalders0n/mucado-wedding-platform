@@ -26,6 +26,7 @@ export default function TaskSuggestions({
   availableSuggestions,
   onAddSuggestion,
   categories,
+  eventTypeLabel = "Event",
 }) {
   const isMobile = useBreakpointValue({ base: true, md: false });
 
@@ -48,14 +49,14 @@ export default function TaskSuggestions({
         <Flex justify="space-between" align="center">
           <Box>
             <Heading size="md" color="elegant.600">
-              Suggested Wedding Tasks
+              Suggested {eventTypeLabel} Tasks
             </Heading>
             <Text fontSize="sm" color="gray.600" mt={1}>
               {availableSuggestions.length} suggestions available
             </Text>
           </Box>
           <Tooltip
-            label="These are recommended tasks based on wedding planning best practices. Click 'Add' to include them in your checklist."
+            label={`These are recommended tasks for a ${eventTypeLabel.toLowerCase()}. Click Add to include them in your checklist.`}
             placement="left"
             hasArrow
           >

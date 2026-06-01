@@ -173,7 +173,7 @@ export default function PlannerInquiries() {
                       >
                         {inquiry.weddingDate && (
                           <Text>
-                            Wedding:{" "}
+                            Event:{" "}
                             {new Date(inquiry.weddingDate).toLocaleDateString()}
                           </Text>
                         )}
@@ -226,7 +226,7 @@ export default function PlannerInquiries() {
                       </Menu>
                       <Button
                         as="a"
-                        href={`mailto:${inquiry.clientEmail}?subject=Re: Wedding Inquiry`}
+                        href={`mailto:${inquiry.clientEmail}?subject=Re: Event Inquiry`}
                         size="sm"
                         colorScheme="gold"
                         leftIcon={<EmailIcon />}

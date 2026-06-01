@@ -574,7 +574,7 @@ const UserManagement = () => {
                   }
                 >
                   <option value="guest">Guest</option>
-                  <option value="couple">Couple</option>
+                  <option value="couple">Event Owner</option>
                   <option value="vendor">Vendor</option>
                   <option value="planner">Planner</option>
                   <option value="admin">Admin</option>
@@ -679,7 +679,7 @@ const UserManagement = () => {
                 <option value="all">All Roles</option>
                 <option value="superadmin">Super Admin</option>
                 <option value="admin">Admin</option>
-                <option value="couple">Couple</option>
+                <option value="couple">Event Owner</option>
                 <option value="planner">Planner</option>
                 <option value="vendor">Vendor</option>
                 <option value="guest">Guest</option>

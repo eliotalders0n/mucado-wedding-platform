@@ -21,7 +21,7 @@ export const DEFAULT_ROLES = {
       'users.delete',
       'users.activate',
       'users.deactivate',
-      // Wedding Management
+      // Event Management (permission ids retain legacy names)
       'weddings.read',
       'weddings.write',
       'weddings.delete',
@@ -90,13 +90,13 @@ export const DEFAULT_ROLES = {
       'reports.generate',
       'reports.export'
     ],
-    description: 'Manage users, weddings, and system content',
+    description: 'Manage users, events, and system content',
     locked: false
   },
   couple: {
-    name: 'Couple/Wedding Owner',
+    name: 'Event Owner',
     permissions: [
-      // Own Wedding Management
+      // Own Event Management (permission ids retain legacy names)
       'weddings.read.own',
       'weddings.write.own',
       // Own Guest Management
@@ -138,7 +138,7 @@ export const DEFAULT_ROLES = {
       // Own Analytics
       'analytics.view.own'
     ],
-    description: 'Manage own wedding(s)',
+    description: 'Manage own event(s)',
     locked: false
   },
   guest: {
@@ -156,7 +156,7 @@ export const DEFAULT_ROLES = {
   vendor: {
     name: 'Vendor',
     permissions: [
-      // Assigned Wedding Access
+      // Assigned Event Access (permission ids retain legacy names)
       'weddings.read.assigned',
       'guests.read.assigned',
       'photos.read.assigned',
@@ -169,7 +169,7 @@ export const DEFAULT_ROLES = {
       'vendors.read.own',
       'vendors.write.own'
     ],
-    description: 'Manage assigned weddings and bookings',
+    description: 'Manage assigned events and bookings',
     locked: false
   }
 };

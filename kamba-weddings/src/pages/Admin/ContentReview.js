@@ -487,7 +487,7 @@ const ContentReview = () => {
                           <AspectRatio ratio={1}>
                             <Image
                               src={photo.downloadURL || photo.url}
-                              alt={photo.caption || "Wedding photo"}
+                              alt={photo.caption || "Event photo"}
                               objectFit="cover"
                               borderRadius="md"
                               fallback={
@@ -640,7 +640,7 @@ const ContentReview = () => {
                   <AspectRatio ratio={16 / 9}>
                     <Image
                       src={selectedPhoto.downloadURL || selectedPhoto.url}
-                      alt={selectedPhoto.caption || "Wedding photo"}
+                      alt={selectedPhoto.caption || "Event photo"}
                       objectFit="contain"
                       borderRadius="md"
                       border="1px"
@@ -757,7 +757,7 @@ const ContentReview = () => {
                   <Alert status="warning" size="sm">
                     <AlertIcon />
                     <Text fontSize="sm">
-                      This action cannot be undone. The photo will be removed from the wedding album and storage.
+                      This action cannot be undone. The photo will be removed from the event gallery and storage.
                     </Text>
                   </Alert>
                 </VStack>

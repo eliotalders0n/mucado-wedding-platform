@@ -4,7 +4,6 @@ import {
   SimpleGrid,
   Stack,
   Text,
-  Flex,
   Tag,
   useColorModeValue,
   Image,
@@ -33,17 +32,17 @@ export default function Footer() {
               />
             </Box>
             {/* <Text fontSize={"sm"}>
-              Creating the premier digital-first wedding experience in Zambia,
-              combining expert bridal styling with cutting-edge technology.
+              Creating the premier digital-first event experience in Zambia,
+              combining styling support with guest portal technology.
             </Text> */}
           </Stack>
           <Stack align={"flex-start"}>
             <Text fontWeight={"500"}>Services</Text>
             <Box as="a" href={"#"}>
-              Bridal Styling
+              Event Styling
             </Box>
             <Box as="a" href={"#"}>
-              Wedding Gowns
+              Attire & Presentation
             </Box>
             <Box as="a" href={"#"}>
               Makeup & Hair
@@ -55,7 +54,7 @@ export default function Footer() {
           <Stack align={"flex-start"}>
             <Text fontWeight={"500"}>Planning</Text>
             <Box as="a" href={"#"}>
-              Wedding Checklist
+              Event Checklist
             </Box>
             <Box as="a" href={"#"}>
               Budget Tracker

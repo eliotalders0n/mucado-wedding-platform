@@ -118,8 +118,8 @@ export default function Gallery() {
             Photo Gallery Disabled
           </Heading>
           <Text color="gray.500" maxW="400px" lineHeight="1.6">
-            Photo viewing has been disabled for this wedding portal. Please
-            contact the couple if you believe this is an error.
+            Photo viewing has been disabled for this event portal. Please
+            contact the host if you believe this is an error.
           </Text>
           <Alert status="info" borderRadius="xl">
             <AlertIcon />
@@ -127,7 +127,7 @@ export default function Gallery() {
               <Text fontWeight="semibold">Alternative Options</Text>
               <Text fontSize="sm">
                 You can still view the timeline and guest experience to see
-                other wedding information.
+                other event information.
               </Text>
             </Box>
           </Alert>

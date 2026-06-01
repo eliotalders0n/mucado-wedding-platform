@@ -66,7 +66,7 @@ const AdminLayout = ({ children }) => {
       name: "User Management",
       icon: AtSignIcon,
       path: "/admin/users",
-      description: "Couples & accounts",
+      description: "Hosts & accounts",
       permission: "users.read",
     },
     {
@@ -78,10 +78,10 @@ const AdminLayout = ({ children }) => {
       superAdminOnly: true,
     },
     {
-      name: "Wedding Management",
+      name: "Event Management",
       icon: CalendarIcon,
       path: "/admin/weddings",
-      description: "All wedding data",
+      description: "All event data",
       permission: "weddings.read",
     },
     {

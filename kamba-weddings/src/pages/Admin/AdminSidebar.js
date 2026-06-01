@@ -39,7 +39,7 @@ const AdminSidebar = () => {
     },
     {
       path: '/admin/weddings',
-      label: 'Wedding Management',
+      label: 'Event Management',
       icon: FiHeart,
       permission: 'weddings.read'
     },

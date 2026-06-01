@@ -44,16 +44,24 @@ import { useState, useRef, useEffect } from "react";
 import { useWedding } from "../../contexts/WeddingContext";
 import WeddingInvitation from "../../components/WeddingInvitation";
 import InvitationDesignSelector from "../../components/InvitationDesignSelector";
+import {
+  getEventDate,
+  getEventDisplayName,
+  getEventHostName,
+  getEventTime,
+  getEventTypeConfig,
+  getEventTypeLabel,
+} from "../../data/eventTypes";
 
 export default function InvitationPreview() {
   const { currentWedding, updateCurrentWedding } = useWedding();
   const [selectedDesign, setSelectedDesign] = useState("classic");
   const [editDetails, setEditDetails] = useState({
-    couple: "",
-    date: "",
+    eventName: "",
+    eventDate: "",
     venue: "",
     address: "",
-    time: "",
+    eventTime: "",
     rsvpDate: "",
     rsvpContact: "",
     loading: false,
@@ -63,6 +71,11 @@ export default function InvitationPreview() {
   const invitationRef = useRef();
 
   const bgColor = useColorModeValue("gray.50", "gray.900");
+  const eventTypeConfig = getEventTypeConfig(currentWedding?.eventType);
+  const eventTypeLabel = getEventTypeLabel(currentWedding?.eventType);
+  const eventDisplayName = getEventDisplayName(currentWedding);
+  const eventDate = getEventDate(currentWedding);
+  const eventHostName = getEventHostName(currentWedding);
 
   // Load design from wedding data
   useEffect(() => {
@@ -117,11 +130,11 @@ export default function InvitationPreview() {
   const openEditModal = () => {
     if (currentWedding) {
       setEditDetails({
-        couple: currentWedding.couple || "",
-        date: currentWedding.date || "",
+        eventName: getEventDisplayName(currentWedding) || "",
+        eventDate: getEventDate(currentWedding) || "",
         venue: currentWedding.venue || "",
         address: currentWedding.address || "",
-        time: currentWedding.time || "",
+        eventTime: getEventTime(currentWedding) || "",
         rsvpDate: currentWedding.rsvpDate || "",
         rsvpContact: currentWedding.rsvpContact || "",
         loading: false,
@@ -137,11 +150,12 @@ export default function InvitationPreview() {
       setEditDetails((prev) => ({ ...prev, loading: true }));
 
       const updatedDetails = {
-        couple: editDetails.couple.trim(),
-        date: editDetails.date,
+        eventName: editDetails.eventName.trim(),
+        hostName: editDetails.eventName.trim(),
+        eventDate: editDetails.eventDate,
         venue: editDetails.venue.trim(),
         address: editDetails.address.trim(),
-        time: editDetails.time,
+        eventTime: editDetails.eventTime,
         rsvpDate: editDetails.rsvpDate,
         rsvpContact: editDetails.rsvpContact.trim(),
       };
@@ -150,8 +164,7 @@ export default function InvitationPreview() {
 
       toast({
         title: "Invitation updated!",
-        description:
-          "Your wedding invitation details have been saved successfully.",
+        description: "Your event invitation details have been saved successfully.",
         status: "success",
         duration: 3000,
         isClosable: true,
@@ -211,9 +224,9 @@ export default function InvitationPreview() {
           <Alert status="info" rounded="lg" maxW="md">
             <AlertIcon />
             <Box>
-              <AlertTitle>No Wedding Selected!</AlertTitle>
+              <AlertTitle>No Event Selected!</AlertTitle>
               <AlertDescription>
-                Please select a wedding from your dashboard to preview your
+                Please select an event from your dashboard to preview your
                 invitation.
               </AlertDescription>
             </Box>
@@ -242,10 +255,10 @@ export default function InvitationPreview() {
                   color="brand.500"
                   fontSize={{ base: "2xl", md: "3xl" }}
                 >
-                  Wedding Invitation Preview
+                  Event Invitation Preview
                 </Heading>
                 <Text color="gray.600" fontSize={{ base: "md", md: "lg" }}>
-                  Customize and share your beautiful wedding invitation
+                  Customize and share your {eventTypeLabel.toLowerCase()} invitation
                 </Text>
               </VStack>
 
@@ -268,7 +281,7 @@ export default function InvitationPreview() {
               </HStack>
             </Stack>
 
-            {/* Wedding Info Summary */}
+            {/* Event Info Summary */}
             <Card shadow="sm" variant="outline">
               <CardBody py={4}>
                 <SimpleGrid
@@ -282,14 +295,14 @@ export default function InvitationPreview() {
                       color="gray.500"
                       textTransform="uppercase"
                     >
-                      Couple
+                      {eventTypeConfig.hostLabel}
                     </Text>
                     <Text
                       fontWeight="bold"
                       color="brand.600"
                       fontSize={{ base: "lg", md: "md" }}
                     >
-                      {currentWedding.couple || "Not set"}
+                      {eventHostName || eventDisplayName || "Not set"}
                     </Text>
                   </VStack>
                   <VStack align="start" spacing={1}>
@@ -306,8 +319,8 @@ export default function InvitationPreview() {
                       color="brand.600"
                       fontSize={{ base: "lg", md: "md" }}
                     >
-                      {currentWedding.date
-                        ? new Date(currentWedding.date).toLocaleDateString(
+                      {eventDate
+                        ? new Date(eventDate).toLocaleDateString(
                             "en-US",
                             {
                               month: "short",
@@ -436,8 +449,8 @@ export default function InvitationPreview() {
                 <CardBody>
                   <VStack spacing={4} align="stretch">
                     <Text color="gray.600" lineHeight="1.6">
-                      Share your interactive wedding portal with guests for
-                      photo uploads, timeline updates, and more wedding
+                      Share your interactive guest portal with guests for
+                      photo uploads, timeline updates, and more event
                       features.
                     </Text>
 
@@ -499,8 +512,7 @@ export default function InvitationPreview() {
                     <HStack align="start" spacing={3}>
                       <Icon as={CheckIcon} color="green.500" mt={1} />
                       <Text fontSize="sm" color="gray.600">
-                        Keep couple names simple and elegant (e.g., "John &
-                        Jane")
+                        Keep the event name concise so it fits cleanly on the invitation
                       </Text>
                     </HStack>
                     <HStack align="start" spacing={3}>
@@ -513,7 +525,7 @@ export default function InvitationPreview() {
                     <HStack align="start" spacing={3}>
                       <Icon as={CheckIcon} color="green.500" mt={1} />
                       <Text fontSize="sm" color="gray.600">
-                        Set RSVP deadline 2-3 weeks before your wedding date
+                        Set RSVP deadline far enough ahead to confirm numbers
                       </Text>
                     </HStack>
                     <HStack align="start" spacing={3}>
@@ -586,29 +598,33 @@ export default function InvitationPreview() {
               <VStack spacing={6}>
                 <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4} w="full">
                   <FormControl>
-                    <FormLabel fontWeight="semibold">Couple Names</FormLabel>
+                    <FormLabel fontWeight="semibold">
+                      {eventTypeConfig.nameLabel}
+                    </FormLabel>
                     <Input
-                      value={editDetails.couple}
+                      value={editDetails.eventName}
                       onChange={(e) =>
                         setEditDetails((prev) => ({
                           ...prev,
-                          couple: e.target.value,
+                          eventName: e.target.value,
                         }))
                       }
-                      placeholder="e.g., Alice & Karen"
+                      placeholder="e.g., Annual Leadership Dinner"
                       bg="white"
                     />
                   </FormControl>
 
                   <FormControl>
-                    <FormLabel fontWeight="semibold">Wedding Date</FormLabel>
+                    <FormLabel fontWeight="semibold">
+                      {eventTypeConfig.dateLabel}
+                    </FormLabel>
                     <Input
                       type="date"
-                      value={editDetails.date}
+                      value={editDetails.eventDate}
                       onChange={(e) =>
                         setEditDetails((prev) => ({
                           ...prev,
-                          date: e.target.value,
+                          eventDate: e.target.value,
                         }))
                       }
                       bg="white"
@@ -633,14 +649,16 @@ export default function InvitationPreview() {
                   </FormControl>
 
                   <FormControl>
-                    <FormLabel fontWeight="semibold">Wedding Time</FormLabel>
+                    <FormLabel fontWeight="semibold">
+                      {eventTypeConfig.timeLabel}
+                    </FormLabel>
                     <Input
                       type="time"
-                      value={editDetails.time}
+                      value={editDetails.eventTime}
                       onChange={(e) =>
                         setEditDetails((prev) => ({
                           ...prev,
-                          time: e.target.value,
+                          eventTime: e.target.value,
                         }))
                       }
                       bg="white"

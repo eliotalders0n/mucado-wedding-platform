@@ -147,7 +147,7 @@ const SeedVendors = () => {
             Import Vendors from CSV
           </Heading>
           <Text color="gray.600">
-            Upload a CSV file to bulk import wedding vendors into your Firestore
+            Upload a CSV file to bulk import event vendors into your Firestore
             database
           </Text>
         </Box>
@@ -166,10 +166,10 @@ const SeedVendors = () => {
                 • <strong>businessName</strong> - Required: Vendor business name
               </Text>
               <Text fontSize="sm">
-                • <strong>category</strong> - Required: Venue & Reception, Bridal
-                Attire & Beauty, Photography & Videography, Catering & Bar,
+                • <strong>category</strong> - Required: Venue, Attire & Styling,
+                Photography & Videography, Catering & Bar,
                 Flowers & Decorations, Music & Entertainment, Transportation,
-                Invitations & Stationery, Wedding Rings, Honeymoon,
+                Invitations & Stationery, Guest Experience, Event Production,
                 Miscellaneous
               </Text>
               <Text fontSize="sm">
@@ -398,7 +398,7 @@ const SeedVendors = () => {
                 <li>View and manage them in Vendor Management</li>
                 <li>Edit vendor details (contact info, pricing, etc.)</li>
                 <li>Approve or suspend vendors</li>
-                <li>Assign vendors to wedding projects</li>
+                <li>Assign vendors to event projects</li>
               </Box>
             </AlertDescription>
           </Box>

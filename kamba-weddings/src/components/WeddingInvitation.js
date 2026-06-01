@@ -7,6 +7,15 @@ import GildedBotanicalDesign from "./invitations/GildedBotanicalDesign";
 import ModernDesign from "./invitations/ModernDesign";
 import SideBotanicalDesign from "./invitations/SideBotanicalDesign";
 import WreathMonogramDesign from "./invitations/WreathMonogramDesign";
+import {
+  getEventDate,
+  getEventDisplayName,
+  getEventHostName,
+  getEventTime,
+  getEventTypeConfig,
+  getEventTypeLabel,
+  normalizeEventType,
+} from "../data/eventTypes";
 
 const WeddingInvitation = ({
   wedding,
@@ -60,7 +69,7 @@ const WeddingInvitation = ({
       >
         <CardBody p={8} textAlign="center">
           <Text color={textSecondary} fontSize="lg">
-            Set up your wedding details to see your invitation preview
+            Set up your event details to see your invitation preview
           </Text>
         </CardBody>
       </Card>
@@ -96,14 +105,22 @@ const WeddingInvitation = ({
     return `${displayHour}:${minutes} ${ampm}`;
   };
 
-  const dateInfo = formatDate(wedding.date);
-  const weddingTime = wedding.time
-    ? formatTime(wedding.time)
+  const eventDate = getEventDate(wedding);
+  const eventTime = getEventTime(wedding);
+  const eventType = normalizeEventType(wedding.eventType);
+  const eventTypeLabel = getEventTypeLabel(eventType);
+  const eventConfig = getEventTypeConfig(eventType);
+  const eventDisplayName = getEventDisplayName(wedding);
+  const eventHostName = getEventHostName(wedding);
+  const isWedding = eventType === "wedding";
+  const dateInfo = formatDate(eventDate);
+  const weddingTime = eventTime
+    ? formatTime(eventTime)
     : dateInfo?.time || "AT 14:30 PM";
 
   // Extract first names from couple string
   const extractNames = (coupleString) => {
-    if (!coupleString) return { firstName: "Bride", secondName: "Groom" };
+    if (!coupleString) return { firstName: "Event", secondName: "Details" };
 
     const cleanString = coupleString.trim();
 
@@ -164,10 +181,49 @@ const WeddingInvitation = ({
     }
 
     // Final fallback
-    return { firstName: "Bride", secondName: "Groom" };
+    return { firstName: "Event", secondName: "Details" };
   };
 
-  const { firstName, secondName } = extractNames(wedding.couple);
+  const splitEventTitle = (title) => {
+    const cleanTitle = title || `${eventTypeLabel} Event`;
+    const words = cleanTitle.split(/\s+/).filter(Boolean);
+
+    if (words.length <= 2) {
+      return { firstName: cleanTitle, secondName: eventTypeLabel };
+    }
+
+    const midpoint = Math.ceil(words.length / 2);
+    return {
+      firstName: words.slice(0, midpoint).join(" "),
+      secondName: words.slice(midpoint).join(" "),
+    };
+  };
+
+  const { firstName, secondName } = isWedding
+    ? extractNames(eventHostName || eventDisplayName)
+    : splitEventTitle(eventDisplayName);
+
+  const invitationCopy = {
+    isWedding,
+    eventTypeLabel,
+    eventName: eventDisplayName,
+    hostLabel: eventConfig.hostLabel,
+    nameConnector: isWedding ? "&" : "",
+    andConnector: isWedding ? "and" : "",
+    titleLine: isWedding ? "The Wedding Ceremony Of" : `${eventTypeLabel} Invitation`,
+    inviteLine1: isWedding ? "Together with their families invite you" : "You are warmly invited",
+    inviteLine2: isWedding
+      ? "to their wedding ceremony."
+      : `to ${eventDisplayName}.`,
+    sideTitle: isWedding ? "to the wedding of" : `to ${eventTypeLabel.toLowerCase()}`,
+    formalSubline: isWedding
+      ? "At The Marriage Of Their Daughter"
+      : `At This ${eventTypeLabel}`,
+    celebrationLine: isWedding
+      ? "the engagement of our dear children"
+      : `the ${eventTypeLabel.toLowerCase()}`,
+    followLine: isWedding ? "reception to follow" : "program to follow",
+  };
 
   // Common props for all designs
   const commonProps = {
@@ -177,6 +233,7 @@ const WeddingInvitation = ({
     secondName,
     dateInfo,
     weddingTime,
+    invitationCopy,
   };
 
   // Render the selected design

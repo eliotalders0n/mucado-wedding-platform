@@ -38,6 +38,7 @@ export default function GuestList() {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 20;
   const fileInputRef = useRef(null);
+  const contactsFileInputRef = useRef(null);
 
   const { isOpen, onOpen, onClose } = useDisclosure();
   const {
@@ -96,6 +97,8 @@ export default function GuestList() {
     importProgress,
     downloadExcelTemplate,
     handleFileUpload,
+    handleVCardUpload,
+    importFromPhonebook,
     confirmImport,
     cancelImport,
   } = useExcelImport(addGuestToFirestore, updateGuestInFirestore, guests, createGuestInvitation, loadData);
@@ -212,6 +215,18 @@ export default function GuestList() {
     event.target.value = "";
   };
 
+  const handleContactFileInputChange = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      handleVCardUpload(file);
+    }
+    event.target.value = "";
+  };
+
+  const handleImportPhonebook = () => {
+    importFromPhonebook(() => contactsFileInputRef.current?.click());
+  };
+
   const handleImportConfirm = async () => {
     await confirmImport();
   };
@@ -256,9 +271,12 @@ export default function GuestList() {
               </Box>
               <ActionButtons
                 fileInputRef={fileInputRef}
+                contactsFileInputRef={contactsFileInputRef}
                 onDownloadTemplate={downloadExcelTemplate}
                 onAddGuest={onOpen}
                 onFileInputChange={handleFileInputChange}
+                onImportPhonebook={handleImportPhonebook}
+                onContactFileInputChange={handleContactFileInputChange}
               />
             </Flex>
           </CardHeader>

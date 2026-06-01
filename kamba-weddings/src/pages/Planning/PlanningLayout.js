@@ -15,65 +15,113 @@ import {
   Stack,
   HStack,
   Icon,
+  SimpleGrid,
 } from '@chakra-ui/react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar, { planningNavSections } from './Sidebar';
-import { HamburgerIcon, ChevronRightIcon, ChevronUpIcon } from '@chakra-ui/icons';
+import {
+  ChevronRightIcon,
+  HamburgerIcon,
+} from '@chakra-ui/icons';
+
+const primaryMobileItems = planningNavSections[0].items.slice(0, 4);
+const secondaryMobileSections = planningNavSections.map((section) => ({
+  ...section,
+  items: section.items.filter(
+    (item) => !primaryMobileItems.some((primary) => primary.to === item.to)
+  ),
+})).filter((section) => section.items.length > 0);
 
 const MobileTopBar = (props) => {
   return (
     <Flex
-      ml={{ base: 0, md: 60 }}
-      px={{ base: 4, md: 24 }}
-      height="20"
+      ml={{ base: 0, lg: 60 }}
+      px={{ base: 4, lg: 24 }}
+      height="16"
       alignItems="center"
       bg="white"
       borderBottomWidth="1px"
       borderBottomColor="gray.200"
       justifyContent="space-between"
-      display={{ base: 'flex', md: 'none' }}
+      display={{ base: 'flex', lg: 'none' }}
       {...props}>
       <Heading size="md" color="brand.500">MUCADO</Heading>
     </Flex>
   );
 };
 
-const MobileNavigateBar = ({ onOpen }) => (
+const MobilePrimaryNav = ({ onOpen }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const isActive = (item) => (
+    item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)
+  );
+
+  return (
   <Box
     position="fixed"
-    left="50%"
-    transform="translateX(-50%)"
-    bottom="calc(env(safe-area-inset-bottom, 0px) + 12px)"
-    display={{ base: 'block', md: 'none' }}
+    left={0}
+    right={0}
+    bottom={0}
+    display={{ base: 'block', lg: 'none' }}
     zIndex={20}
+    bg="white"
+    borderTopWidth="1px"
+    borderColor="gray.200"
+    px={2}
+    pt={2}
+    pb="calc(env(safe-area-inset-bottom, 0px) + 8px)"
+    shadow="0 -10px 24px rgba(15, 23, 42, 0.08)"
   >
-    <Button
-      onClick={onOpen}
-      variant="unstyled"
-      minW="176px"
-    >
-      <Flex
-        align="center"
-        justify="center"
-        gap={3}
-        bg="rgba(255,255,255,0.92)"
-        borderWidth="1px"
-        borderColor="gray.200"
-        backdropFilter="blur(14px)"
-        rounded="full"
-        px={5}
-        py={3}
-        shadow="0 10px 28px rgba(15, 23, 42, 0.16)"
+    <SimpleGrid columns={5} spacing={1}>
+      {primaryMobileItems.map((item) => {
+        const active = isActive(item);
+        const ItemIcon = item.icon;
+
+        return (
+          <Button
+            key={item.to}
+            variant="ghost"
+            h="56px"
+            px={1}
+            py={1}
+            rounded="xl"
+            color={active ? "brand.700" : "gray.600"}
+            bg={active ? "gold.50" : "transparent"}
+            _hover={{ bg: active ? "gold.50" : "gray.50" }}
+            onClick={() => navigate(item.to)}
+          >
+            <Stack spacing={1} align="center">
+              <Icon as={ItemIcon} boxSize="22px" fontSize="22px" flexShrink={0} />
+              <Text fontSize="10px" lineHeight="1" fontWeight="700" noOfLines={1}>
+                {item.label}
+              </Text>
+            </Stack>
+          </Button>
+        );
+      })}
+      <Button
+        variant="ghost"
+        h="56px"
+        px={1}
+        py={1}
+        rounded="xl"
+        color="gray.600"
+        onClick={onOpen}
+        _hover={{ bg: "gray.50" }}
       >
-        <HamburgerIcon boxSize={4} color="gray.700" />
-        <Text fontWeight="700" color="gray.800" lineHeight="1">
-          Navigate
-        </Text>
-        <ChevronUpIcon boxSize={4} color="gray.500" />
-      </Flex>
-    </Button>
+        <Stack spacing={1} align="center">
+          <HamburgerIcon boxSize="22px" flexShrink={0} />
+          <Text fontSize="10px" lineHeight="1" fontWeight="700">
+            More
+          </Text>
+        </Stack>
+      </Button>
+    </SimpleGrid>
   </Box>
-);
+  );
+};
 
 const MobileNavigationModal = ({ isOpen, onClose }) => {
   const navigate = useNavigate();
@@ -94,11 +142,11 @@ const MobileNavigationModal = ({ isOpen, onClose }) => {
         borderBottomRadius="none"
         maxH="78vh"
       >
-        <ModalHeader>Navigate</ModalHeader>
+        <ModalHeader>More Tools</ModalHeader>
         <ModalCloseButton />
         <ModalBody pb={8}>
           <VStack align="stretch" spacing={6}>
-            {planningNavSections.map((section) => (
+            {secondaryMobileSections.map((section) => (
               <Box key={section.key}>
                 {section.heading && (
                   <Text
@@ -134,7 +182,7 @@ const MobileNavigationModal = ({ isOpen, onClose }) => {
                         _hover={{ bg: isActive ? 'brand.50' : 'gray.50' }}
                       >
                         <HStack spacing={3}>
-                          <Icon as={item.icon} boxSize={4.5} />
+                          <Icon as={item.icon} boxSize="20px" fontSize="20px" flexShrink={0} />
                           <Text>{item.label}</Text>
                         </HStack>
                         <ChevronRightIcon boxSize={5} />
@@ -157,12 +205,12 @@ export default function PlanningLayout() {
     <Box minH="100vh" bg="gray.100">
       <Sidebar
         onClose={() => onClose()}
-        display={{ base: 'none', md: 'block' }}
+        display={{ base: 'none', lg: 'block' }}
       />
       <MobileNavigationModal isOpen={isOpen} onClose={onClose} />
       <MobileTopBar />
-      <MobileNavigateBar onOpen={onOpen} />
-      <Box ml={{ base: 0, md: 250 }} p={{ base: 4, md: 8 }} pb={{ base: 24, md: 8 }}>
+      <MobilePrimaryNav onOpen={onOpen} />
+      <Box ml={{ base: 0, lg: 250 }} p={{ base: 4, md: 6, lg: 8 }} pb={{ base: 28, lg: 8 }}>
         <Outlet />
       </Box>
     </Box>

@@ -97,6 +97,7 @@ const EditorialMonogramDesign = ({
   secondName,
   dateInfo,
   weddingTime,
+  invitationCopy,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
 
@@ -163,7 +164,7 @@ const EditorialMonogramDesign = ({
               textTransform="uppercase"
               fontFamily="'Cormorant Garamond', Georgia, serif"
             >
-              The Wedding Ceremony Of
+              {invitationCopy?.titleLine || "Event Invitation"}
             </Text>
 
             <HStack

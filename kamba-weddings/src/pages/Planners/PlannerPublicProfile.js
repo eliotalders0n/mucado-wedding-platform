@@ -107,7 +107,7 @@ export default function PlannerPublicProfile() {
       const result = await createInquiry(inquiryData);
 
       if (result.success) {
-        toast({ title: "Inquiry sent successfully!", description: "The planner will get back to you.", status: "success", duration: 5000 });
+        toast({ title: "Inquiry sent successfully!", description: "The event professional will get back to you.", status: "success", duration: 5000 });
         setInquiry({ clientName: currentUser?.displayName || "", clientEmail: currentUser?.email || "", weddingDate: "", estimatedBudget: "", guestCount: "", message: "" });
       } else {
         toast({ title: "Failed to send inquiry.", description: result.error || "Unknown error", status: "error", duration: 5000 });
@@ -181,7 +181,7 @@ export default function PlannerPublicProfile() {
               />
               <VStack align="start" spacing={2} flex={1}>
                 <Heading size="lg" color="brand.500">
-                  {business.name || "Wedding Planner"}
+                  {business.name || "Event Professional"}
                 </Heading>
                 {business.tagline && (
                   <Text fontSize="lg" color="gray.600">{business.tagline}</Text>
@@ -327,7 +327,7 @@ export default function PlannerPublicProfile() {
                         <Text fontSize="sm" color="gray.600" fontStyle="italic">"{t.content}"</Text>
                         {t.weddingDate && (
                           <Text fontSize="xs" color="gray.500">
-                            Wedding: {new Date(t.weddingDate).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
+                            Event: {new Date(t.weddingDate).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
                           </Text>
                         )}
                       </VStack>
@@ -363,7 +363,7 @@ export default function PlannerPublicProfile() {
                     </SimpleGrid>
                     <SimpleGrid columns={{ base: 1, md: 3 }} spacing={4} w="full">
                       <FormControl>
-                        <FormLabel fontWeight="semibold">Wedding Date</FormLabel>
+                        <FormLabel fontWeight="semibold">Event Date</FormLabel>
                         <Input type="date" value={inquiry.weddingDate} onChange={(e) => setInquiry({ ...inquiry, weddingDate: e.target.value })} bg="white" />
                       </FormControl>
                       <FormControl>
@@ -385,7 +385,7 @@ export default function PlannerPublicProfile() {
                     </SimpleGrid>
                     <FormControl isRequired>
                       <FormLabel fontWeight="semibold">Message</FormLabel>
-                      <Textarea value={inquiry.message} onChange={(e) => setInquiry({ ...inquiry, message: e.target.value })} placeholder="Tell the planner about your vision, requirements, and any questions..." rows={4} bg="white" />
+                      <Textarea value={inquiry.message} onChange={(e) => setInquiry({ ...inquiry, message: e.target.value })} placeholder="Tell the professional about your event, requirements, and any questions..." rows={4} bg="white" />
                     </FormControl>
                     <Button type="submit" colorScheme="gold" size="lg" isLoading={isSending} loadingText="Sending..." alignSelf="flex-start">
                       Send Inquiry
@@ -397,7 +397,7 @@ export default function PlannerPublicProfile() {
           ) : (
             <Card shadow="lg" variant="outline" bg="elegant.50">
               <CardBody textAlign="center" py={10}>
-                <Heading size="md" mb={2} color="brand.500">Interested in this planner?</Heading>
+                <Heading size="md" mb={2} color="brand.500">Interested in this professional?</Heading>
                 <Text color="gray.600" mb={6}>Create a free account to send an inquiry</Text>
                 <HStack justify="center" spacing={4}>
                   <Button

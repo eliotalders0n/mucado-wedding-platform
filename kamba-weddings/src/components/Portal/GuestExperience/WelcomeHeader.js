@@ -11,12 +11,13 @@ import {
 } from "@chakra-ui/react";
 import { CalendarIcon } from "@chakra-ui/icons";
 import { formatWeddingDate } from "../../../utils/weddingUtils";
+import { getEventDate, getEventDisplayName } from "../../../data/eventTypes";
 
 /**
  * Welcome header component for guest portal
- * @param {object} wedding - Wedding data object
+ * @param {object} wedding - Event data object
  * @param {object} guest - Guest data object (optional)
- * @param {number} daysUntil - Days until wedding
+ * @param {number} daysUntil - Days until event
  */
 export default function WelcomeHeader({ wedding, guest, daysUntil }) {
   return (
@@ -33,7 +34,7 @@ export default function WelcomeHeader({ wedding, guest, daysUntil }) {
           color="brand.600"
           fontFamily="serif"
         >
-          {wedding.couple || "Wedding Celebration"}
+          {getEventDisplayName(wedding)}
         </Heading>
 
         <Text
@@ -41,7 +42,7 @@ export default function WelcomeHeader({ wedding, guest, daysUntil }) {
           color="gray.600"
           fontWeight="medium"
         >
-          {formatWeddingDate(wedding.date)}
+          {formatWeddingDate(getEventDate(wedding))}
         </Text>
 
         {wedding.venue && (
@@ -89,7 +90,7 @@ export default function WelcomeHeader({ wedding, guest, daysUntil }) {
                 {daysUntil > 0
                   ? "days to go"
                   : daysUntil === 0
-                  ? "Wedding Day"
+                  ? "Event Day"
                   : "days ago"}
               </Text>
             </CardBody>

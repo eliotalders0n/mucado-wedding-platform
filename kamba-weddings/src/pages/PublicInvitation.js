@@ -24,6 +24,12 @@ import {
 } from "../firebase/firestore";
 import WeddingInvitation from "../components/WeddingInvitation";
 import { CalendarIcon } from "@chakra-ui/icons";
+import {
+  getEventDate,
+  getEventDisplayName,
+  getEventTime,
+  getEventTypeLabel,
+} from "../data/eventTypes";
 
 export default function PublicInvitation() {
   const { invitationId } = useParams();
@@ -36,6 +42,10 @@ export default function PublicInvitation() {
   const toast = useToast();
 
   const bgColor = useColorModeValue("gray.50", "gray.900");
+  const eventName = getEventDisplayName(wedding);
+  const eventTypeLabel = getEventTypeLabel(wedding?.eventType);
+  const eventDate = getEventDate(wedding);
+  const eventTime = getEventTime(wedding);
 
   useEffect(() => {
     let mounted = true;
@@ -95,13 +105,13 @@ export default function PublicInvitation() {
           }
         } else {
           if (mounted) {
-            setError("Wedding invitation not found");
+            setError("Invitation not found");
           }
         }
       } catch (err) {
         console.error("Error fetching invitation:", err);
         if (mounted) {
-          setError("Failed to load wedding invitation");
+          setError("Failed to load invitation");
         }
       } finally {
         if (mounted) {
@@ -164,10 +174,10 @@ export default function PublicInvitation() {
   };
 
   const handleAddToCalendar = () => {
-    if (!wedding?.date) {
+    if (!eventDate) {
       toast({
         title: "No date available",
-        description: "Wedding date is not set for this invitation.",
+        description: "Event date is not set for this invitation.",
         status: "warning",
         duration: 3000,
         isClosable: true,
@@ -175,9 +185,9 @@ export default function PublicInvitation() {
       return;
     }
 
-    const startDate = new Date(wedding.date);
-    if (wedding.time) {
-      const [hours, minutes] = wedding.time.split(":");
+    const startDate = new Date(eventDate);
+    if (eventTime) {
+      const [hours, minutes] = eventTime.split(":");
       startDate.setHours(parseInt(hours), parseInt(minutes));
     }
 
@@ -188,15 +198,15 @@ export default function PublicInvitation() {
     };
 
     const calendarUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
-      `${wedding.couple} Wedding`
+      eventName
     )}&dates=${formatDate(startDate)}/${formatDate(
       endDate
     )}&details=${encodeURIComponent(
-      `You're invited to ${wedding.couple}'s wedding!`
+      `You're invited to ${eventName}.`
     )}&location=${encodeURIComponent(
       wedding.venue
         ? `${wedding.venue}${wedding.address ? `, ${wedding.address}` : ""}`
-        : "Wedding Venue"
+        : "Event Venue"
     )}`;
 
     window.open(calendarUrl, "_blank");
@@ -209,7 +219,7 @@ export default function PublicInvitation() {
           <VStack spacing={8} align="center" justify="center" minH="60vh">
             <Spinner size="xl" color="brand.500" thickness="4px" />
             <Text color="gray.600" fontSize="lg">
-              Loading wedding invitation...
+              Loading invitation...
             </Text>
           </VStack>
         </Container>
@@ -257,7 +267,7 @@ export default function PublicInvitation() {
               rounded="full"
               fontSize="sm"
             >
-              WEDDING INVITATION
+              {eventTypeLabel.toUpperCase()} INVITATION
             </Badge>
             {guest?.name ? (
               <VStack spacing={2}>
@@ -265,15 +275,13 @@ export default function PublicInvitation() {
                   Dear {guest.name},
                 </Text>
                 <Text color="gray.600" fontSize="lg" maxW="2xl">
-                  {wedding?.couple} cordially invite you to celebrate their
-                  special day!
+                  You are invited to {eventName}.
                 </Text>
               </VStack>
             ) : (
               <Text color="gray.600" fontSize="lg" maxW="2xl">
-                You have received a beautiful wedding invitation.
-                {wedding?.couple &&
-                  ` ${wedding.couple} would love for you to join their special day!`}
+                You have received a beautiful event invitation.
+                {wedding && ` ${eventName} would be honored by your presence.`}
               </Text>
             )}
           </VStack>
@@ -317,7 +325,7 @@ export default function PublicInvitation() {
                           : "✗ Unable to attend"}
                       </Text>
                       <Text fontSize="sm" color="gray.500">
-                        Your response has been recorded. Contact the couple
+                        Your response has been recorded. Contact the host
                         directly if you need to make changes.
                       </Text>
                     </VStack>
@@ -329,7 +337,7 @@ export default function PublicInvitation() {
                     </Text>
                     <VStack spacing={2}>
                       <Text fontSize="lg" color="gray.600">
-                        Will you be able to join us on this special day?
+                        Will you be able to join us for this event?
                       </Text>
                       <Text fontSize="sm" color="gray.500" textAlign="center">
                         Additional resources will be available after you accept
@@ -369,12 +377,12 @@ export default function PublicInvitation() {
             <VStack spacing={4} align="center">
               <VStack spacing={2} textAlign="center">
                 <Text fontSize="sm" color="gray.600">
-                  Here are some helpful resources for the big day:
+                  Here are some helpful resources for the event:
                 </Text>
               </VStack>
 
               <HStack spacing={4} wrap="wrap" justify="center">
-                {wedding?.date && (
+                {eventDate && (
                   <Tooltip label="Add to your calendar" hasArrow>
                     <Button
                       leftIcon={<CalendarIcon />}
@@ -391,7 +399,7 @@ export default function PublicInvitation() {
               {wedding?.portalEnabled && (
                 <VStack spacing={2}>
                   <Text fontSize="sm" color="gray.600" textAlign="center">
-                    Want to see more? Visit the interactive wedding portal:
+                    Want to see more? Visit the interactive event portal:
                   </Text>
                   <Button
                     as={RouterLink}
@@ -400,7 +408,7 @@ export default function PublicInvitation() {
                     variant="outline"
                     size="sm"
                   >
-                    View Wedding Portal
+                    View Event Portal
                   </Button>
                 </VStack>
               )}
@@ -415,7 +423,7 @@ export default function PublicInvitation() {
             borderColor="gray.200"
           >
             <Text fontSize="sm" color="gray.500" textAlign="center">
-              Beautiful wedding invitations powered by
+              Beautiful event invitations powered by
             </Text>
             <HStack spacing={2}>
               <Text fontWeight="bold" color="brand.500">

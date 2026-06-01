@@ -28,7 +28,7 @@ export const PERMISSION_CATEGORIES = {
     permissions: ['users.read', 'users.write', 'users.delete', 'users.activate', 'users.deactivate']
   },
   weddings: {
-    label: 'Wedding Management',
+    label: 'Event Management',
     permissions: ['weddings.read', 'weddings.write', 'weddings.delete', 'weddings.approve']
   },
   photos: {

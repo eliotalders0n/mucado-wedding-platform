@@ -10,6 +10,7 @@ const WreathMonogramDesign = ({
   firstName,
   secondName,
   weddingTime,
+  invitationCopy,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
   const coupleParts = wedding.couple
@@ -122,15 +123,17 @@ const WreathMonogramDesign = ({
               >
                 {firstDisplayName}
               </Text>
-              <Text
-                fontSize={{ base: "22px", md: "28px" }}
-                color={textInk}
-                fontFamily="'Cormorant Garamond', Georgia, serif"
-                fontStyle="italic"
-                lineHeight="1"
-              >
-                and
-              </Text>
+              {invitationCopy?.andConnector && (
+                <Text
+                  fontSize={{ base: "22px", md: "28px" }}
+                  color={textInk}
+                  fontFamily="'Cormorant Garamond', Georgia, serif"
+                  fontStyle="italic"
+                  lineHeight="1"
+                >
+                  {invitationCopy.andConnector}
+                </Text>
+              )}
               <Text
                 fontSize={{ base: "20px", md: "24px" }}
                 color={textInk}
@@ -160,7 +163,7 @@ const WreathMonogramDesign = ({
                 fontStyle="italic"
                 lineHeight="1.2"
               >
-                joyfully invite you to their wedding
+                {invitationCopy?.inviteLine2 || "joyfully invite you"}
               </Text>
             </VStack>
 
@@ -221,7 +224,7 @@ const WreathMonogramDesign = ({
               fontFamily="'Snell Roundhand', 'Brush Script MT', cursive"
               lineHeight="1"
             >
-              reception to follow
+              {invitationCopy?.followLine || "program to follow"}
             </Text>
           )}
         </VStack>

@@ -238,7 +238,7 @@ export default function TimelineManager() {
       <Container maxW="7xl" py={8}>
         <Alert status="warning">
           <AlertIcon />
-          Please select a wedding to manage timeline events.
+          Please select an event to manage timeline items.
         </Alert>
       </Container>
     );
@@ -257,10 +257,10 @@ export default function TimelineManager() {
         >
           <Box minW={0}>
             <Heading size="lg" color="brand.500" mb={2}>
-              Wedding Timeline Manager
+              Event Timeline Manager
             </Heading>
             <Text color="gray.600">
-              Create and manage your wedding day timeline
+              Create and manage the schedule for this event
             </Text>
           </Box>
           <Button

@@ -16,7 +16,8 @@ const ClassicDesign = ({
   firstName,
   secondName,
   dateInfo,
-  weddingTime
+  weddingTime,
+  invitationCopy,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
 
@@ -124,14 +125,16 @@ const ClassicDesign = ({
             >
               {firstName}
             </Text>
-            <Text
-              fontSize={{ base: "2xl", md: "3xl" }}
-              color={accentGreen}
-              fontWeight="500"
-              fontFamily="serif"
-            >
-              &
-            </Text>
+            {invitationCopy?.nameConnector && (
+              <Text
+                fontSize={{ base: "2xl", md: "3xl" }}
+                color={accentGreen}
+                fontWeight="500"
+                fontFamily="serif"
+              >
+                {invitationCopy.nameConnector}
+              </Text>
+            )}
             <Text
               fontSize={{ base: "3xl", md: "4xl" }}
               fontFamily="serif"
@@ -151,14 +154,14 @@ const ClassicDesign = ({
               color={textSecondary}
               lineHeight="1.6"
             >
-              Together with their families invite you
+              {invitationCopy?.inviteLine1 || "You are warmly invited"}
             </Text>
             <Text
               fontSize={{ base: "md", md: "lg" }}
               color={textSecondary}
               lineHeight="1.6"
             >
-              to their wedding ceremony.
+              {invitationCopy?.inviteLine2 || "to this event."}
             </Text>
           </VStack>
 

@@ -47,7 +47,7 @@ const GeneralSettings = ({ settings, updateSetting }) => {
             onChange={(e) => updateSetting("general", "defaultUserRole", e.target.value)}
           >
             <option value="client">Client</option>
-            <option value="planner">Wedding Planner</option>
+            <option value="planner">Event Planner</option>
             <option value="vendor">Vendor</option>
           </Select>
         </FormControl>

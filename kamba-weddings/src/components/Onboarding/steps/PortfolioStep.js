@@ -112,10 +112,10 @@ const PortfolioStep = ({ onNext, onSkip, onSave, canSkip }) => {
       </VStack>
 
       <VStack spacing={6} w="full" maxW="lg" align="stretch">
-        {/* Weddings Completed */}
+        {/* Events Completed */}
         <Box>
           <Text fontWeight="semibold" mb={3} color="black">
-            Weddings Completed
+            Events Completed
           </Text>
           <FormControl maxW="200px">
             <NumberInput
@@ -130,7 +130,7 @@ const PortfolioStep = ({ onNext, onSkip, onSave, canSkip }) => {
               </NumberInputStepper>
             </NumberInput>
             <Text fontSize="sm" color="gray.500" mt={1}>
-              Total weddings you've planned
+              Total events you've planned
             </Text>
           </FormControl>
         </Box>
@@ -201,7 +201,7 @@ const PortfolioStep = ({ onNext, onSkip, onSave, canSkip }) => {
               </FormControl>
 
               <FormControl>
-                <FormLabel fontSize="sm">Wedding Date</FormLabel>
+                <FormLabel fontSize="sm">Event Date</FormLabel>
                 <Input
                   size="sm"
                   type="date"

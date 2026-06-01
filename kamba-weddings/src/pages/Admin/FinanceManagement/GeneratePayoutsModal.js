@@ -243,7 +243,7 @@ const GeneratePayoutsModal = ({ isOpen, onClose, onSuccess }) => {
                       <Thead>
                         <Tr>
                           <Th width="40px"></Th>
-                          <Th>Wedding</Th>
+                          <Th>Event</Th>
                           <Th>Item/Service</Th>
                           <Th>Category</Th>
                           <Th isNumeric>Amount</Th>

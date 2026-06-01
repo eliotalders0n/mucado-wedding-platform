@@ -231,7 +231,7 @@ const VendorFormModal = ({ isOpen, onClose, editingVendor, onSuccess }) => {
                   <option value="decoration">Decoration</option>
                   <option value="music">Music & Entertainment</option>
                   <option value="venue">Venue</option>
-                  <option value="bridal">Bridal Services</option>
+                  <option value="bridal">Attire & Styling</option>
                   <option value="makeup">Makeup & Beauty</option>
                   <option value="flowers">Flowers & Floristry</option>
                   <option value="transport">Transportation</option>

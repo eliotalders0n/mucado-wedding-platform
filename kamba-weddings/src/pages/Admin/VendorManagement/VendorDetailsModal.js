@@ -154,7 +154,7 @@ const VendorDetailsModal = ({
       case "venue":
         return "🏛️";
       case "bridal":
-        return "👰";
+        return "✨";
       case "makeup":
         return "💄";
       case "flowers":
@@ -162,6 +162,11 @@ const VendorDetailsModal = ({
       default:
         return "🎉";
     }
+  };
+
+  const getCategoryLabel = (category) => {
+    if (category === "bridal") return "Attire & Styling";
+    return category;
   };
 
   const getStatusColor = (status) => {
@@ -191,7 +196,7 @@ const VendorDetailsModal = ({
             <VStack align="start" spacing={0}>
               <Text>{selectedVendor.businessName || selectedVendor.name}</Text>
               <Text fontSize="sm" color="gray.600">
-                {selectedVendor.category} vendor
+                {getCategoryLabel(selectedVendor.category)} vendor
               </Text>
             </VStack>
           </HStack>

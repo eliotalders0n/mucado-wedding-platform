@@ -56,7 +56,7 @@ const VendorFilters = ({
             <option value="decoration">Decoration</option>
             <option value="music">Music</option>
             <option value="venue">Venue</option>
-            <option value="bridal">Bridal</option>
+            <option value="bridal">Attire & Styling</option>
             <option value="makeup">Makeup</option>
             <option value="flowers">Flowers</option>
           </Select>

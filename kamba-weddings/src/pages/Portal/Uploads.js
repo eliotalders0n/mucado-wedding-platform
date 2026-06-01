@@ -138,7 +138,7 @@ export default function Uploads() {
     if (!weddingId) {
       toast({
         title: "❌ Error",
-        description: "Wedding ID not found",
+        description: "Event ID not found",
         status: "error",
         duration: 3000,
       });
@@ -278,7 +278,7 @@ export default function Uploads() {
       <Container maxW="md" py={8}>
         <Alert status="error" borderRadius="xl">
           <AlertIcon />
-          Wedding not found. Please check your link and try again.
+          Event not found. Please check your link and try again.
         </Alert>
       </Container>
     );
@@ -303,8 +303,8 @@ export default function Uploads() {
             Photo Uploads Disabled
           </Heading>
           <Text color="gray.500" maxW="400px" lineHeight="1.6">
-            Photo uploads have been disabled for this wedding portal. Please
-            contact the couple if you believe this is an error.
+            Photo uploads have been disabled for this event portal. Please
+            contact the host if you believe this is an error.
           </Text>
           <Alert status="info" borderRadius="xl">
             <AlertIcon />

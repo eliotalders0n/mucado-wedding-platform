@@ -18,7 +18,7 @@ export default function GalleryHeader({ totalPhotos, loading }) {
       zIndex={10}
     >
       <Text fontSize="lg" fontWeight="bold" textAlign="center" mb={1}>
-        Wedding Gallery
+        Event Gallery
       </Text>
       {!loading && (
         <Text fontSize="sm" color="gray.600" textAlign="center">

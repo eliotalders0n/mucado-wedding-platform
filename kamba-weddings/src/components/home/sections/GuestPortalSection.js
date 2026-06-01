@@ -2,7 +2,6 @@ import {
     Box,
     Container,
     VStack,
-    HStack,
     Heading,
     Text,
     SimpleGrid,
@@ -45,7 +44,7 @@ export default function GuestPortalSection() {
                             fontWeight="bold"
                             lineHeight={1.1}
                         >
-                            Transform Your Wedding with Our Interactive Guest Portal
+                            Transform Your Event with Our Interactive Guest Portal
                         </Heading>
                         <Text
                             fontSize={{ base: "lg", md: "xl", lg: "2xl" }}
@@ -53,7 +52,7 @@ export default function GuestPortalSection() {
                             lineHeight={1.6}
                             maxW="4xl"
                         >
-                            The most advanced wedding guest experience platform in Africa.
+                            The most advanced event guest experience platform in Africa.
                             Real-time photo sharing, live updates, and instant memory
                             creation - all accessible via QR code.
                         </Text>
@@ -103,8 +102,8 @@ export default function GuestPortalSection() {
                                 fontSize={{ base: "sm", md: "md" }}
                                 lineHeight={1.6}
                             >
-                                Guests upload photos instantly during your ceremony and
-                                reception
+                                Guests upload photos instantly during your program and
+                                celebration
                             </Text>
                             <Badge
                                 colorScheme="brand"
@@ -256,7 +255,7 @@ export default function GuestPortalSection() {
                                 fontSize={{ base: "sm", md: "md" }}
                                 lineHeight={1.6}
                             >
-                                Beautiful wedding albums created automatically from guest
+                                Beautiful event albums created automatically from guest
                                 photos
                             </Text>
                             <Badge
@@ -292,7 +291,7 @@ export default function GuestPortalSection() {
                             transition="all 0.3s ease"
                             w={{ base: "full", sm: "auto" }}
                         >
-                            Start Your Wedding Journey
+                            Start Your Event Journey
                         </Button>
                     </Stack>
                 </VStack>

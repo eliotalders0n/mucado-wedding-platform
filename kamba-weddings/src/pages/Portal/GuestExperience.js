@@ -32,10 +32,11 @@ import NextEventCard from "../../components/Portal/GuestExperience/NextEventCard
 import QuickActionsGrid from "../../components/Portal/GuestExperience/QuickActionsGrid";
 import RecentPhotosPreview from "../../components/Portal/GuestExperience/RecentPhotosPreview";
 import PortalFooter from "../../components/Portal/GuestExperience/PortalFooter";
+import { getEventDate } from "../../data/eventTypes";
 
 /**
  * Main Guest Experience page component
- * Displays wedding information, timeline, photos, and quick actions
+ * Displays event information, timeline, photos, and quick actions
  */
 export default function GuestExperience() {
   const { weddingId } = useParams();
@@ -56,7 +57,7 @@ export default function GuestExperience() {
         const weddingData = await getWedding(weddingId);
         setWedding(weddingData);
       } catch (error) {
-        console.error("Error loading wedding:", error);
+        console.error("Error loading event:", error);
       }
     };
 
@@ -122,7 +123,7 @@ export default function GuestExperience() {
     );
   }
 
-  // Error state - wedding not found
+  // Error state - event not found
   if (!wedding) {
     return (
       <Container maxW="7xl" py={{ base: 4, md: 8 }} px={{ base: 2, md: 4 }}>
@@ -130,9 +131,9 @@ export default function GuestExperience() {
           <Alert status="error">
             <AlertIcon />
             <Box>
-              <Text fontWeight="semibold">Wedding Not Found</Text>
+              <Text fontWeight="semibold">Event Not Found</Text>
               <Text fontSize="sm">
-                The wedding you're looking for doesn't exist or has been
+                The event you're looking for doesn't exist or has been
                 removed.
               </Text>
             </Box>
@@ -143,7 +144,7 @@ export default function GuestExperience() {
   }
 
   // Calculate derived data
-  const daysUntil = getDaysUntilWedding(wedding.date);
+  const daysUntil = getDaysUntilWedding(getEventDate(wedding));
   const nextEvent = getNextTimelineEvent(portalData.timelineEvents);
   const totalPhotos = portalData.photos.length;
 

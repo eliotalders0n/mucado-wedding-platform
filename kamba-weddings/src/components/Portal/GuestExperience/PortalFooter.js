@@ -1,23 +1,21 @@
 import { Box, Text, VStack, Divider } from "@chakra-ui/react";
+import { getEventHostName } from "../../../data/eventTypes";
 
 /**
  * Portal footer component with branding
- * @param {object} wedding - Wedding data object
+ * @param {object} wedding - Event data object
  */
 export default function PortalFooter({ wedding }) {
-  const coupleName =
-    wedding.bride && wedding.groom
-      ? `${wedding.bride} & ${wedding.groom}`
-      : "us";
+  const hostName = getEventHostName(wedding) || "the host";
 
   return (
     <Box textAlign="center" py={8}>
       <Divider mb={6} />
       <VStack spacing={3}>
         <Text fontSize="sm" color="gray.600">
-          Thank you for celebrating with{" "}
+          Thank you for joining{" "}
           <Text as="span" fontWeight="600" color="brand.600">
-            {coupleName}
+            {hostName}
           </Text>
         </Text>
         <Text fontSize="xs" color="gray.500">

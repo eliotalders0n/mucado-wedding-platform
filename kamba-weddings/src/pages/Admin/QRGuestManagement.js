@@ -80,6 +80,7 @@ import {
 import { getGuests, getPhotos } from "../../firebase/firestore";
 import { doc, updateDoc } from "firebase/firestore";
 import { db } from "../../firebase/config";
+import { getEventDate, getEventDisplayName } from "../../data/eventTypes";
 
 const GuestExperienceManagement = () => {
   const toast = useToast();
@@ -131,7 +132,7 @@ const GuestExperienceManagement = () => {
       let allPhotos = [];
 
       if (selectedWedding !== "all") {
-        // Load data for specific wedding
+        // Load data for specific event
         const [guestsData, photosData] = await Promise.all([
           getGuests(selectedWedding),
           getPhotos(selectedWedding),
@@ -141,13 +142,13 @@ const GuestExperienceManagement = () => {
           ...guest,
           weddingId: selectedWedding,
           weddingTitle:
-            weddingsData.find((w) => w.id === selectedWedding)?.title ||
-            weddingsData.find((w) => w.id === selectedWedding)?.partnerNames ||
-            "Unknown Wedding",
+            getEventDisplayName(
+              weddingsData.find((w) => w.id === selectedWedding)
+            ) || "Unknown Event",
         }));
         allPhotos = photosData;
       } else {
-        // Load data from all weddings
+        // Load data from all events
         const guestPromises = weddingsData.map(async (wedding) => {
           try {
             const [guestsData, photosData] = await Promise.all([
@@ -158,14 +159,13 @@ const GuestExperienceManagement = () => {
             const weddingGuests = guestsData.map((guest) => ({
               ...guest,
               weddingId: wedding.id,
-              weddingTitle:
-                wedding.title || wedding.partnerNames || "Unknown Wedding",
+              weddingTitle: getEventDisplayName(wedding) || "Unknown Event",
             }));
 
             return { guests: weddingGuests, photos: photosData };
           } catch (error) {
             console.error(
-              `Error loading data for wedding ${wedding.id}:`,
+              `Error loading data for event ${wedding.id}:`,
               error
             );
             return { guests: [], photos: [] };
@@ -258,7 +258,7 @@ const GuestExperienceManagement = () => {
         title: "Portal Access Updated",
         description: `Portal access has been ${
           enabled ? "enabled" : "disabled"
-        } for this wedding`,
+        } for this event`,
         status: "success",
         duration: 3000,
         isClosable: true,
@@ -335,7 +335,7 @@ const GuestExperienceManagement = () => {
                   "Guest Details"}
               </Text>
               <Text fontSize="sm" color="gray.600">
-                {selectedGuest?.weddingTitle || "Wedding Guest"}
+                {selectedGuest?.weddingTitle || "Event Guest"}
               </Text>
             </VStack>
           </HStack>
@@ -443,7 +443,7 @@ const GuestExperienceManagement = () => {
           <VStack align="start" spacing={1}>
             <Heading size="lg">Guest Experience Management</Heading>
             <Text color="gray.600">
-              Manage guest interactions, portal access, and wedding experiences
+              Manage guest interactions, portal access, and event experiences
             </Text>
           </VStack>
           <HStack spacing={3}>
@@ -454,26 +454,25 @@ const GuestExperienceManagement = () => {
           </HStack>
         </HStack>
 
-        {/* Wedding Filter */}
+        {/* Event Filter */}
         <Card bg={cardBg} mb={6}>
           <CardBody>
             <HStack spacing={4} align="center">
               <Text fontWeight="semibold" fontSize="sm">
-                Filter by Wedding:
+                Filter by Event:
               </Text>
               <Select
                 value={selectedWedding}
                 onChange={(e) => setSelectedWedding(e.target.value)}
                 maxW="400px"
               >
-                <option value="all">All Weddings</option>
+                <option value="all">All Events</option>
                 {weddings.map((wedding) => (
                   <option key={wedding.id} value={wedding.id}>
-                    {wedding.title ||
-                      wedding.partnerNames ||
-                      `Wedding ${wedding.id.substring(0, 8)}`}
-                    {wedding.date &&
-                      ` - ${new Date(wedding.date).toLocaleDateString()}`}
+                    {getEventDisplayName(wedding) ||
+                      `Event ${wedding.id.substring(0, 8)}`}
+                    {getEventDate(wedding) &&
+                      ` - ${new Date(getEventDate(wedding)).toLocaleDateString()}`}
                   </option>
                 ))}
               </Select>
@@ -498,8 +497,8 @@ const GuestExperienceManagement = () => {
                 </StatNumber>
                 <StatHelpText>
                   {selectedWedding !== "all"
-                    ? "For this wedding"
-                    : "Across all weddings"}
+                    ? "For this event"
+                    : "Across all events"}
                 </StatHelpText>
               </Stat>
             </CardBody>
@@ -566,14 +565,14 @@ const GuestExperienceManagement = () => {
           </Card>
         </SimpleGrid>
 
-        {/* Alert if specific wedding portal is disabled */}
+        {/* Alert if specific event portal is disabled */}
         {selectedWedding !== "all" &&
           weddings.find((w) => w.id === selectedWedding) &&
           !weddings.find((w) => w.id === selectedWedding)?.portalEnabled && (
             <Alert status="info" mb={6} borderRadius="lg">
               <AlertIcon />
               <Text>
-                Guest portal is disabled for this wedding. Enable it to allow
+                Guest portal is disabled for this event. Enable it to allow
                 guests to access and interact with the portal.
               </Text>
             </Alert>
@@ -636,7 +635,7 @@ const GuestExperienceManagement = () => {
                       <Thead>
                         <Tr>
                           <Th>Guest</Th>
-                          <Th>Wedding</Th>
+                          <Th>Event</Th>
                           <Th>RSVP Status</Th>
                           <Th>Last Activity</Th>
                           <Th>Actions</Th>
@@ -674,7 +673,7 @@ const GuestExperienceManagement = () => {
                               </Td>
                               <Td>
                                 <Text fontSize="sm">
-                                  {guest.weddingTitle || "Unknown Wedding"}
+                                  {guest.weddingTitle || "Unknown Event"}
                                 </Text>
                               </Td>
                               <Td>
@@ -795,7 +794,7 @@ const GuestExperienceManagement = () => {
                           <Box>
                             <Text fontWeight="semibold">Portal Status</Text>
                             <Text fontSize="sm" color="gray.600">
-                              Control guest access to this wedding portal
+                              Control guest access to this event portal
                             </Text>
                           </Box>
                           <Switch
@@ -918,7 +917,7 @@ const GuestExperienceManagement = () => {
 
                 <Card bg={cardBg} w="full">
                   <CardHeader>
-                    <Heading size="md">Wedding Portals Overview</Heading>
+                    <Heading size="md">Event Portals Overview</Heading>
                   </CardHeader>
                   <CardBody>
                     <VStack spacing={3}>
@@ -934,13 +933,12 @@ const GuestExperienceManagement = () => {
                           <HStack justify="space-between">
                             <VStack align="start" spacing={1}>
                               <Text fontWeight="semibold">
-                                {wedding.couple ||
-                                  wedding.partnerNames ||
-                                  `Wedding ${wedding.id.substring(0, 8)}`}
+                                {getEventDisplayName(wedding) ||
+                                  `Event ${wedding.id.substring(0, 8)}`}
                               </Text>
                               <Text fontSize="sm" color="gray.600">
-                                {wedding.date
-                                  ? new Date(wedding.date).toLocaleDateString()
+                                {getEventDate(wedding)
+                                  ? new Date(getEventDate(wedding)).toLocaleDateString()
                                   : "No date set"}
                               </Text>
                             </VStack>

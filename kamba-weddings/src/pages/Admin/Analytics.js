@@ -326,7 +326,7 @@ const Analytics = () => {
       },
     };
 
-    // Weddings Chart
+    // Events Chart
     if (chartRefs.weddings.current) {
       chartInstances.current.weddings = new Chart(chartRefs.weddings.current, {
         type: "line",
@@ -334,7 +334,7 @@ const Analytics = () => {
           labels: data.charts.weddingsOverTime.map((d) => d.month),
           datasets: [
             {
-              label: "Weddings Created",
+              label: "Events Created",
               data: data.charts.weddingsOverTime.map((d) => d.count),
               borderColor: "#3182CE",
               backgroundColor: "rgba(49, 130, 206, 0.1)",
@@ -509,7 +509,7 @@ const Analytics = () => {
             <Card bg={cardBg}>
               <CardBody p={4}>
                 <Stat>
-                  <StatLabel fontSize="sm">Total Weddings</StatLabel>
+                  <StatLabel fontSize="sm">Total Events</StatLabel>
                   <StatNumber color="blue.600">
                     {formatNumber(analyticsData.overview.totalWeddings)}
                   </StatNumber>
@@ -584,7 +584,7 @@ const Analytics = () => {
                 <CardHeader>
                   <HStack>
                     <Icon as={CalendarIcon} color="blue.500" />
-                    <Heading size="md">Weddings Over Time</Heading>
+                    <Heading size="md">Events Over Time</Heading>
                   </HStack>
                 </CardHeader>
                 <CardBody>
@@ -662,7 +662,7 @@ const Analytics = () => {
                         <Thead>
                           <Tr>
                             <Th>Planner</Th>
-                            <Th isNumeric>Weddings</Th>
+                            <Th isNumeric>Events</Th>
                             <Th>Performance</Th>
                           </Tr>
                         </Thead>
@@ -726,7 +726,7 @@ const Analytics = () => {
                 <CardHeader>
                   <HStack>
                     <Icon as={TimeIcon} color="blue.500" />
-                    <Heading size="md">Popular Wedding Months</Heading>
+                    <Heading size="md">Popular Event Months</Heading>
                   </HStack>
                 </CardHeader>
                 <CardBody>
@@ -745,7 +745,7 @@ const Analytics = () => {
                             </HStack>
                             <HStack spacing={2}>
                               <Text fontSize="sm" color="gray.600">
-                                {month.count} weddings
+                                {month.count} events
                               </Text>
                               <Progress
                                 value={
@@ -765,7 +765,7 @@ const Analytics = () => {
                     </VStack>
                   ) : (
                     <Center py={8}>
-                      <Text color="gray.500">No wedding data available</Text>
+                      <Text color="gray.500">No event data available</Text>
                     </Center>
                   )}
                 </CardBody>
@@ -806,7 +806,7 @@ const Analytics = () => {
                     <Text fontSize="xs">
                       {analyticsData.insights.popularMonths[0]?.month ||
                         "September"}{" "}
-                      is the most popular wedding month
+                      is the most popular event month
                     </Text>
                   </Box>
                 </Alert>

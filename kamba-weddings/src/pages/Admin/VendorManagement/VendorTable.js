@@ -56,7 +56,7 @@ const VendorTable = ({
       case "venue":
         return "🏛️";
       case "bridal":
-        return "👰";
+        return "✨";
       case "makeup":
         return "💄";
       case "flowers":
@@ -64,6 +64,11 @@ const VendorTable = ({
       default:
         return "🎉";
     }
+  };
+
+  const getCategoryLabel = (category) => {
+    if (category === "bridal") return "Attire & Styling";
+    return category;
   };
 
   const getStatusColor = (status) => {
@@ -137,7 +142,7 @@ const VendorTable = ({
                     <Td>
                       <HStack>
                         <Text>{getCategoryIcon(vendor.category)}</Text>
-                        <Text fontSize="sm">{vendor.category}</Text>
+                        <Text fontSize="sm">{getCategoryLabel(vendor.category)}</Text>
                       </HStack>
                     </Td>
                     <Td>

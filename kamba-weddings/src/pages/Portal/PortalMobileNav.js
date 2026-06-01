@@ -6,7 +6,7 @@ export default function PortalMobileNav({ onOpen, ...rest }) {
   const { logoutGuest } = useGuestAuth();
 
   const handleExit = () => {
-    if (window.confirm('Are you sure you want to exit the wedding portal?')) {
+    if (window.confirm('Are you sure you want to exit the event portal?')) {
       logoutGuest();
     }
   };
@@ -29,7 +29,7 @@ export default function PortalMobileNav({ onOpen, ...rest }) {
       {...rest}
     >
       <Heading size="sm" color="brand.600" fontWeight="700">
-        Wedding Portal
+        Event Portal
       </Heading>
 
       <Button

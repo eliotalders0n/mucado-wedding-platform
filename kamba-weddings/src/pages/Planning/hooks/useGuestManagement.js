@@ -76,14 +76,14 @@ export function useGuestManagement() {
     if (!currentWedding) {
       if (showToast) {
         toast({
-          title: "No wedding selected",
-          description: "Please create or select a wedding first",
+          title: "No event selected",
+          description: "Please create or select an event first",
           status: "error",
           duration: 3000,
           isClosable: true,
         });
       }
-      throw new Error("No wedding selected");
+      throw new Error("No event selected");
     }
 
     try {
@@ -125,14 +125,14 @@ export function useGuestManagement() {
     if (!currentWedding) {
       if (showToast) {
         toast({
-          title: "No wedding selected",
-          description: "Please create or select a wedding first",
+          title: "No event selected",
+          description: "Please create or select an event first",
           status: "error",
           duration: 3000,
           isClosable: true,
         });
       }
-      throw new Error("No wedding selected");
+      throw new Error("No event selected");
     }
     try {
       await updateGuest(currentWedding.id, guestId, guestData);
@@ -173,13 +173,13 @@ export function useGuestManagement() {
   const deleteGuestFromFirestore = async (guestId) => {
     if (!currentWedding) {
       toast({
-        title: "No wedding selected",
-        description: "Please create or select a wedding first",
+        title: "No event selected",
+        description: "Please create or select an event first",
         status: "error",
         duration: 3000,
         isClosable: true,
       });
-      throw new Error("No wedding selected");
+      throw new Error("No event selected");
     }
     try {
       await deleteGuest(currentWedding.id, guestId);
@@ -206,13 +206,13 @@ export function useGuestManagement() {
   const updateRSVP = async (guestId, status) => {
     if (!currentWedding) {
       toast({
-        title: "No wedding selected",
-        description: "Please create or select a wedding first",
+        title: "No event selected",
+        description: "Please create or select an event first",
         status: "error",
         duration: 3000,
         isClosable: true,
       });
-      throw new Error("No wedding selected");
+      throw new Error("No event selected");
     }
     const guest = guests.find((g) => g.id === guestId);
     if (!guest) {

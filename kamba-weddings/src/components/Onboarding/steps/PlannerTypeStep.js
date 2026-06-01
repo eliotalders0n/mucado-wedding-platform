@@ -27,25 +27,25 @@ const PlannerTypeStep = ({ onNext, onSelect, initialValue }) => {
     {
       id: 'one_time',
       icon: FaHeart,
-      title: 'Planning My Own Wedding',
-      subtitle: 'One-Time Planner',
-      description: 'Perfect for couples planning their special day',
+      title: 'Planning My Own Event',
+      subtitle: 'Event Host',
+      description: 'For people planning one focused event',
       features: [
-        'Personal wedding dashboard',
+        'Personal event dashboard',
         'Guest list management',
         'Budget tracking',
-        'Wedding day timeline',
+        'Event timeline',
         'Guest photo sharing portal'
       ]
     },
     {
       id: 'full_time',
       icon: FaBriefcase,
-      title: 'Professional Wedding Planner',
-      subtitle: 'Full-Time Planner',
-      description: 'For professional planners managing multiple clients',
+      title: 'Professional Event Planner',
+      subtitle: 'Event Professional',
+      description: 'For professionals managing multiple clients and event types',
       features: [
-        'Manage multiple client weddings',
+        'Manage multiple client events',
         'Public professional profile',
         'Service packages & pricing',
         'Portfolio showcase',

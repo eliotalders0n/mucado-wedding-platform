@@ -30,6 +30,7 @@ import {
   Alert,
 } from "@chakra-ui/react";
 import { Outlet } from "react-router-dom";
+import { getEventDisplayName } from "../../data/eventTypes";
 
 export default function WeddingPortalLogin() {
   const { isAuthenticated, loginGuest } = useGuestAuth();
@@ -44,13 +45,13 @@ export default function WeddingPortalLogin() {
   const navigate = useNavigate();
   const { weddingId } = useParams();
 
-  // Load wedding information and handle token login
+  // Load event information and handle token login
   useEffect(() => {
     const loadWeddingInfo = async () => {
       if (!weddingId) {
         toast({
-          title: "Invalid Wedding Portal",
-          description: "Wedding ID is missing from the URL",
+          title: "Invalid Event Portal",
+          description: "Event ID is missing from the URL",
           status: "error",
           duration: 5000,
         });
@@ -64,8 +65,8 @@ export default function WeddingPortalLogin() {
 
         if (!weddingSnap.exists()) {
           toast({
-            title: "Wedding Not Found",
-            description: "This wedding portal does not exist",
+            title: "Event Not Found",
+            description: "This event portal does not exist",
             status: "error",
             duration: 5000,
           });
@@ -81,7 +82,7 @@ export default function WeddingPortalLogin() {
           toast({
             title: "Portal Disabled",
             description:
-              "This wedding portal is currently not accepting guests",
+              "This event portal is currently not accepting guests",
             status: "warning",
             duration: 5000,
           });
@@ -95,9 +96,9 @@ export default function WeddingPortalLogin() {
           handleTokenLogin(token);
         }
       } catch (error) {
-        console.error("Error loading wedding info:", error);
+        console.error("Error loading event info:", error);
         toast({
-          title: "Error Loading Wedding",
+          title: "Error Loading Event",
           description: "Please try again later",
           status: "error",
           duration: 5000,
@@ -153,10 +154,10 @@ export default function WeddingPortalLogin() {
           name: "Valued Guest",
           accessMethod: "accessCode",
           weddingId,
-          weddingCouple: weddingInfo.couple || "Wedding",
+          weddingCouple: getEventDisplayName(weddingInfo),
         });
         toast({
-          title: `Welcome to ${weddingInfo.couple || "the wedding"}!`,
+          title: `Welcome to ${getEventDisplayName(weddingInfo)}!`,
           status: "success",
         });
         navigate(`/portal/${weddingId}/gallery`, { replace: true });
@@ -165,7 +166,7 @@ export default function WeddingPortalLogin() {
           title: "Invalid Access Code",
           description: storedCode
             ? "Please check the code and try again"
-            : "No access code has been set for this wedding",
+            : "No access code has been set for this event",
           status: "error",
         });
       }
@@ -217,7 +218,7 @@ export default function WeddingPortalLogin() {
     return (
       <Container maxW="lg" py={{ base: "12", md: "24" }} centerContent>
         <VStack spacing={4}>
-          <Text>Loading wedding information...</Text>
+          <Text>Loading event information...</Text>
         </VStack>
       </Container>
     );
@@ -227,7 +228,7 @@ export default function WeddingPortalLogin() {
     return (
       <Container maxW="lg" py={{ base: "12", md: "24" }} centerContent>
         <VStack spacing={4}>
-          <Text color="red.500">Unable to load wedding information</Text>
+          <Text color="red.500">Unable to load event information</Text>
         </VStack>
       </Container>
     );
@@ -241,11 +242,11 @@ export default function WeddingPortalLogin() {
     <Container maxW="lg" py={{ base: "12", md: "24" }} centerContent>
       <VStack spacing={8} textAlign="center">
         <Heading size="xl" color="brand.500">
-          {weddingInfo.couple || "Wedding"} Portal
+          {getEventDisplayName(weddingInfo)} Portal
         </Heading>
         <Text color="gray.600">
           {weddingInfo.portalMessage ||
-            "Welcome! Please sign in to view the wedding details."}
+            "Welcome! Please sign in to view the event details."}
         </Text>
         {!weddingInfo.portalEnabled && (
           <Alert status="warning" borderRadius="md">
@@ -274,7 +275,7 @@ export default function WeddingPortalLogin() {
                     }}
                   >
                     <FormControl>
-                      <FormLabel>Wedding Access Code</FormLabel>
+                      <FormLabel>Event Access Code</FormLabel>
                       <Input
                         value={accessCode}
                         onChange={(e) => setAccessCode(e.target.value.toUpperCase())}
@@ -293,7 +294,7 @@ export default function WeddingPortalLogin() {
                         textAlign="center"
                         mt={2}
                       >
-                        Enter the access code provided by the couple
+                        Enter the access code provided by the host
                       </Text>
                     </FormControl>
                     <Button

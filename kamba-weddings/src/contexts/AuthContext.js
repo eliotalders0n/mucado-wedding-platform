@@ -30,7 +30,7 @@ export function AuthProvider({ children }) {
     // Create user document in Firestore with default role
     await setDoc(doc(db, "users", userCredential.user.uid), {
       email: email,
-      role: additionalData.role || "planner",
+      role: additionalData.role || "couple",
       displayName: additionalData.displayName || null,
       firstName: additionalData.firstName || null,
       lastName: additionalData.lastName || null,
@@ -69,7 +69,7 @@ export function AuthProvider({ children }) {
     return userCredential;
   }
 
-  async function loginWithGoogle(role = "planner") {
+  async function loginWithGoogle(role = "couple") {
     const provider = new GoogleAuthProvider();
     const userCredential = await signInWithPopup(auth, provider);
     let isNewUser = false;

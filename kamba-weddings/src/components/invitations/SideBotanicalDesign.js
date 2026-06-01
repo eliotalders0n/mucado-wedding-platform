@@ -10,6 +10,7 @@ const SideBotanicalDesign = ({
   secondName,
   dateInfo,
   weddingTime,
+  invitationCopy,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
 
@@ -85,7 +86,7 @@ const SideBotanicalDesign = ({
                 letterSpacing="0.24em"
                 textTransform="uppercase"
               >
-                to the wedding of
+                {invitationCopy?.sideTitle || "to the event"}
               </Text>
             </VStack>
 
@@ -99,14 +100,16 @@ const SideBotanicalDesign = ({
               >
                 {firstName}
               </Text>
-              <Text
-                fontSize={{ base: "24px", md: "30px" }}
-                color={textInk}
-                fontFamily="'Snell Roundhand', 'Brush Script MT', cursive"
-                lineHeight="0.8"
-              >
-                and
-              </Text>
+              {invitationCopy?.andConnector && (
+                <Text
+                  fontSize={{ base: "24px", md: "30px" }}
+                  color={textInk}
+                  fontFamily="'Snell Roundhand', 'Brush Script MT', cursive"
+                  lineHeight="0.8"
+                >
+                  {invitationCopy.andConnector}
+                </Text>
+              )}
               <Text
                 fontSize={{ base: "36px", md: "48px" }}
                 color={textInk}
@@ -166,7 +169,7 @@ const SideBotanicalDesign = ({
                   letterSpacing="0.18em"
                   textTransform="uppercase"
                 >
-                  festivities to follow
+                  {invitationCopy?.followLine || "program to follow"}
                 </Text>
               )}
             </VStack>

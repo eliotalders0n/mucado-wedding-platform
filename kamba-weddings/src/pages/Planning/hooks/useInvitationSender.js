@@ -1,9 +1,17 @@
 import { useToast } from "@chakra-ui/react";
 import { useWedding } from "../../../contexts/WeddingContext";
+import {
+  getEventDisplayName,
+  getEventHostName,
+  getEventTypeLabel,
+} from "../../../data/eventTypes";
 
 export function useInvitationSender(markInvitationSent) {
   const toast = useToast();
   const { currentWedding } = useWedding();
+  const eventName = getEventDisplayName(currentWedding);
+  const eventTypeLabel = getEventTypeLabel(currentWedding?.eventType);
+  const hostName = getEventHostName(currentWedding) || "The Hosts";
 
   // Send invitation via WhatsApp
   const sendViaWhatsApp = async (invitationId, guest) => {
@@ -40,20 +48,18 @@ export function useInvitationSender(markInvitationSent) {
     }
 
     const invitationUrl = `${window.location.origin}/invitation/${invitationId}`;
-    const message = `🎊 You're invited to ${
-      currentWedding?.couple || "our"
-    } wedding! 💕
+    const message = `You're invited to ${eventName}!
 
 Dear ${guest.name},
 
-We would be honored to have you celebrate this special day with us.
+We would be honored to have you join us for this ${eventTypeLabel.toLowerCase()}.
 
 View your invitation: ${invitationUrl}
 
 Please RSVP when you get a chance.
 
-With love,
-${currentWedding?.couple || "The Happy Couple"} ✨`;
+Regards,
+${hostName}`;
 
     // Use mobile WhatsApp URL
     const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
@@ -91,27 +97,23 @@ ${currentWedding?.couple || "The Happy Couple"} ✨`;
     }
 
     const invitationUrl = `${window.location.origin}/invitation/${invitationId}`;
-    const subject = `You're invited to ${
-      currentWedding?.couple || "our"
-    } wedding!`;
+    const subject = `You're invited to ${eventName}`;
 
     // Create a cleaner email body without emojis for better compatibility
     const body = `Dear ${guest.name},
 
-${
-  currentWedding?.couple || "We"
-} would be honored to have you celebrate this special day with us.
+${hostName} would be honored to have you join us for this ${eventTypeLabel.toLowerCase()}.
 
-Please view your personalized wedding invitation at:
+Please view your personalized event invitation at:
 ${invitationUrl}
 
 Kindly RSVP at your earliest convenience.
 
-With love and excitement,
-${currentWedding?.couple || "The Happy Couple"}
+Regards,
+${hostName}
 
 ---
-This is a personalized wedding invitation. Please do not share this link as it is specifically for ${
+This is a personalized event invitation. Please do not share this link as it is specifically for ${
       guest.name
     }.`;
 

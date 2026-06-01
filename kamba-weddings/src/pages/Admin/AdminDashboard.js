@@ -242,7 +242,7 @@ const AdminDashboard = () => {
   const quickActions = [
     {
       title: "User Management",
-      description: "Manage wedding couples and accounts",
+      description: "Manage event hosts and accounts",
       icon: ArrowBackIcon,
       color: "blue",
       action: () => navigate("/admin/users"),
@@ -353,7 +353,7 @@ const AdminDashboard = () => {
               <SimpleGrid columns={{ base: 2, md: 4 }} spacing={6}>
                 <Stat textAlign="center">
                   <StatLabel fontSize="sm" color="gray.600">
-                    Active Weddings
+                    Active Events
                   </StatLabel>
                   <StatNumber fontSize="2xl" color="blue.600">
                     {systemData.activeWeddings}
@@ -374,7 +374,7 @@ const AdminDashboard = () => {
                   </StatNumber>
                   <StatHelpText>
                     <Text fontSize="xs" color="gray.500">
-                      {systemData.totalCouples} couples, {systemData.totalGuests} guests
+                      {systemData.totalCouples} hosts, {systemData.totalGuests} guests
                     </Text>
                   </StatHelpText>
                 </Stat>

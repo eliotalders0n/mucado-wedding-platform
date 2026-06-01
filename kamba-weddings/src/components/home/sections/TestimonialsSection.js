@@ -40,7 +40,7 @@ export default function TestimonialsSection() {
                         color={"brand.500"}
                         fontWeight="bold"
                     >
-                        Loved by Couples Across Zambia
+                        Loved by Hosts Across Zambia
                     </Heading>
                     <Text
                         fontSize={{ base: "lg", md: "xl" }}
@@ -49,7 +49,7 @@ export default function TestimonialsSection() {
                         mx="auto"
                         lineHeight={1.6}
                     >
-                        Real stories from couples who trusted us with their special day
+                        Real stories from people who trusted us with important events
                     </Text>
                 </Stack>
                 <SimpleGrid

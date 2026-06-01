@@ -146,7 +146,7 @@ const Projection = () => {
       "Operating Cost",
       "Net Profit",
       "Cumulative Net",
-      "Avg Revenue/Wedding",
+      "Avg Revenue/Event",
       "Cost Per Acquisition",
       "Profit Margin %",
     ];

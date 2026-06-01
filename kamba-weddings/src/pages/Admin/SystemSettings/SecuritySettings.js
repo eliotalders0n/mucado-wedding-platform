@@ -61,7 +61,7 @@ const SecuritySettings = ({ settings, updateSetting }) => {
         </FormControl>
 
         <FormControl isRequired>
-          <FormLabel fontWeight="600">Max Photos Per Wedding</FormLabel>
+          <FormLabel fontWeight="600">Max Photos Per Event</FormLabel>
           <NumberInput
             value={settings.maxPhotosPerWedding}
             onChange={(value) => updateSetting("security", "maxPhotosPerWedding", parseInt(value) || 500)}

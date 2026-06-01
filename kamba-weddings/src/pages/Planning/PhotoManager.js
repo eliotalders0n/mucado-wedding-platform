@@ -51,6 +51,23 @@ import { useWedding } from '../../contexts/WeddingContext';
 import { getPhotos, updatePhoto, deletePhoto } from '../../firebase/firestore';
 import { getStorage, ref, getDownloadURL, deleteObject } from 'firebase/storage';
 import { AddIcon, DeleteIcon, DownloadIcon, ViewIcon, ChevronDownIcon } from '@chakra-ui/icons';
+import { normalizeEventType } from '../../data/eventTypes';
+
+const weddingPhotoCategories = [
+  { key: 'engagement', label: 'Engagement', color: 'brand' },
+  { key: 'chilanga_mulilo', label: 'Chilanga Mulilo', color: 'gold' },
+  { key: 'reception', label: 'Reception', color: 'elegant' },
+  { key: 'final_day', label: 'Final Day', color: 'purple' },
+  { key: 'other', label: 'Other Moments', color: 'gray' }
+];
+
+const eventPhotoCategories = [
+  { key: 'highlights', label: 'Highlights', color: 'brand' },
+  { key: 'venue_decor', label: 'Venue & Decor', color: 'gold' },
+  { key: 'program', label: 'Program', color: 'elegant' },
+  { key: 'guest_moments', label: 'Guest Moments', color: 'purple' },
+  { key: 'other', label: 'Other Moments', color: 'gray' }
+];
 
 export default function PhotoManager() {
   const { currentWedding } = useWedding();
@@ -61,13 +78,10 @@ export default function PhotoManager() {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const toast = useToast();
 
-  const categories = [
-    { key: 'engagement', label: 'Engagement', color: 'brand' },
-    { key: 'chilanga_mulilo', label: 'Chilanga Mulilo', color: 'gold' },
-    { key: 'reception', label: 'Reception', color: 'elegant' },
-    { key: 'final_day', label: 'Final Day', color: 'purple' },
-    { key: 'other', label: 'Other Moments', color: 'gray' }
-  ];
+  const categories =
+    normalizeEventType(currentWedding?.eventType) === 'wedding'
+      ? weddingPhotoCategories
+      : eventPhotoCategories;
 
   useEffect(() => {
     if (!currentWedding) return;
@@ -276,7 +290,7 @@ export default function PhotoManager() {
                   src={imageUrl}
                   objectFit="cover"
                   rounded="md"
-                  alt={photo.caption || 'Wedding photo'}
+                  alt={photo.caption || 'Event photo'}
                   _hover={{ opacity: 0.8 }}
                 />
 
@@ -344,7 +358,7 @@ export default function PhotoManager() {
       <Container maxW="7xl" py={8}>
         <Alert status="warning">
           <AlertIcon />
-          Please select a wedding to manage photos.
+          Please select an event to manage photos.
         </Alert>
       </Container>
     );
@@ -361,7 +375,7 @@ export default function PhotoManager() {
               Photo Gallery Manager
             </Heading>
             <Text color="gray.600">
-              Manage and organize guest photos from your wedding
+              Manage and organize guest photos from your event
             </Text>
           </Box>
         </Flex>
@@ -433,7 +447,7 @@ export default function PhotoManager() {
                       src={photoUrls[selectedPhoto.id]}
                       objectFit="contain"
                       rounded="md"
-                      alt={selectedPhoto.caption || 'Wedding photo'}
+                      alt={selectedPhoto.caption || 'Event photo'}
                     />
                   </AspectRatio>
 

@@ -61,6 +61,7 @@ const GoldFrameDesign = ({
   secondName,
   dateInfo,
   weddingTime,
+  invitationCopy,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
 
@@ -223,7 +224,7 @@ const GoldFrameDesign = ({
                 textTransform="uppercase"
                 lineHeight="1.1"
               >
-                At The Marriage Of Their Daughter
+                {invitationCopy?.formalSubline || "At This Event"}
               </Text>
             </VStack>
 
@@ -240,7 +241,11 @@ const GoldFrameDesign = ({
               >
                 {firstName}
               </Text>
-              <ToFlourish />
+              {invitationCopy?.isWedding ? (
+                <ToFlourish />
+              ) : (
+                <Box w="56px" h="1px" bg="#cfc6b7" />
+              )}
               <Text
                 fontSize={secondNameStyle.fontSize}
                 color={charcoal}
@@ -362,7 +367,7 @@ const GoldFrameDesign = ({
                 letterSpacing="0.1em"
                 textAlign="left"
               >
-                reception to follow
+                {invitationCopy?.followLine || "program to follow"}
               </Text>
             </Box>
           )}

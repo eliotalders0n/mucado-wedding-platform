@@ -277,7 +277,7 @@ const SystemSettings = () => {
                 <TabList>
                   <Tab>General</Tab>
                   <Tab>Security</Tab>
-                  <Tab>Wedding</Tab>
+                  <Tab>Events</Tab>
                   <Tab>Moderation</Tab>
                   <Tab>Backup</Tab>
                 </TabList>
@@ -299,7 +299,7 @@ const SystemSettings = () => {
                     />
                   </TabPanel>
 
-                  {/* Wedding Settings */}
+                  {/* Event Settings */}
                   <TabPanel p={6}>
                     <WeddingSettings
                       settings={settings.wedding}

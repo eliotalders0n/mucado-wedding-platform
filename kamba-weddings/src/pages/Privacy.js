@@ -70,11 +70,11 @@ export default function Privacy() {
                     </ListItem>
                     <ListItem color={textColor}>
                       <ListIcon as={InfoIcon} color="gold.500" />
-                      Wedding details (date, venue, guest count)
+                      Event details (type, date, venue, guest count)
                     </ListItem>
                     <ListItem color={textColor}>
                       <ListIcon as={InfoIcon} color="gold.500" />
-                      Profile pictures and wedding photos
+                      Profile pictures and event photos
                     </ListItem>
                     <ListItem color={textColor}>
                       <ListIcon as={InfoIcon} color="gold.500" />
@@ -118,7 +118,7 @@ export default function Privacy() {
                 <List spacing={2} pl={4}>
                   <ListItem color={textColor}>
                     <ListIcon as={LockIcon} color="gold.500" />
-                    To provide and improve our wedding planning services
+                    To provide and improve our event planning services
                   </ListItem>
                   <ListItem color={textColor}>
                     <ListIcon as={LockIcon} color="gold.500" />
@@ -130,7 +130,7 @@ export default function Privacy() {
                   </ListItem>
                   <ListItem color={textColor}>
                     <ListIcon as={LockIcon} color="gold.500" />
-                    To send important updates about your wedding plans
+                    To send important updates about your event plans
                   </ListItem>
                   <ListItem color={textColor}>
                     <ListIcon as={LockIcon} color="gold.500" />
@@ -180,19 +180,19 @@ export default function Privacy() {
                 <List spacing={2} pl={4}>
                   <ListItem color={textColor}>
                     <ListIcon as={ViewIcon} color="gold.500" />
-                    Photos uploaded by guests are visible to other wedding guests
+                    Photos uploaded by guests are visible to other event guests
                   </ListItem>
                   <ListItem color={textColor}>
                     <ListIcon as={ViewIcon} color="gold.500" />
-                    Couples can control guest access through portal settings
+                    Event hosts can control guest access through portal settings
                   </ListItem>
                   <ListItem color={textColor}>
                     <ListIcon as={ViewIcon} color="gold.500" />
-                    Guest access codes are temporary and wedding-specific
+                    Guest access codes are temporary and event-specific
                   </ListItem>
                   <ListItem color={textColor}>
                     <ListIcon as={ViewIcon} color="gold.500" />
-                    Couples own all photos uploaded to their wedding portal
+                    Event hosts own all photos uploaded to their event portal
                   </ListItem>
                 </List>
               </Box>
@@ -250,7 +250,7 @@ export default function Privacy() {
                   </ListItem>
                   <ListItem color={textColor}>
                     <ListIcon as={InfoIcon} color="gold.500" />
-                    Export your wedding data and photos
+                    Export your event data and photos
                   </ListItem>
                   <ListItem color={textColor}>
                     <ListIcon as={InfoIcon} color="gold.500" />
@@ -264,7 +264,7 @@ export default function Privacy() {
                   7. Data Retention
                 </Heading>
                 <Text color={textColor} lineHeight={1.6}>
-                  We retain your personal information for as long as necessary to provide our services and fulfill the purposes outlined in this policy. Wedding data and photos are retained for a minimum of 2 years after your wedding date, or until you request deletion. Account information is retained until you delete your account.
+                  We retain your personal information for as long as necessary to provide our services and fulfill the purposes outlined in this policy. Event data and photos are retained for a minimum of 2 years after your event date, or until you request deletion. Account information is retained until you delete your account.
                 </Text>
               </Box>
 

@@ -74,7 +74,7 @@ export default function Register() {
         lastName: lastName.trim(),
         displayName: `${firstName.trim()} ${lastName.trim()}`,
         phone: phone.trim() || null,
-        ...(isClientFlow && { role: "client" }),
+        role: "couple",
       };
 
       const userCredential = await signup(email, password, additionalData);
@@ -87,7 +87,7 @@ export default function Register() {
       toast({
         title: "Account created successfully!",
         description: isClientFlow
-          ? "You can now contact wedding planners"
+          ? "You can now contact event professionals"
           : "Let's set up your profile",
         status: "success",
         duration: 3000,
@@ -104,6 +104,13 @@ export default function Register() {
         setError("Invalid email address.");
       } else if (error.code === "auth/weak-password") {
         setError("Password is too weak. Please use a stronger password.");
+      } else if (error.code === "auth/network-request-failed") {
+        setError("Could not reach Firebase Auth. Check your internet connection, VPN, firewall, or browser privacy extensions and try again.");
+      } else if (
+        error.code === "auth/admin-restricted-operation" ||
+        error.code === "auth/operation-not-allowed"
+      ) {
+        setError("Account creation is currently disabled in Firebase Authentication. Enable client sign-up for this project, then try again.");
       } else {
         setError("Failed to create an account. Please try again.");
       }
@@ -142,10 +149,10 @@ export default function Register() {
               <CardBody textAlign="center" py={10}>
                 <Icon as={CalendarIcon} boxSize={10} color="gold.500" mb={4} />
                 <Heading size="md" mb={2}>
-                  Plan a Wedding
+                  Plan an Event
                 </Heading>
                 <Text color="gray.600" fontSize="sm">
-                  Create your account and start planning your perfect day
+                  Create your account and choose a tailored event workspace
                 </Text>
               </CardBody>
             </Card>
@@ -160,10 +167,10 @@ export default function Register() {
               <CardBody textAlign="center" py={10}>
                 <Icon as={SearchIcon} boxSize={10} color="gold.500" mb={4} />
                 <Heading size="md" mb={2}>
-                  Find a Planner
+                  Find an Event Pro
                 </Heading>
                 <Text color="gray.600" fontSize="sm">
-                  Browse our directory of professional wedding planners
+                  Browse professional planners and event service providers
                 </Text>
               </CardBody>
             </Card>
@@ -196,7 +203,7 @@ export default function Register() {
           </Heading>
           <Text fontSize={"lg"} color={"gray.600"}>
             {isClientFlow ? (
-              "Sign up to contact wedding planners"
+              "Sign up to contact event professionals"
             ) : (
               <>
                 Create your{" "}

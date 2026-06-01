@@ -83,8 +83,8 @@ const ModelInputsCard = ({
                 <FormControl>
                   <FormLabel fontWeight="600" fontSize="sm">
                     <HStack>
-                      <Text>Price per wedding (ZMW)</Text>
-                      <Tooltip label="Base fee charged to couples">
+                      <Text>Price per event (ZMW)</Text>
+                      <Tooltip label="Base fee charged to event hosts">
                         <InfoIcon boxSize={3} color="gray.400" />
                       </Tooltip>
                     </HStack>
@@ -156,7 +156,7 @@ const ModelInputsCard = ({
 
                 <FormControl>
                   <FormLabel fontWeight="600" fontSize="sm">
-                    Premium upsell per wedding (ZMW)
+                    Premium upsell per event (ZMW)
                   </FormLabel>
                   <NumberInput
                     value={upsell}
@@ -246,7 +246,7 @@ const ModelInputsCard = ({
                     <FormLabel fontWeight="600" fontSize="sm">
                       <HStack>
                         <Text>Use Historical Data</Text>
-                        <Tooltip label="Apply real wedding industry trends from 2014-2023">
+                        <Tooltip label="Apply historical event industry trends">
                           <InfoIcon boxSize={3} color="gray.400" />
                         </Tooltip>
                       </HStack>
@@ -322,7 +322,7 @@ const ModelInputsCard = ({
                       </option>
                     </Select>
                     <Text fontSize="xs" color="gray.600">
-                      Based on 2024 South African wedding cost data
+                      Based on 2024 regional event cost data
                     </Text>
                   </FormControl>
 

@@ -14,11 +14,13 @@ import {
   writeBatch
 } from 'firebase/firestore';
 import { db } from './config';
+import { normalizeEventData, normalizeEventPatch } from '../data/eventTypes';
 
 // Wedding Management
 export const createWedding = async (userId, weddingData) => {
+  const eventData = normalizeEventData(weddingData, userId);
   const weddingRef = await addDoc(collection(db, 'weddings'), {
-    ...weddingData,
+    ...eventData,
     owners: [userId],
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp()
@@ -28,7 +30,9 @@ export const createWedding = async (userId, weddingData) => {
 
 export const getWedding = async (weddingId) => {
   const weddingDoc = await getDoc(doc(db, 'weddings', weddingId));
-  return weddingDoc.exists() ? { id: weddingDoc.id, ...weddingDoc.data() } : null;
+  return weddingDoc.exists()
+    ? { id: weddingDoc.id, ...normalizeEventData(weddingDoc.data()) }
+    : null;
 };
 
 export const getUserWeddings = async (userId) => {
@@ -37,12 +41,15 @@ export const getUserWeddings = async (userId) => {
     where('owners', 'array-contains', userId)
   );
   const querySnapshot = await getDocs(q);
-  return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+  return querySnapshot.docs.map(doc => ({
+    id: doc.id,
+    ...normalizeEventData(doc.data(), userId)
+  }));
 };
 
 export const updateWedding = async (weddingId, updates) => {
   await updateDoc(doc(db, 'weddings', weddingId), {
-    ...updates,
+    ...normalizeEventPatch(updates),
     updatedAt: serverTimestamp()
   });
 };
@@ -474,7 +481,7 @@ export const getInvitationWithGuest = async (invitationId) => {
 
       if (invitationDoc.exists()) {
         const invitationData = { id: invitationDoc.id, ...invitationDoc.data() };
-        const weddingData = { id: weddingDoc.id, ...weddingDoc.data() };
+        const weddingData = { id: weddingDoc.id, ...normalizeEventData(weddingDoc.data()) };
 
         // Get guest details with error handling
         let guestData = null;

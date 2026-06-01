@@ -111,7 +111,7 @@ export default function PortalSidebar({ onClose, ...rest }) {
     >
       <Flex h="20" alignItems="center" mx="8" justifyContent="space-between">
         <Heading size="md" color="brand.500">
-          Wedding Portal
+          Event Portal
         </Heading>
         <CloseButton display={{ base: "flex", md: "none" }} onClick={onClose} />
       </Flex>

@@ -7,7 +7,7 @@ export default function GuestListHeader() {
         Guest List Management
       </Heading>
       <Text color="gray.600">
-        Manage your wedding guest list, track RSVPs, and organize seating
+        Manage your guest list, track RSVPs, and organize seating
       </Text>
     </Box>
   );

@@ -22,21 +22,9 @@ import {
   useToast
 } from '@chakra-ui/react';
 import { AddIcon, DeleteIcon } from '@chakra-ui/icons';
+import { EVENT_TYPES } from '../../../data/eventTypes';
 
-const SPECIALTY_OPTIONS = [
-  'Luxury Weddings',
-  'Outdoor Weddings',
-  'Destination Weddings',
-  'Traditional Ceremonies',
-  'Beach Weddings',
-  'Garden Weddings',
-  'Church Weddings',
-  'Small/Intimate Weddings',
-  'Large Scale Events',
-  'Budget-Friendly Weddings',
-  'Eco-Friendly Weddings',
-  'Multi-Day Events'
-];
+const SPECIALTY_OPTIONS = EVENT_TYPES.map((eventType) => eventType.label);
 
 const REGION_OPTIONS = [
   'Lusaka',

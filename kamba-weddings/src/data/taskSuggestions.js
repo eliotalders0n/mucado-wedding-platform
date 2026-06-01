@@ -1,825 +1,190 @@
-/**
- * Comprehensive Wedding Planning Task Suggestions
- * Includes traditional, modern, and African/Zambian wedding tasks
- */
+import { DEFAULT_EVENT_TYPE_ID, normalizeEventType } from "./eventTypes";
 
-export const taskSuggestions = [
-  // ========== 12+ MONTHS BEFORE ==========
-  {
-    title: 'Book Wedding Venue',
-    description: 'Research and book the perfect venue for your ceremony and reception (consider popular venues like Intercontinental, Taj Pamodzi, or garden venues)',
-    category: '12+ Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Hire Wedding Photographer',
-    description: 'Find and book a photographer to capture your special day',
-    category: '12+ Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Hire Videographer',
-    description: 'Book a professional videographer to capture video memories of your wedding',
-    category: '12+ Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Set Wedding Budget',
-    description: 'Determine your overall wedding budget and allocate funds to different categories',
-    category: '12+ Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Choose Wedding Date',
-    description: 'Select your wedding date (consider avoiding rainy season December-March, or plan for indoor venues)',
-    category: '12+ Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Create Guest List Draft',
-    description: 'Begin drafting your guest list and estimate numbers for venue planning',
-    category: '12+ Months Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Choose Wedding Party',
-    description: 'Select your bridesmaids, groomsmen, matron of honor, and best man',
-    category: '12+ Months Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Book Church/Ceremony Venue',
-    description: 'Reserve your preferred church or ceremony venue (popular churches book early)',
-    category: '12+ Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Hire Wedding Planner',
-    description: 'Consider hiring a professional wedding planner to coordinate your special day',
-    category: '12+ Months Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Research Traditional Ceremony Requirements',
-    description: 'Understand cultural requirements for lobola/bride price negotiations and traditional ceremonies',
-    category: '12+ Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Start Engagement Announcements',
-    description: 'Announce your engagement to family and friends',
-    category: '12+ Months Before',
-    priority: 'low',
-  },
-
-  // ========== 9-12 MONTHS BEFORE ==========
-  {
-    title: 'Choose Wedding Dress',
-    description: 'Schedule appointments with MUCADO for bridal styling consultation and dress selection',
-    category: '9-12 Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Select Traditional Attire',
-    description: 'Choose chitenge outfits for traditional ceremony and kitchen party',
-    category: '9-12 Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Book Wedding Caterer',
-    description: 'Research and book catering services (consider local Zambian cuisine alongside international options)',
-    category: '9-12 Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Hire DJ or Band',
-    description: 'Book entertainment for your reception (consider mix of international and local Zambian music)',
-    category: '9-12 Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Plan Kitchen Party',
-    description: 'Organize the traditional kitchen party/bridal shower with family aunties and mentors',
-    category: '9-12 Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Book Makeup Artist',
-    description: 'Hire professional makeup artist for wedding day beauty',
-    category: '9-12 Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Book Hair Stylist',
-    description: 'Reserve hair stylist for wedding day (consider both western and natural hair styling options)',
-    category: '9-12 Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Order Bridesmaids Dresses',
-    description: 'Select and order dresses for your bridesmaids',
-    category: '9-12 Months Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Choose Groomsmen Suits',
-    description: 'Select suits or traditional attire for groomsmen',
-    category: '9-12 Months Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Start Wedding Registry',
-    description: 'Create gift registry at preferred stores',
-    category: '9-12 Months Before',
-    priority: 'low',
-  },
-  {
-    title: 'Book Florist',
-    description: 'Hire florist for bouquets, centerpieces, and ceremony decorations',
-    category: '9-12 Months Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Research Honeymoon Destinations',
-    description: 'Start planning honeymoon (consider Victoria Falls, Mauritius, or South African destinations)',
-    category: '9-12 Months Before',
-    priority: 'low',
-  },
-  {
-    title: 'Begin Lobola Negotiations',
-    description: 'Initiate formal bride price negotiations with both families',
-    category: '9-12 Months Before',
-    priority: 'high',
-  },
-
-  // ========== 6-9 MONTHS BEFORE ==========
-  {
-    title: 'Order Wedding Invitations',
-    description: 'Design and order wedding invitations (consider bilingual versions if needed)',
-    category: '6-9 Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Book Accommodation for Out-of-Town Guests',
-    description: 'Reserve hotel blocks for guests traveling from other provinces or countries',
-    category: '6-9 Months Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Plan Reception Menu',
-    description: 'Finalize menu with caterer (include local favorites like nshima, grilled meats, and international dishes)',
-    category: '6-9 Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Select Wedding Cake Designer',
-    description: 'Choose baker and design your wedding cake',
-    category: '6-9 Months Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Arrange Wedding Ceremony Music',
-    description: 'Select and book ceremony musicians, choir, or soloist',
-    category: '6-9 Months Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Purchase Wedding Rings',
-    description: 'Shop for and order wedding bands',
-    category: '6-9 Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Book Wedding Transportation',
-    description: 'Arrange luxury car rental or traditional transport for the wedding day',
-    category: '6-9 Months Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Schedule Dress Fittings',
-    description: 'Book appointments for dress alterations and fittings',
-    category: '6-9 Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Apply for Marriage License',
-    description: 'Submit marriage license application at the local council',
-    category: '6-9 Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Plan Traditional Ceremony Details',
-    description: 'Organize traditional ceremony elements including elders, rituals, and ceremonial items',
-    category: '6-9 Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Arrange Pre-Marital Counseling',
-    description: 'Schedule church or cultural pre-marital counseling sessions',
-    category: '6-9 Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Choose Wedding Colors/Theme',
-    description: 'Finalize color scheme and wedding theme for all decorations',
-    category: '6-9 Months Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Order Groom\'s Attire',
-    description: 'Purchase or rent groom\'s suit and accessories',
-    category: '6-9 Months Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Book Ceremony Officiant',
-    description: 'Confirm officiant (pastor, priest, or traditional elder) for ceremony',
-    category: '6-9 Months Before',
-    priority: 'high',
-  },
-
-  // ========== 4-6 MONTHS BEFORE ==========
-  {
-    title: 'Finalize Guest List',
-    description: 'Complete final guest list with accurate addresses and contact information',
-    category: '4-6 Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Order Wedding Favors',
-    description: 'Purchase or create wedding favors for guests',
-    category: '4-6 Months Before',
-    priority: 'low',
-  },
-  {
-    title: 'Plan Rehearsal Dinner',
-    description: 'Organize rehearsal dinner venue and guest list',
-    category: '4-6 Months Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Book Honeymoon Travel',
-    description: 'Book flights, accommodation, and activities for honeymoon',
-    category: '4-6 Months Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Purchase Wedding Shoes',
-    description: 'Buy wedding shoes and break them in (for both white wedding and traditional attire)',
-    category: '4-6 Months Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Select Ceremony Readings',
-    description: 'Choose scripture readings, poems, or cultural texts for ceremony',
-    category: '4-6 Months Before',
-    priority: 'low',
-  },
-  {
-    title: 'Plan Reception Timeline',
-    description: 'Create detailed timeline for reception including dances, toasts, and cultural performances',
-    category: '4-6 Months Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Organize Kitchen Party Activities',
-    description: 'Plan games, gifts, and teachings for kitchen party celebration',
-    category: '4-6 Months Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Purchase Bridal Accessories',
-    description: 'Buy veil, jewelry, and other wedding day accessories',
-    category: '4-6 Months Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Arrange Guest Seating Plan',
-    description: 'Begin planning seating arrangements for reception',
-    category: '4-6 Months Before',
-    priority: 'low',
-  },
-  {
-    title: 'Book Tent/Marquee Rental',
-    description: 'If having outdoor wedding, book tents and outdoor furniture',
-    category: '4-6 Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Arrange Decor Rentals',
-    description: 'Book tables, chairs, linens, and decorative items for venue',
-    category: '4-6 Months Before',
-    priority: 'medium',
-  },
-
-  // ========== 2-4 MONTHS BEFORE ==========
-  {
-    title: 'Order Wedding Cake',
-    description: 'Finalize cake design and place order',
-    category: '2-4 Months Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Complete Lobola Payment',
-    description: 'Finalize bride price payment and traditional ceremony arrangements',
-    category: '2-4 Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Send Wedding Invitations',
-    description: 'Mail or hand-deliver wedding invitations to all guests',
-    category: '2-4 Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Schedule Second Dress Fitting',
-    description: 'Attend second dress fitting and alterations',
-    category: '2-4 Months Before',
-    priority: 'high',
-  },
-  {
-    title: 'Purchase Wedding Undergarments',
-    description: 'Buy appropriate undergarments and shapewear for wedding dress',
-    category: '2-4 Months Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Book Beauty Trials',
-    description: 'Schedule hair and makeup trial sessions',
-    category: '2-4 Months Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Finalize Ceremony Program',
-    description: 'Complete ceremony program details and order printing',
-    category: '2-4 Months Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Arrange Transportation for Wedding Party',
-    description: 'Book transport for bridesmaids, groomsmen, and family members',
-    category: '2-4 Months Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Purchase Gifts for Wedding Party',
-    description: 'Buy thank-you gifts for bridesmaids, groomsmen, and parents',
-    category: '2-4 Months Before',
-    priority: 'low',
-  },
-  {
-    title: 'Create Wedding Playlist',
-    description: 'Compile song list for ceremony and reception with DJ/band',
-    category: '2-4 Months Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Order Ceremony Programs',
-    description: 'Print ceremony programs for guests',
-    category: '2-4 Months Before',
-    priority: 'low',
-  },
-  {
-    title: 'Plan Photo Shot List',
-    description: 'Create must-have photo list with photographer',
-    category: '2-4 Months Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Arrange Guest Book',
-    description: 'Purchase or create guest book for wedding reception',
-    category: '2-4 Months Before',
-    priority: 'low',
-  },
-  {
-    title: 'Update Wedding Website',
-    description: 'Add final details to wedding website or MUCADO portal',
-    category: '2-4 Months Before',
-    priority: 'low',
-  },
-
-  // ========== 6-8 WEEKS BEFORE ==========
-  {
-    title: 'Finalize Seating Chart',
-    description: 'Complete seating arrangements based on RSVP responses',
-    category: '6-8 Weeks Before',
-    priority: 'high',
-  },
-  {
-    title: 'Apply for Marriage License',
-    description: 'If not done earlier, ensure marriage license is obtained',
-    category: '6-8 Weeks Before',
-    priority: 'high',
-  },
-  {
-    title: 'Order Place Cards and Table Numbers',
-    description: 'Print reception place cards and table numbers',
-    category: '6-8 Weeks Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Schedule Final Venue Walkthrough',
-    description: 'Visit venue to confirm setup and logistics',
-    category: '6-8 Weeks Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Confirm Guest Count with Caterer',
-    description: 'Provide preliminary headcount to caterer',
-    category: '6-8 Weeks Before',
-    priority: 'high',
-  },
-  {
-    title: 'Send Rehearsal Dinner Invitations',
-    description: 'Invite wedding party and close family to rehearsal dinner',
-    category: '6-8 Weeks Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Break In Wedding Shoes',
-    description: 'Wear wedding shoes regularly to ensure comfort on wedding day',
-    category: '6-8 Weeks Before',
-    priority: 'low',
-  },
-  {
-    title: 'Schedule Third Dress Fitting',
-    description: 'Attend third fitting for final adjustments',
-    category: '6-8 Weeks Before',
-    priority: 'high',
-  },
-  {
-    title: 'Plan Welcome Bags for Guests',
-    description: 'Prepare welcome bags for out-of-town guests with local treats and information',
-    category: '6-8 Weeks Before',
-    priority: 'low',
-  },
-  {
-    title: 'Review Vendor Contracts',
-    description: 'Confirm all vendor details, payments, and timing',
-    category: '6-8 Weeks Before',
-    priority: 'high',
-  },
-
-  // ========== 2-4 WEEKS BEFORE ==========
-  {
-    title: 'Final Dress Fitting',
-    description: 'Complete final dress fitting with MUCADO styling team',
-    category: '2-4 Weeks Before',
-    priority: 'high',
-  },
-  {
-    title: 'Confirm Final Guest Count',
-    description: 'Provide final headcount to caterer and venue',
-    category: '2-4 Weeks Before',
-    priority: 'high',
-  },
-  {
-    title: 'Write Wedding Vows',
-    description: 'Prepare personal wedding vows if including them in ceremony',
-    category: '2-4 Weeks Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Confirm All Vendor Details',
-    description: 'Call all vendors to confirm arrival times, setup, and requirements',
-    category: '2-4 Weeks Before',
-    priority: 'high',
-  },
-  {
-    title: 'Pick Up Wedding Rings',
-    description: 'Collect wedding rings if being sized or engraved',
-    category: '2-4 Weeks Before',
-    priority: 'high',
-  },
-  {
-    title: 'Plan Ceremony Seating',
-    description: 'Arrange ceremony seating for family and guests',
-    category: '2-4 Weeks Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Prepare Reception Toasts',
-    description: 'Write speeches for best man, maid of honor, and parents',
-    category: '2-4 Weeks Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Pack for Honeymoon',
-    description: 'Start packing for honeymoon and ensure all travel documents are ready',
-    category: '2-4 Weeks Before',
-    priority: 'low',
-  },
-  {
-    title: 'Arrange Payment Envelopes',
-    description: 'Prepare final payments for vendors and tips in labeled envelopes',
-    category: '2-4 Weeks Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Schedule Bachelorette/Bachelor Parties',
-    description: 'Organize final pre-wedding celebrations with wedding party',
-    category: '2-4 Weeks Before',
-    priority: 'low',
-  },
-  {
-    title: 'Confirm Transportation Schedule',
-    description: 'Finalize all transportation timing and pickup locations',
-    category: '2-4 Weeks Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Prepare Emergency Kit',
-    description: 'Create wedding day emergency kit with safety pins, tissues, pain relievers, etc.',
-    category: '2-4 Weeks Before',
-    priority: 'low',
-  },
-  {
-    title: 'Delegate Responsibilities',
-    description: 'Assign day-of tasks to reliable wedding party members and family',
-    category: '2-4 Weeks Before',
-    priority: 'medium',
-  },
-
-  // ========== 1 WEEK BEFORE ==========
-  {
-    title: 'Hold Kitchen Party',
-    description: 'Celebrate traditional kitchen party with female relatives and friends',
-    category: '1 Week Before',
-    priority: 'high',
-  },
-  {
-    title: 'Rehearsal Ceremony',
-    description: 'Practice ceremony with wedding party and officiant',
-    category: '1 Week Before',
-    priority: 'high',
-  },
-  {
-    title: 'Attend Rehearsal Dinner',
-    description: 'Host or attend rehearsal dinner with wedding party',
-    category: '1 Week Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Give Timeline to Wedding Party',
-    description: 'Distribute detailed day-of timeline to all wedding party members',
-    category: '1 Week Before',
-    priority: 'high',
-  },
-  {
-    title: 'Confirm Vendor Arrival Times',
-    description: 'Do final check with all vendors on arrival times and contact numbers',
-    category: '1 Week Before',
-    priority: 'high',
-  },
-  {
-    title: 'Pick Up Wedding Dress',
-    description: 'Collect dress from MUCADO and store safely',
-    category: '1 Week Before',
-    priority: 'high',
-  },
-  {
-    title: 'Prepare Welcome Bags',
-    description: 'Assemble and deliver welcome bags to hotel for out-of-town guests',
-    category: '1 Week Before',
-    priority: 'low',
-  },
-  {
-    title: 'Get Manicure/Pedicure',
-    description: 'Schedule beauty treatments for hands and feet',
-    category: '1 Week Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Steam/Press Wedding Attire',
-    description: 'Ensure all wedding attire is pressed and ready',
-    category: '1 Week Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Charge All Devices',
-    description: 'Ensure phones, cameras, and other devices are charged',
-    category: '1 Week Before',
-    priority: 'low',
-  },
-  {
-    title: 'Pack Getting Ready Items',
-    description: 'Gather all items needed while getting ready (robe, slippers, snacks, etc.)',
-    category: '1 Week Before',
-    priority: 'medium',
-  },
-  {
-    title: 'Prepare Vendor Tip Envelopes',
-    description: 'Fill envelopes with cash tips for vendors and assign someone to distribute',
-    category: '1 Week Before',
-    priority: 'low',
-  },
-
-  // ========== DAY OF WEDDING ==========
-  {
-    title: 'Eat Breakfast',
-    description: 'Have a good breakfast to maintain energy throughout the day',
-    category: 'Day Of Wedding',
-    priority: 'high',
-  },
-  {
-    title: 'Get Hair and Makeup Done',
-    description: 'Arrive on time for professional hair and makeup',
-    category: 'Day Of Wedding',
-    priority: 'high',
-  },
-  {
-    title: 'Put On Wedding Dress',
-    description: 'Get dressed with help from bridesmaids or family',
-    category: 'Day Of Wedding',
-    priority: 'high',
-  },
-  {
-    title: 'Give Rings to Best Man',
-    description: 'Ensure best man has both wedding rings',
-    category: 'Day Of Wedding',
-    priority: 'high',
-  },
-  {
-    title: 'Take Pre-Ceremony Photos',
-    description: 'Capture getting-ready photos with wedding party',
-    category: 'Day Of Wedding',
-    priority: 'medium',
-  },
-  {
-    title: 'Check Final Details',
-    description: 'Verify all decor, flowers, and setup are complete',
-    category: 'Day Of Wedding',
-    priority: 'medium',
-  },
-  {
-    title: 'Have a Quiet Moment',
-    description: 'Take a few minutes to relax and enjoy the moment before ceremony',
-    category: 'Day Of Wedding',
-    priority: 'low',
-  },
-  {
-    title: 'Ceremony!',
-    description: 'Exchange vows and celebrate your marriage',
-    category: 'Day Of Wedding',
-    priority: 'high',
-  },
-  {
-    title: 'Take Post-Ceremony Photos',
-    description: 'Complete formal photos with family and wedding party',
-    category: 'Day Of Wedding',
-    priority: 'high',
-  },
-  {
-    title: 'Enjoy Reception',
-    description: 'Celebrate with guests, dance, and enjoy the festivities',
-    category: 'Day Of Wedding',
-    priority: 'high',
-  },
-  {
-    title: 'Cut the Cake',
-    description: 'Traditional cake cutting ceremony',
-    category: 'Day Of Wedding',
-    priority: 'medium',
-  },
-  {
-    title: 'First Dance',
-    description: 'Share first dance as married couple',
-    category: 'Day Of Wedding',
-    priority: 'high',
-  },
-  {
-    title: 'Bouquet and Garter Toss',
-    description: 'Traditional bouquet and garter toss if including',
-    category: 'Day Of Wedding',
-    priority: 'low',
-  },
-
-  // ========== AFTER WEDDING ==========
-  {
-    title: 'Send Thank You Notes',
-    description: 'Write and send thank you notes to all guests who attended or sent gifts',
-    category: 'After Wedding',
-    priority: 'high',
-  },
-  {
-    title: 'Return Rental Items',
-    description: 'Return any rented suits, decor items, or equipment',
-    category: 'After Wedding',
-    priority: 'medium',
-  },
-  {
-    title: 'Preserve Wedding Dress',
-    description: 'Have wedding dress professionally cleaned and preserved',
-    category: 'After Wedding',
-    priority: 'medium',
-  },
-  {
-    title: 'Review and Select Photos',
-    description: 'Review photographer\'s gallery and select favorites for album',
-    category: 'After Wedding',
-    priority: 'medium',
-  },
-  {
-    title: 'Order Wedding Album',
-    description: 'Create and order professional wedding photo album',
-    category: 'After Wedding',
-    priority: 'low',
-  },
-  {
-    title: 'Share Photos via MUCADO Portal',
-    description: 'Upload and share wedding photos on your MUCADO guest portal',
-    category: 'After Wedding',
-    priority: 'medium',
-  },
-  {
-    title: 'Change Name on Documents',
-    description: 'Update name on ID, passport, bank accounts, etc. if changing name',
-    category: 'After Wedding',
-    priority: 'high',
-  },
-  {
-    title: 'Review Vendor Services',
-    description: 'Leave reviews for vendors who provided excellent service',
-    category: 'After Wedding',
-    priority: 'low',
-  },
-  {
-    title: 'Process Vendor Payments',
-    description: 'Ensure all final vendor payments are completed',
-    category: 'After Wedding',
-    priority: 'high',
-  },
-  {
-    title: 'Store Wedding Keepsakes',
-    description: 'Organize and store wedding mementos, cards, and special items',
-    category: 'After Wedding',
-    priority: 'low',
-  },
-  {
-    title: 'Plan Anniversary Celebration',
-    description: 'Start thinking about first anniversary plans',
-    category: 'After Wedding',
-    priority: 'low',
-  },
-  {
-    title: 'Submit Marriage Certificate',
-    description: 'File official marriage certificate with relevant authorities',
-    category: 'After Wedding',
-    priority: 'high',
-  },
+const BASE_CATEGORIES = [
+  "Foundation",
+  "Vendors & Venue",
+  "Guests & Communications",
+  "Program & Experience",
+  "Final Checks",
+  "Event Day",
+  "After Event",
 ];
 
-/**
- * Wedding planning timeline categories
- */
-export const categories = [
-  '12+ Months Before',
-  '9-12 Months Before',
-  '6-9 Months Before',
-  '4-6 Months Before',
-  '2-4 Months Before',
-  '6-8 Weeks Before',
-  '2-4 Weeks Before',
-  '1 Week Before',
-  'Day Of Wedding',
-  'After Wedding',
-];
+const task = (title, description, category, priority = "medium") => ({
+  title,
+  description,
+  category,
+  priority,
+});
 
-/**
- * Task priority levels
- */
-export const priorities = ['low', 'medium', 'high'];
+export const eventTaskSuggestions = {
+  wedding: [
+    task("Confirm ceremony and reception plan", "Define the ceremony style, reception format, and core guest experience.", "Foundation", "high"),
+    task("Set event budget", "Agree on the total budget and reserve funds for the highest-risk vendors.", "Foundation", "high"),
+    task("Book venue", "Confirm the ceremony and reception spaces, capacity, setup rules, and backup weather plan.", "Vendors & Venue", "high"),
+    task("Book photographer or videographer", "Secure media coverage and define must-have moments.", "Vendors & Venue", "high"),
+    task("Confirm catering and menu", "Select food, drinks, service style, dietary handling, and final headcount deadlines.", "Vendors & Venue", "high"),
+    task("Create guest list", "Build the guest list with contacts, groups, plus-ones, and RSVP needs.", "Guests & Communications", "high"),
+    task("Send invitations", "Share invitations and RSVP instructions with guests.", "Guests & Communications", "high"),
+    task("Plan ceremony program", "Confirm officiant, readings, vows, music, and procession order.", "Program & Experience", "high"),
+    task("Prepare seating plan", "Assign tables or reserved seating based on RSVPs and family needs.", "Final Checks", "medium"),
+    task("Confirm vendor arrival times", "Share the final schedule, contacts, loading instructions, and payment status.", "Final Checks", "high"),
+    task("Run event-day timeline", "Track setup, ceremony, reception, meals, speeches, photos, and teardown.", "Event Day", "high"),
+    task("Send thank-you notes", "Thank guests, family, and vendors after the event.", "After Event", "medium"),
+  ],
+  corporate: [
+    task("Define business objective", "Clarify the event goal, audience, success metric, and decision owner.", "Foundation", "high"),
+    task("Confirm budget and approval", "Lock budget, procurement requirements, and approval workflow.", "Foundation", "high"),
+    task("Book venue or meeting space", "Confirm capacity, seating, accessibility, parking, and brand requirements.", "Vendors & Venue", "high"),
+    task("Secure AV and production", "Plan microphones, screens, livestream, staging, lighting, and technical support.", "Vendors & Venue", "high"),
+    task("Confirm catering", "Choose food and beverage service that matches the schedule and guest profile.", "Vendors & Venue", "medium"),
+    task("Build attendee list", "Prepare invited teams, partners, VIPs, and registration needs.", "Guests & Communications", "high"),
+    task("Send agenda and logistics", "Share date, time, venue, parking, dress code, and program expectations.", "Guests & Communications", "high"),
+    task("Prepare run of show", "Map arrivals, remarks, presentations, breaks, networking, and closing.", "Program & Experience", "high"),
+    task("Approve brand materials", "Review signage, slides, name badges, backdrop, and printed items.", "Final Checks", "medium"),
+    task("Brief speakers and hosts", "Confirm talking points, timing, handoffs, and rehearsal needs.", "Final Checks", "high"),
+    task("Manage check-in", "Track arrivals, badges, VIP support, and issue escalation.", "Event Day", "high"),
+    task("Send follow-up", "Share recap, photos, survey, leads, and next actions.", "After Event", "medium"),
+  ],
+  conference: [
+    task("Define conference theme", "Set the topic, audience, format, tracks, and attendee value proposition.", "Foundation", "high"),
+    task("Create planning budget", "Estimate venue, speakers, AV, food, registration, marketing, and staffing costs.", "Foundation", "high"),
+    task("Book conference venue", "Secure rooms, breakout spaces, exhibit areas, registration flow, and accessibility.", "Vendors & Venue", "high"),
+    task("Confirm production partner", "Plan stage, sound, screens, recording, livestream, internet, and technical crew.", "Vendors & Venue", "high"),
+    task("Build speaker roster", "Invite speakers, panelists, moderators, and workshop leads.", "Program & Experience", "high"),
+    task("Publish agenda", "Create session titles, times, speaker names, room assignments, and breaks.", "Program & Experience", "high"),
+    task("Open registration", "Set registration forms, ticket rules, attendee data needs, and confirmation messages.", "Guests & Communications", "high"),
+    task("Send attendee logistics", "Share travel, parking, check-in, badges, schedule, and venue map.", "Guests & Communications", "medium"),
+    task("Confirm sponsor deliverables", "Review booth needs, logos, mentions, signage, and speaking slots.", "Final Checks", "medium"),
+    task("Run technical rehearsal", "Test microphones, slides, internet, streaming, lights, and session transitions.", "Final Checks", "high"),
+    task("Manage registration desk", "Handle badges, walk-ins, speaker arrivals, and attendee questions.", "Event Day", "high"),
+    task("Share conference recap", "Send recordings, photos, survey, certificates, and sponsor reports.", "After Event", "medium"),
+  ],
+  birthday: [
+    task("Choose celebration style", "Decide the theme, guest size, dress code, and tone of the party.", "Foundation", "high"),
+    task("Set party budget", "Plan spending for venue, food, cake, entertainment, decor, and gifts.", "Foundation", "medium"),
+    task("Book venue or home setup", "Confirm space, seating, weather plan, parking, and cleanup needs.", "Vendors & Venue", "high"),
+    task("Order cake or desserts", "Choose cake size, design, flavor, pickup or delivery time.", "Vendors & Venue", "medium"),
+    task("Plan food and drinks", "Choose menu, snacks, drinks, serving flow, and dietary options.", "Vendors & Venue", "medium"),
+    task("Send invitations", "Share party details, RSVP date, location, and any dress/theme notes.", "Guests & Communications", "high"),
+    task("Plan entertainment", "Book DJ, games, activities, performer, photo booth, or playlist.", "Program & Experience", "medium"),
+    task("Prepare decorations", "Confirm theme decor, balloons, signage, table setup, and photo area.", "Final Checks", "medium"),
+    task("Confirm guest count", "Update food, seating, and party favor quantities after RSVPs.", "Final Checks", "high"),
+    task("Run party timeline", "Track guest arrival, food, cake, speeches, games, and photos.", "Event Day", "medium"),
+    task("Share photos", "Upload photos and thank guests after the celebration.", "After Event", "low"),
+  ],
+  anniversary: [
+    task("Define anniversary tone", "Choose whether the event is intimate, family-centered, formal, or public.", "Foundation", "high"),
+    task("Set budget", "Allocate funds for venue, food, decor, media, entertainment, and gifts.", "Foundation", "medium"),
+    task("Book venue", "Confirm capacity, layout, accessibility, and timing.", "Vendors & Venue", "high"),
+    task("Confirm catering", "Plan meal style, drinks, cake or dessert, and dietary needs.", "Vendors & Venue", "high"),
+    task("Prepare guest list", "List family, friends, colleagues, VIPs, and out-of-town guests.", "Guests & Communications", "high"),
+    task("Send invitations", "Share event details, RSVP deadline, and dress code.", "Guests & Communications", "high"),
+    task("Collect memories", "Gather photos, videos, messages, speeches, and milestone moments.", "Program & Experience", "medium"),
+    task("Plan tribute program", "Schedule speeches, slideshow, toast, performance, or renewal moment.", "Program & Experience", "medium"),
+    task("Confirm decor and signage", "Prepare table decor, photo wall, welcome signage, and milestone display.", "Final Checks", "medium"),
+    task("Confirm vendor timing", "Share setup, food service, program, and teardown schedule.", "Final Checks", "high"),
+    task("Host celebration", "Manage arrivals, program flow, photos, meal service, and closing.", "Event Day", "high"),
+    task("Send appreciation messages", "Thank attendees and share selected photos or videos.", "After Event", "low"),
+  ],
+  graduation: [
+    task("Confirm graduation details", "Record ceremony date, venue, school requirements, and family plan.", "Foundation", "high"),
+    task("Set celebration budget", "Plan venue, food, attire, photos, decor, transport, and gifts.", "Foundation", "medium"),
+    task("Book celebration venue", "Confirm home setup, restaurant, hall, or outdoor venue.", "Vendors & Venue", "medium"),
+    task("Book photography", "Plan portraits, ceremony coverage, and family photos.", "Vendors & Venue", "medium"),
+    task("Plan food and drinks", "Choose menu, service style, cake, and dietary options.", "Vendors & Venue", "medium"),
+    task("Create guest list", "Prepare family, friends, classmates, teachers, and mentors.", "Guests & Communications", "high"),
+    task("Send invitations", "Share ceremony or party details, RSVP date, and location instructions.", "Guests & Communications", "high"),
+    task("Prepare graduate spotlight", "Collect photos, achievements, certificates, and messages.", "Program & Experience", "medium"),
+    task("Confirm attire and regalia", "Check outfit, gown, cap, accessories, and backup items.", "Final Checks", "high"),
+    task("Confirm transport", "Plan arrival times, parking, pickup points, and family movement.", "Final Checks", "medium"),
+    task("Run celebration timeline", "Track arrivals, photos, meal, speeches, cake, and gifts.", "Event Day", "medium"),
+    task("Send thank-you messages", "Thank guests and share photos after the celebration.", "After Event", "low"),
+  ],
+  traditional_ceremony: [
+    task("Confirm cultural requirements", "Align with elders and family on customs, roles, sequence, and expectations.", "Foundation", "high"),
+    task("Set ceremony budget", "Plan spending for venue, food, attire, gifts, transport, decor, and ceremonial items.", "Foundation", "high"),
+    task("Book ceremony venue", "Confirm home, village, hall, outdoor space, seating, and weather plan.", "Vendors & Venue", "high"),
+    task("Plan traditional catering", "Confirm menu, serving flow, family contributions, and guest count.", "Vendors & Venue", "high"),
+    task("Prepare ceremonial items", "List required gifts, fabrics, utensils, symbolic items, and presentation needs.", "Program & Experience", "high"),
+    task("Confirm family roles", "Assign spokespeople, elders, ushers, food leads, and protocol support.", "Guests & Communications", "high"),
+    task("Invite guests and family groups", "Share date, time, location, dress expectations, and protocol notes.", "Guests & Communications", "high"),
+    task("Plan attire", "Confirm traditional outfits, colors, accessories, and backup clothing.", "Final Checks", "medium"),
+    task("Confirm music and program", "Set sequence for arrival, greetings, rituals, performances, meal, and closing.", "Program & Experience", "medium"),
+    task("Brief key family members", "Review roles, timing, protocol, gifts, and who handles decisions.", "Final Checks", "high"),
+    task("Manage ceremony flow", "Coordinate arrivals, elders, food, rituals, announcements, and photos.", "Event Day", "high"),
+    task("Thank families and elders", "Send appreciation messages and settle any remaining obligations.", "After Event", "medium"),
+  ],
+  gala: [
+    task("Define gala purpose", "Clarify fundraising, awards, celebration, brand, or community objective.", "Foundation", "high"),
+    task("Set gala budget", "Plan venue, production, catering, decor, entertainment, security, and VIP needs.", "Foundation", "high"),
+    task("Book formal venue", "Confirm ballroom, banquet hall, stage, seating, access, and premium guest flow.", "Vendors & Venue", "high"),
+    task("Secure production and AV", "Plan stage, lighting, sound, screens, cueing, and show caller support.", "Vendors & Venue", "high"),
+    task("Confirm catering and bar", "Select formal menu, service style, drinks, dietary handling, and timing.", "Vendors & Venue", "high"),
+    task("Build VIP and guest list", "Prepare sponsors, honorees, executives, donors, media, and table hosts.", "Guests & Communications", "high"),
+    task("Send formal invitations", "Share invitation, RSVP process, dress code, arrival time, and table details.", "Guests & Communications", "high"),
+    task("Build program script", "Schedule welcome, dinner, awards, performances, fundraising, speeches, and closing.", "Program & Experience", "high"),
+    task("Confirm awards or donor moments", "Prepare names, trophies, citations, donation process, and stage movement.", "Program & Experience", "medium"),
+    task("Run show rehearsal", "Test stage cues, speeches, media, lighting, music, and award handoffs.", "Final Checks", "high"),
+    task("Manage VIP arrival", "Coordinate check-in, seating, media photos, program flow, and issue escalation.", "Event Day", "high"),
+    task("Send post-gala report", "Share thanks, photos, fundraising results, sponsor mentions, and next steps.", "After Event", "medium"),
+  ],
+  private_party: [
+    task("Choose party concept", "Define theme, guest size, tone, dress code, and host preferences.", "Foundation", "high"),
+    task("Set budget", "Plan venue, food, drinks, entertainment, decor, transport, and contingency.", "Foundation", "medium"),
+    task("Book venue or setup location", "Confirm space, capacity, seating, noise rules, parking, and cleanup.", "Vendors & Venue", "high"),
+    task("Plan food and drinks", "Choose menu, bar, snacks, dessert, and dietary options.", "Vendors & Venue", "medium"),
+    task("Book entertainment", "Confirm DJ, live music, games, performer, playlist, or activity host.", "Program & Experience", "medium"),
+    task("Create guest list", "Prepare invitees, groups, plus-ones, access rules, and RSVP tracking.", "Guests & Communications", "high"),
+    task("Send invitations", "Share date, time, location, RSVP deadline, and privacy expectations.", "Guests & Communications", "high"),
+    task("Confirm decor and layout", "Plan entrance, seating, food station, dance area, and photo spot.", "Final Checks", "medium"),
+    task("Confirm supplies", "Check ice, cups, plates, signage, chargers, first aid, and backup items.", "Final Checks", "medium"),
+    task("Run party flow", "Track arrivals, food, activities, music, photos, and closeout.", "Event Day", "medium"),
+    task("Share photos and thanks", "Send a short thank-you and share selected photos.", "After Event", "low"),
+  ],
+  community_event: [
+    task("Define community goal", "Clarify audience, purpose, expected turnout, partners, and success measure.", "Foundation", "high"),
+    task("Confirm permissions", "Check venue permission, local authority needs, safety requirements, and insurance.", "Foundation", "high"),
+    task("Set event budget", "Plan venue, tents, sound, security, toilets, signage, food, and volunteer needs.", "Foundation", "high"),
+    task("Book venue or public space", "Confirm layout, access, parking, power, sanitation, weather, and crowd flow.", "Vendors & Venue", "high"),
+    task("Arrange safety and security", "Plan crowd control, first aid, security, emergency contacts, and lost child process.", "Vendors & Venue", "high"),
+    task("Recruit volunteers", "Assign registration, ushering, setup, cleanup, information desk, and stage support.", "Guests & Communications", "medium"),
+    task("Promote the event", "Share posters, social posts, community announcements, partner messages, and RSVP details.", "Guests & Communications", "high"),
+    task("Plan program schedule", "Confirm speakers, activities, performances, breaks, and announcements.", "Program & Experience", "high"),
+    task("Confirm vendor and partner booths", "Map stalls, power needs, setup times, signage, and contacts.", "Final Checks", "medium"),
+    task("Run volunteer briefing", "Review assignments, timing, safety, communication, and escalation process.", "Final Checks", "high"),
+    task("Manage event operations", "Track setup, arrivals, program, safety, waste, and teardown.", "Event Day", "high"),
+    task("Share community recap", "Thank partners, volunteers, attendees, and publish outcomes or photos.", "After Event", "medium"),
+  ],
+  memorial: [
+    task("Confirm family wishes", "Align on tone, guest list, cultural or faith needs, and decision makers.", "Foundation", "high"),
+    task("Set service budget", "Plan venue, program printing, flowers, catering, transport, media, and support needs.", "Foundation", "medium"),
+    task("Book service venue", "Confirm chapel, home, hall, graveside, or gathering space and timing.", "Vendors & Venue", "high"),
+    task("Confirm officiant or speaker", "Secure faith leader, family elder, celebrant, or program host.", "Program & Experience", "high"),
+    task("Plan refreshments", "Arrange food, tea, water, or reception meal with a sensitive service flow.", "Vendors & Venue", "medium"),
+    task("Notify guests", "Share service details, location, dress guidance, and family contact instructions.", "Guests & Communications", "high"),
+    task("Prepare program", "Collect order of service, readings, songs, tributes, and family acknowledgements.", "Program & Experience", "high"),
+    task("Gather photos and memories", "Prepare a slideshow, memory table, printed photo, or tribute wall.", "Program & Experience", "medium"),
+    task("Confirm seating and family support", "Reserve family seating and assign ushers or support contacts.", "Final Checks", "high"),
+    task("Confirm vendor timing", "Review flowers, sound, program printing, catering, and transport arrivals.", "Final Checks", "medium"),
+    task("Coordinate service flow", "Manage arrivals, seating, program, tributes, refreshments, and family needs.", "Event Day", "high"),
+    task("Send appreciation notes", "Thank guests, helpers, speakers, and service providers after the memorial.", "After Event", "low"),
+  ],
+};
 
-/**
- * African/Zambian specific wedding customs and considerations:
- *
- * 1. Kitchen Party (Bridal Shower) - Traditional celebration where female relatives
- *    teach the bride about marriage, cooking, and household management
- *
- * 2. Lobola/Bride Price - Formal negotiation and payment from groom's family to
- *    bride's family, an important cultural tradition
- *
- * 3. Traditional Ceremonies - May include multiple ceremonies with different
- *    cultural elements, elders, and traditional attire
- *
- * 4. Chitenge Outfits - Traditional fabric worn for kitchen party and sometimes
- *    during parts of the wedding celebration
- *
- * 5. Extended Family Involvement - African weddings typically involve large
- *    extended families and community participation
- *
- * 6. Multiple Day Events - Weddings often span multiple days with different
- *    ceremonies and celebrations
- *
- * 7. Food Preferences - Include both traditional Zambian dishes (nshima, grilled
- *    meats, vegetables) alongside international cuisine
- *
- * 8. Music Selection - Blend of traditional African music, contemporary Zambian
- *    artists, and international hits
- *
- * 9. Seasonal Considerations - Zambia's rainy season (Dec-Mar) may affect outdoor
- *    venue planning, dry season (May-Oct) is popular for weddings
- *
- * 10. Religious Elements - Many Zambian weddings include Christian ceremonies
- *     alongside traditional cultural practices
- */
+export const priorities = ["low", "medium", "high"];
+
+export function getTaskSuggestions(eventType = DEFAULT_EVENT_TYPE_ID) {
+  const normalizedType = normalizeEventType(eventType);
+  return eventTaskSuggestions[normalizedType] || eventTaskSuggestions[DEFAULT_EVENT_TYPE_ID];
+}
+
+export function getTaskCategories(eventType = DEFAULT_EVENT_TYPE_ID) {
+  const suggestions = getTaskSuggestions(eventType);
+  const categorySet = new Set(BASE_CATEGORIES);
+  suggestions.forEach((suggestion) => categorySet.add(suggestion.category));
+  return Array.from(categorySet);
+}
+
+export const taskSuggestions = getTaskSuggestions(DEFAULT_EVENT_TYPE_ID);
+export const categories = getTaskCategories(DEFAULT_EVENT_TYPE_ID);

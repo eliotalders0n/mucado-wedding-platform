@@ -18,6 +18,7 @@ import {
   Timestamp
 } from 'firebase/firestore';
 import { db } from './config';
+import { getEventDate, getEventDisplayName } from '../data/eventTypes';
 
 // Admin Analytics Functions
 
@@ -231,8 +232,8 @@ export const getRecentActivity = async () => {
     weddingsSnapshot.forEach((doc) => {
       const data = doc.data();
       activities.push({
-        action: 'New wedding created',
-        user: data.couple || data.partnerNames || data.title || 'Unknown Wedding',
+        action: 'New event created',
+        user: getEventDisplayName(data),
         time: formatRelativeTime(data.createdAt?.toDate()),
         type: 'success'
       });
@@ -1151,10 +1152,10 @@ export const getGuestsData = async () => {
           const weddingDoc = await getDoc(doc(db, 'weddings', weddingId));
           if (weddingDoc.exists()) {
             const wedding = weddingDoc.data();
-            guest.weddingTitle = wedding.title || wedding.partnerNames || 'Unknown Wedding';
+            guest.weddingTitle = getEventDisplayName(wedding);
           }
         } catch (error) {
-          guest.weddingTitle = 'Unknown Wedding';
+          guest.weddingTitle = 'Unknown Event';
         }
 
         guest.lastActivity = guest.lastActivity?.toDate();
@@ -1349,7 +1350,7 @@ export const getWeddingRevenue = async (period = 'this_month') => {
     const querySnapshot = await getDocs(q);
 
     const breakdown = {
-      'Wedding Planning Packages': 0,
+      'Event Planning Packages': 0,
       'Vendor Commissions': 0,
       'Premium Features': 0,
       'Photo Services': 0
@@ -1358,7 +1359,7 @@ export const getWeddingRevenue = async (period = 'this_month') => {
     querySnapshot.forEach(doc => {
       const wedding = doc.data();
       if (wedding.totalBudget) {
-        breakdown['Wedding Planning Packages'] += wedding.totalBudget * 0.15; // 15% planning fee
+        breakdown['Event Planning Packages'] += wedding.totalBudget * 0.15; // 15% planning fee
         breakdown['Vendor Commissions'] += wedding.totalBudget * 0.1; // 10% vendor commission
         breakdown['Premium Features'] += wedding.totalBudget * 0.03; // 3% premium features
         breakdown['Photo Services'] += wedding.totalBudget * 0.05; // 5% photo services
@@ -1370,7 +1371,7 @@ export const getWeddingRevenue = async (period = 'this_month') => {
       amount
     }));
   } catch (error) {
-    console.error('Error getting wedding revenue:', error);
+    console.error('Error getting event revenue:', error);
     return [];
   }
 };
@@ -1396,7 +1397,7 @@ export const getMonthlyTransactions = async (period = 'this_month') => {
       if (wedding.totalBudget) {
         transactions.push({
           date: wedding.createdAt?.toDate(),
-          description: `Wedding booking - ${wedding.title || wedding.partnerNames || 'New Wedding'}`,
+          description: `Event booking - ${getEventDisplayName(wedding)}`,
           type: 'income',
           amount: wedding.totalBudget * 0.1, // 10% commission
           status: 'completed'
@@ -1560,8 +1561,8 @@ export const getAllBudgetItemsWithVendors = async () => {
         allBudgetItems.push({
           id: budgetDoc.id,
           weddingId,
-          weddingTitle: weddingData.title || weddingData.partnerNames || 'Unknown Wedding',
-          weddingDate: weddingData.date,
+          weddingTitle: getEventDisplayName(weddingData),
+          weddingDate: getEventDate(weddingData),
           ...budgetData,
           createdAt: budgetData.createdAt?.toDate(),
           updatedAt: budgetData.updatedAt?.toDate()
@@ -1931,13 +1932,13 @@ export const getQRAnalytics = async (period = 'all') => {
           const weddingDoc = await getDoc(doc(db, 'weddings', weddingId));
           const wedding = weddingDoc.data();
           return {
-            title: wedding?.title || wedding?.partnerNames || 'Unknown Wedding',
+            title: getEventDisplayName(wedding),
             scans,
-            date: wedding?.date ? new Date(wedding.date).toLocaleDateString() : 'Unknown'
+            date: getEventDate(wedding) ? new Date(getEventDate(wedding)).toLocaleDateString() : 'Unknown'
           };
         } catch (error) {
           return {
-            title: 'Unknown Wedding',
+            title: 'Unknown Event',
             scans,
             date: 'Unknown'
           };
@@ -2011,14 +2012,14 @@ export const getQRScansData = async (period = 'all') => {
       querySnapshot.docs.map(async (scanDoc) => {
         const scan = scanDoc.data();
 
-        // Get wedding details
-        let weddingTitle = 'Unknown Wedding';
+        // Get event details
+        let weddingTitle = 'Unknown Event';
         if (scan.weddingId) {
           try {
             const weddingDoc = await getDoc(doc(db, 'weddings', scan.weddingId));
             if (weddingDoc.exists()) {
               const wedding = weddingDoc.data();
-              weddingTitle = wedding.title || wedding.partnerNames || 'Unknown Wedding';
+              weddingTitle = getEventDisplayName(wedding);
             }
           } catch (error) {
             // Keep default title

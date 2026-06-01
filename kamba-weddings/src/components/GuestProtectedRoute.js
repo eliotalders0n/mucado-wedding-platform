@@ -13,7 +13,7 @@ import { useMaintenanceMode } from '../hooks/useMaintenanceMode';
  * Checks:
  * 1. System maintenance mode (blocks all guest access)
  * 2. RBAC guest role permissions (from Role Management)
- * 3. Wedding portal settings (wedding-specific toggles)
+ * 3. Event portal settings
  *
  * Feature is only accessible if ALL conditions are met
  *
@@ -143,7 +143,7 @@ const GuestProtectedRoute = ({
               Portal Disabled
             </Text>
             <Text color="gray.600">
-              The wedding portal is currently disabled by the couple.
+              The event portal is currently disabled by the host.
             </Text>
           </VStack>
 
@@ -181,7 +181,7 @@ const GuestProtectedRoute = ({
       if (denialReason === 'permission') {
         reasonMessage = `Guest role does not have permission to access ${featureName}. The system administrator has restricted this feature in Role Management.`;
       } else if (denialReason === 'setting') {
-        reasonMessage = `${featureName} has been disabled for this wedding portal. The couple has chosen to restrict access to this feature.`;
+        reasonMessage = `${featureName} has been disabled for this event portal. The host has chosen to restrict access to this feature.`;
       } else {
         reasonMessage = `Access to ${featureName} is currently restricted.`;
       }
@@ -215,7 +215,7 @@ const GuestProtectedRoute = ({
             <Text fontSize="sm" color="gray.700">
               {denialReason === 'permission'
                 ? 'The system administrator has disabled this feature for all guests through Role Management settings.'
-                : 'The couple has disabled this feature for their wedding portal through Portal Settings.'}
+                : 'The host has disabled this feature for this event portal through Portal Settings.'}
             </Text>
           </Box>
 

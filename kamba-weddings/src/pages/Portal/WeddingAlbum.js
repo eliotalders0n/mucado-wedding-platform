@@ -24,6 +24,7 @@ import { useParams, Link as RouterLink } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { DownloadIcon, StarIcon, EmailIcon, LockIcon } from '@chakra-ui/icons';
 import { getWedding, getPhotos, getThankYouNotes, getGuests } from '../../firebase/firestore';
+import { getEventDate, getEventDisplayName } from '../../data/eventTypes';
 
 export default function WeddingAlbum() {
   const { weddingId } = useParams();
@@ -59,7 +60,7 @@ export default function WeddingAlbum() {
         setError(null);
       } catch (err) {
         console.error('Error loading album data:', err);
-        setError('Failed to load wedding album data');
+        setError('Failed to load event album data');
       } finally {
         setLoading(false);
       }
@@ -70,7 +71,7 @@ export default function WeddingAlbum() {
     }
   }, [weddingId]);
 
-  const formatWeddingDate = (date) => {
+  const formatEventDate = (date) => {
     if (!date) return 'Date TBD';
     return new Date(date).toLocaleDateString('en-US', {
       weekday: 'long',
@@ -125,7 +126,7 @@ export default function WeddingAlbum() {
         <VStack spacing={8} align="center">
           <Alert status="error">
             <AlertIcon />
-            {error || 'Wedding album not found'}
+            {error || 'Event album not found'}
           </Alert>
         </VStack>
       </Container>
@@ -138,17 +139,17 @@ export default function WeddingAlbum() {
         <VStack spacing={6} textAlign="center">
           <LockIcon boxSize={16} color="gray.400" />
           <Heading size="lg" color="gray.600">
-            Wedding Album Access Disabled
+            Event Album Access Disabled
           </Heading>
           <Text color="gray.500" maxW="400px" lineHeight="1.6">
-            Access to the wedding album has been disabled for this portal. Please contact the couple if you believe this is an error.
+            Access to the event album has been disabled for this portal. Please contact the event host if you believe this is an error.
           </Text>
           <Alert status="info" borderRadius="xl">
             <AlertIcon />
             <Box>
               <Text fontWeight="semibold">Alternative Options</Text>
               <Text fontSize="sm">
-                You can still view the timeline and guest experience for other wedding information.
+                You can still view the timeline and guest experience for other event information.
               </Text>
             </Box>
           </Alert>
@@ -160,19 +161,18 @@ export default function WeddingAlbum() {
   const photoCategories = getPhotosByCategory();
   const totalPhotos = photos.length;
   const confirmedGuests = guests.filter(g => g.rsvpStatus === 'attending').length;
+  const eventDisplayName = getEventDisplayName(wedding);
+  const eventDate = getEventDate(wedding);
 
   return (
     <Container maxW="6xl" py={8}>
       <VStack spacing={8} align="stretch">
         <Box textAlign="center">
           <Heading size="lg" color="brand.500" mb={2}>
-            {wedding.bride && wedding.groom
-              ? `${wedding.bride} & ${wedding.groom}'s Wedding Memories`
-              : `${wedding.title || 'Wedding'} Memories`
-            }
+            {eventDisplayName} Memories
           </Heading>
           <Text color="gray.600" mb={2}>
-            {formatWeddingDate(wedding.date)}
+            {formatEventDate(eventDate)}
           </Text>
           {wedding.venue && (
             <Text color="gray.500" fontSize="sm" mb={4}>
@@ -203,7 +203,7 @@ export default function WeddingAlbum() {
                 Photo Collages
               </Heading>
               <Text fontSize="sm" color="gray.600" mb={4}>
-                Beautiful wedding photo collections
+                Beautiful event photo collections
               </Text>
               <Button as={RouterLink} to={`/portal/${weddingId}/gallery`} colorScheme="brand" variant="outline" size="sm">
                 View Gallery ({totalPhotos} photos)
@@ -218,7 +218,7 @@ export default function WeddingAlbum() {
                 Download Album
               </Heading>
               <Text fontSize="sm" color="gray.600" mb={4}>
-                Get your complete wedding album
+                Get your complete event album
               </Text>
               <Button colorScheme="gold" variant="outline" size="sm" onClick={handleDownloadAlbum}>
                 Download Album
@@ -251,7 +251,7 @@ export default function WeddingAlbum() {
             {totalPhotos > 0 ? (
               <Box>
                 <Text color="gray.600" mb={4}>
-                  Your wedding memories have been organized into beautiful collections:
+                  Your event memories have been organized into beautiful collections:
                 </Text>
                 <SimpleGrid columns={{ base: 2, md: 4 }} spacing={4}>
                   {Object.entries(photoCategories).map(([category, categoryPhotos]) => (
@@ -274,7 +274,7 @@ export default function WeddingAlbum() {
                 <AlertIcon />
                 <Box>
                   <Text fontWeight="semibold">No photos uploaded yet</Text>
-                  <Text fontSize="sm">Guest photos will appear here once they start uploading memories from your special day.</Text>
+                  <Text fontSize="sm">Guest photos will appear here once they start uploading memories from your event.</Text>
                 </Box>
               </Alert>
             )}
@@ -300,7 +300,7 @@ export default function WeddingAlbum() {
 
         <Box bg="brand.50" p={6} rounded="lg" textAlign="center">
           <Text fontSize="sm" color="gray.600">
-            Your wedding memories are curated and delivered by the{' '}
+            Your event memories are curated and delivered by the{' '}
             <Text as="span" fontWeight="600" color="brand.500">
               MUCADO
             </Text>{' '}
@@ -309,9 +309,9 @@ export default function WeddingAlbum() {
               Appfusion Studio
             </Text>
           </Text>
-          {wedding.date && new Date(wedding.date) > new Date() && (
+          {eventDate && new Date(eventDate) > new Date() && (
             <Badge colorScheme="gold" mt={2}>
-              Album will be finalized after the wedding day
+              Album will be finalized after the event date
             </Badge>
           )}
         </Box>

@@ -21,29 +21,31 @@ import BudgetSuggestions from "./components/BudgetSuggestions";
 import CategoryBreakdown from "./components/CategoryBreakdown";
 import BudgetItemsTable from "./components/BudgetItemsTable";
 import BudgetItemModal from "./components/BudgetItemModal";
-import { budgetSuggestions } from "./constants";
+import { budgetCategories, getBudgetSuggestions } from "./constants";
+import { getEventTypeConfig, getEventTypeLabel } from "../../../data/eventTypes";
+
+const createEmptyBudgetItem = () => ({
+  category: budgetCategories[0],
+  item: "",
+  budgeted: 0,
+  actual: 0,
+  service: "",
+  vendor: "",
+  vendorId: "",
+  notes: "",
+});
 
 export default function Budget() {
+  const { currentWedding, updateCurrentWedding } = useWedding();
   const [budgetItems, setBudgetItems] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [vendors, setVendors] = useState([]);
   const [allServices, setAllServices] = useState([]);
   const [selectedService, setSelectedService] = useState("");
   const [filteredVendors, setFilteredVendors] = useState([]);
-  const [newItem, setNewItem] = useState({
-    category: "Venue & Reception",
-    item: "",
-    budgeted: 0,
-    actual: 0,
-    service: "",
-    vendor: "",
-    vendorId: "",
-    notes: "",
-  });
+  const [newItem, setNewItem] = useState(createEmptyBudgetItem);
   const [editingItem, setEditingItem] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const toast = useToast();
-  const { currentWedding, updateCurrentWedding } = useWedding();
 
   // Load budget items from Firestore
   useEffect(() => {
@@ -51,7 +53,6 @@ export default function Budget() {
 
     const loadBudgetItems = async () => {
       try {
-        setLoading(true);
         const firestoreItems = await getBudgetItems(currentWedding.id);
         setBudgetItems(firestoreItems);
       } catch (error) {
@@ -63,8 +64,6 @@ export default function Budget() {
           duration: 3000,
           isClosable: true,
         });
-      } finally {
-        setLoading(false);
       }
     };
 
@@ -120,12 +119,14 @@ export default function Budget() {
     0
   );
   const totalActual = budgetItems.reduce((sum, item) => sum + item.actual, 0);
-  const totalBudget = currentWedding?.totalBudget || 50000;
+  const eventType = currentWedding?.eventType;
+  const totalBudget = currentWedding?.totalBudget || getEventTypeConfig(eventType).defaultBudget;
   const remainingBudget = totalBudget - totalActual;
   const budgetUsedPercentage =
     totalBudget > 0 ? Math.round((totalActual / totalBudget) * 100) : 0;
 
   const existingItemNames = new Set(budgetItems.map((i) => i.item));
+  const budgetSuggestions = getBudgetSuggestions(eventType);
   const availableSuggestions = budgetSuggestions.filter(
     (s) => !existingItemNames.has(s.item)
   );
@@ -192,32 +193,14 @@ export default function Budget() {
   };
 
   const handleModalOpen = () => {
-    setNewItem({
-      category: "Venue & Reception",
-      item: "",
-      budgeted: 0,
-      actual: 0,
-      service: "",
-      vendor: "",
-      vendorId: "",
-      notes: "",
-    });
+    setNewItem(createEmptyBudgetItem());
     setSelectedService("");
     setEditingItem(null);
     setIsModalOpen(true);
   };
 
   const handleModalClose = () => {
-    setNewItem({
-      category: "Venue & Reception",
-      item: "",
-      budgeted: 0,
-      actual: 0,
-      service: "",
-      vendor: "",
-      vendorId: "",
-      notes: "",
-    });
+    setNewItem(createEmptyBudgetItem());
     setSelectedService("");
     setEditingItem(null);
     setIsModalOpen(false);
@@ -309,10 +292,10 @@ export default function Budget() {
       <VStack spacing={8} align="stretch">
         <Box>
           <Heading size="lg" color="black" mb={2}>
-            Wedding Budget Tracker
+            Event Budget Tracker
           </Heading>
           <Text color="gray.600">
-            Track your wedding expenses and stay within budget
+            Track expenses for this {getEventTypeLabel(eventType).toLowerCase()} and stay within budget
           </Text>
         </Box>
 
@@ -342,6 +325,7 @@ export default function Budget() {
         <BudgetSuggestions
           availableSuggestions={availableSuggestions}
           onAddSuggestion={addItem}
+          eventTypeLabel={getEventTypeLabel(eventType)}
         />
 
         <BudgetItemModal

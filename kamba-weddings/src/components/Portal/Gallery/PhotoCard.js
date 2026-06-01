@@ -76,7 +76,7 @@ export default function PhotoCard({ photo, imageUrl, onClick }) {
           ) : (
             <Image
               src={imageUrl}
-              alt={photo.caption || "Wedding photo"}
+              alt={photo.caption || "Event photo"}
               w="full"
               minH="400px"
               maxH="600px"

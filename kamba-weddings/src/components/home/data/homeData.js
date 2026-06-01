@@ -3,14 +3,13 @@ import {
     StarIcon,
     SettingsIcon,
     LinkIcon,
-    CheckIcon,
     UnlockIcon,
 } from "@chakra-ui/icons";
 
 export const features = [
     {
-        title: "Expert Bridal Styling",
-        text: "MUCADO leads styling, gowns, makeup, nails, and hair services with glamorous expertise.",
+        title: "Event Styling Support",
+        text: "MUCADO supports event styling, attire, beauty, and presentation with polished expertise.",
         icon: StarIcon,
     },
     {
@@ -24,8 +23,8 @@ export const features = [
         icon: LinkIcon,
     },
     {
-        title: "Wedding Memory Albums",
-        text: "Curated post-wedding albums and thank-you notes powered by technology.",
+        title: "Event Memory Albums",
+        text: "Curated post-event albums and thank-you notes powered by technology.",
         icon: CheckCircleIcon,
     },
 ];
@@ -34,7 +33,7 @@ export const pricingPlans = [
     {
         name: "Starter",
         price: "K1,000",
-        description: "Perfect for couples starting their wedding journey",
+        description: "Perfect for hosts starting their event plan",
         features: [
             "Planning Dashboard Access",
             "Basic Checklist Management",
@@ -49,10 +48,10 @@ export const pricingPlans = [
     {
         name: "Basic",
         price: "K2,500",
-        description: "Enhanced planning with beautiful wedding cards",
+        description: "Enhanced planning with beautiful event invitations",
         features: [
             "Everything in Starter",
-            "Custom Wedding Cards",
+            "Custom Event Invitations",
             "Digital Invitations",
             "RSVP Management",
             "Advanced Task Categories",
@@ -65,7 +64,7 @@ export const pricingPlans = [
     {
         name: "Pro",
         price: "K3,200",
-        description: "The complete wedding experience with guest portal",
+        description: "The complete event experience with guest portal",
         features: [
             "Everything in Basic",
             "Interactive Guest Portal",
@@ -84,21 +83,21 @@ export const pricingPlans = [
 export const testimonials = [
     {
         name: "Thandiwe & Chileshe",
-        role: "Happy Couple",
+        role: "Happy Hosts",
         avatar: "https://bit.ly/dan-abramov",
         content:
             "MUCADO made our dream a reality. The attention to detail and digital tools were a lifesaver!",
     },
     {
         name: "Mutale & Bwalya",
-        role: "Newlyweds",
+        role: "Celebration Hosts",
         avatar: "https://bit.ly/kent-c-dodds",
         content:
-            "The bridal styling was exceptional. I felt like a queen on my wedding day. Thank you, MUCADO!",
+            "The styling support was exceptional. I felt fully taken care of on the event day. Thank you, MUCADO!",
     },
     {
         name: "Aisha & David",
-        role: "Grateful Couple",
+        role: "Grateful Hosts",
         avatar: "https://bit.ly/ryan-florence",
         content:
             "Planning was seamless and stress-free. We loved the guest experience features.",

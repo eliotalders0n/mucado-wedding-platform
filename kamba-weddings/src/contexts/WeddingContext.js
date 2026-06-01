@@ -6,6 +6,7 @@ import {
   getWedding,
   updateWedding
 } from '../firebase/firestore';
+import { normalizeEventData } from '../data/eventTypes';
 
 const WeddingContext = createContext();
 
@@ -96,8 +97,9 @@ export function WeddingProvider({ children }) {
 
   const createNewWedding = async (weddingData) => {
     try {
-      const weddingId = await createWedding(currentUser.uid, weddingData);
-      const newWedding = { id: weddingId, ...weddingData, owners: [currentUser.uid] };
+      const normalizedData = normalizeEventData(weddingData, currentUser.uid);
+      const weddingId = await createWedding(currentUser.uid, normalizedData);
+      const newWedding = { id: weddingId, ...normalizedData, owners: [currentUser.uid] };
       setUserWeddings(prev => [...prev, newWedding]);
       setCurrentWedding(newWedding);
       return weddingId;
@@ -112,7 +114,7 @@ export function WeddingProvider({ children }) {
 
     try {
       await updateWedding(currentWedding.id, updates);
-      const updatedWedding = { ...currentWedding, ...updates };
+      const updatedWedding = normalizeEventData({ ...currentWedding, ...updates });
       setCurrentWedding(updatedWedding);
       setUserWeddings(prev =>
         prev.map(w => w.id === currentWedding.id ? updatedWedding : w)
@@ -137,11 +139,16 @@ export function WeddingProvider({ children }) {
 
   const value = {
     currentWedding,
+    currentEvent: currentWedding,
     userWeddings,
+    userEvents: userWeddings,
     loading,
     createNewWedding,
+    createNewEvent: createNewWedding,
     updateCurrentWedding,
+    updateCurrentEvent: updateCurrentWedding,
     switchWedding,
+    switchEvent: switchWedding,
     refreshWeddings: loadUserWeddings
   };
 

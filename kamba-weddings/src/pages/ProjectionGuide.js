@@ -61,13 +61,13 @@ const ProjectionGuide = () => {
   const features = [
     {
       title: "Revenue Modeling",
-      description: "Track base wedding fees, upsells, and total gross revenue",
+      description: "Track base event fees, upsells, and total gross revenue",
       icon: "💰",
       details: [
-        "Set pricing per wedding ceremony",
+        "Set pricing per event type",
         "Model premium upsells and add-ons",
         "Calculate gross revenue projections",
-        "Track average revenue per wedding",
+        "Track average revenue per event",
       ],
     },
     {
@@ -83,7 +83,7 @@ const ProjectionGuide = () => {
     },
     {
       title: "Seasonality Modeling",
-      description: "Account for wedding season peaks and valleys",
+      description: "Account for event season peaks and valleys",
       icon: "🌸",
       details: [
         "Historical peak: September-December (data-driven)",
@@ -135,7 +135,7 @@ const ProjectionGuide = () => {
     {
       name: "Total Revenue",
       description:
-        "Sum of all wedding fees and upsells over the projection period",
+        "Sum of all event fees and upsells over the projection period",
       formula: "Σ(Bookings × Price + Upsells)",
       importance: "Primary business performance indicator",
     },
@@ -175,7 +175,7 @@ const ProjectionGuide = () => {
   const useCases = [
     {
       scenario: "New Business Launch",
-      description: "Planning the first year of a wedding planning business",
+      description: "Planning the first year of an event planning business",
       settings: {
         "Starting Bookings": "2-3 per month",
         "Growth Rate": "15-25% monthly",
@@ -187,7 +187,7 @@ const ProjectionGuide = () => {
     },
     {
       scenario: "Established Business Growth",
-      description: "Scaling an existing wedding planning operation",
+      description: "Scaling an existing event planning operation",
       settings: {
         "Starting Bookings": "8-12 per month",
         "Growth Rate": "5-10% monthly",
@@ -198,7 +198,7 @@ const ProjectionGuide = () => {
     },
     {
       scenario: "Seasonal Campaign Planning",
-      description: "Planning marketing campaigns around peak wedding seasons",
+      description: "Planning marketing campaigns around peak event seasons",
       settings: {
         Seasonality: "20-30% impact",
         "Marketing Boost": "Month 4 (April) or Month 10 (October)",
@@ -209,9 +209,9 @@ const ProjectionGuide = () => {
     },
     {
       scenario: "Premium Service Launch",
-      description: "Introducing high-value wedding packages and services",
+      description: "Introducing high-value event packages and services",
       settings: {
-        "Price per Wedding": "ZMW 15,000-25,000 (SA market rates)",
+        "Price per Event": "ZMW 15,000-25,000 (SA market rates)",
         "Upsell Revenue": "ZMW 5,000-8,000",
         "Growth Rate": "3-8% monthly (consider historical decline)",
       },
@@ -314,7 +314,7 @@ const ProjectionGuide = () => {
                     </Stat>
 
                     <Stat textAlign="center">
-                      <StatLabel fontSize="sm">Peak Wedding Season</StatLabel>
+                      <StatLabel fontSize="sm">Peak Event Season</StatLabel>
                       <StatNumber fontSize="xl" color="green.600">
                         Sep-Dec
                       </StatNumber>
@@ -590,7 +590,7 @@ const ProjectionGuide = () => {
                     Basic Setup
                   </Text>
                   <Text fontSize="xs" color="gray.600">
-                    Enter your wedding price, starting bookings, and gross margin
+                    Enter your event price, starting bookings, and gross margin
                   </Text>
                 </Box>
 

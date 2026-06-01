@@ -27,6 +27,7 @@ import {
   NumberDecrementStepper,
   Badge,
   useToast,
+  Select,
   Menu,
   MenuButton,
   MenuList,
@@ -38,6 +39,33 @@ import {
 import { AddIcon, ChevronDownIcon, CalendarIcon } from "@chakra-ui/icons";
 import { MdLocationOn } from "react-icons/md";
 import { useWedding } from "../contexts/WeddingContext";
+import {
+  DEFAULT_EVENT_TYPE_ID,
+  EVENT_TYPES,
+  getEventDate,
+  getEventDisplayName,
+  getEventHostName,
+  getEventTypeConfig,
+  getEventTypeLabel,
+} from "../data/eventTypes";
+
+const createInitialEventData = (eventType = DEFAULT_EVENT_TYPE_ID) => {
+  const config = getEventTypeConfig(eventType);
+
+  return {
+    eventType,
+    eventName: "",
+    hostName: "",
+    eventDate: "",
+    eventTime: "",
+    venue: "",
+    address: "",
+    totalBudget: config.defaultBudget,
+    rsvpDate: "",
+    rsvpContact: "",
+    status: "planning",
+  };
+};
 
 export default function WeddingSelector() {
   const {
@@ -48,50 +76,42 @@ export default function WeddingSelector() {
     loading,
   } = useWedding();
   const { isOpen, onOpen, onClose } = useDisclosure();
-  const [newWeddingData, setNewWeddingData] = useState({
-    couple: "",
-    date: "",
-    venue: "",
-    address: "",
-    time: "",
-    totalBudget: 50000,
-    rsvpDate: "",
-    rsvpContact: "",
-    status: "planning",
-  });
+  const [newWeddingData, setNewWeddingData] = useState(createInitialEventData);
   const [isCreating, setIsCreating] = useState(false);
   const toast = useToast();
+  const selectedEventConfig = getEventTypeConfig(newWeddingData.eventType);
 
   const handleCreateWedding = async () => {
+    if (!newWeddingData.eventName.trim()) {
+      toast({
+        title: "Event name required",
+        description: `Please enter the ${selectedEventConfig.nameLabel.toLowerCase()}.`,
+        status: "warning",
+        duration: 3000,
+        isClosable: true,
+      });
+      return;
+    }
+
     try {
       setIsCreating(true);
       await createNewWedding(newWeddingData);
 
       // Reset form
-      setNewWeddingData({
-        couple: "",
-        date: "",
-        venue: "",
-        address: "",
-        time: "",
-        totalBudget: 50000,
-        rsvpDate: "",
-        rsvpContact: "",
-        status: "planning",
-      });
+      setNewWeddingData(createInitialEventData());
 
       onClose();
       toast({
-        title: "Wedding created!",
-        description: "Your new wedding has been created successfully",
+        title: "Event created",
+        description: "Your event has been created successfully.",
         status: "success",
         duration: 3000,
         isClosable: true,
       });
     } catch (error) {
-      console.error("Error creating wedding:", error);
+      console.error("Error creating event:", error);
       toast({
-        title: "Error creating wedding",
+        title: "Error creating event",
         description: error.message,
         status: "error",
         duration: 3000,
@@ -106,16 +126,16 @@ export default function WeddingSelector() {
     try {
       await switchWedding(weddingId);
       toast({
-        title: "Wedding switched",
-        description: "You are now managing a different wedding",
+        title: "Event switched",
+        description: "You are now managing a different event.",
         status: "success",
         duration: 2000,
         isClosable: true,
       });
     } catch (error) {
-      console.error("Error switching wedding:", error);
+      console.error("Error switching event:", error);
       toast({
-        title: "Error switching wedding",
+        title: "Error switching event",
         description: error.message,
         status: "error",
         duration: 3000,
@@ -127,12 +147,12 @@ export default function WeddingSelector() {
   if (loading) {
     return (
       <Container maxW="6xl" py={8}>
-        <Text>Loading your weddings...</Text>
+        <Text>Loading your events...</Text>
       </Container>
     );
   }
 
-  // If user has no weddings, show create wedding interface
+  // If user has no events, show create event interface
   if (!userWeddings || userWeddings.length === 0) {
     return (
       <Container maxW="4xl" py={16}>
@@ -142,8 +162,8 @@ export default function WeddingSelector() {
               Welcome to MUCADO!
             </Heading>
             <Text color="gray.600" fontSize="lg" mb={6}>
-              Start planning your dream wedding by creating your first wedding
-              event
+              Choose the event you want to plan and build from a tailored
+              workspace.
             </Text>
           </Box>
 
@@ -151,11 +171,11 @@ export default function WeddingSelector() {
             <CardBody textAlign="center" py={12}>
               <CalendarIcon boxSize={16} color="gold.500" mb={6} />
               <Heading size="md" mb={4}>
-                Create Your First Wedding
+                Create Your First Event
               </Heading>
               <Text color="gray.600" mb={6}>
-                Set up your wedding details and start planning with our
-                comprehensive tools
+                Start with one of MUCADO's supported event types so your tools
+                match the way people actually plan.
               </Text>
               <Button
                 leftIcon={<AddIcon />}
@@ -163,73 +183,98 @@ export default function WeddingSelector() {
                 size="lg"
                 onClick={onOpen}
               >
-                Create Wedding Event
+                Create Event
               </Button>
             </CardBody>
           </Card>
 
           <Text fontSize="sm" color="gray.500">
-            You can create multiple wedding events and switch between them
-            anytime
+            You can create multiple events and switch between them anytime.
           </Text>
         </VStack>
 
-        {/* Create Wedding Modal */}
+        {/* Create Event Modal */}
         <Modal isOpen={isOpen} onClose={onClose} size="xl">
           <ModalOverlay />
           <ModalContent>
-            <ModalHeader>Create New Wedding</ModalHeader>
+            <ModalHeader>Create New Event</ModalHeader>
             <ModalCloseButton />
             <ModalBody>
               <VStack spacing={4}>
                 <FormControl>
-                  <FormLabel>Couple Names</FormLabel>
+                  <FormLabel>Event Type</FormLabel>
+                  <Select
+                    value={newWeddingData.eventType}
+                    onChange={(e) => {
+                      const nextType = e.target.value;
+                      const nextConfig = getEventTypeConfig(nextType);
+                      setNewWeddingData({
+                        ...newWeddingData,
+                        eventType: nextType,
+                        totalBudget: nextConfig.defaultBudget,
+                      });
+                    }}
+                  >
+                    {EVENT_TYPES.map((type) => (
+                      <option key={type.id} value={type.id}>
+                        {type.label}
+                      </option>
+                    ))}
+                  </Select>
+                  <Text fontSize="sm" color="gray.500" mt={2}>
+                    {selectedEventConfig.description}
+                  </Text>
+                </FormControl>
+
+                <FormControl isRequired>
+                  <FormLabel>{selectedEventConfig.nameLabel}</FormLabel>
                   <Input
-                    placeholder="e.g., Sarah Johnson & John Smith"
-                    value={newWeddingData.couple}
+                    placeholder="Enter the event name"
+                    value={newWeddingData.eventName}
                     onChange={(e) =>
                       setNewWeddingData({
                         ...newWeddingData,
-                        couple: e.target.value,
+                        eventName: e.target.value,
+                        hostName: e.target.value,
                       })
                     }
                   />
                 </FormControl>
 
-                <HStack w="full" spacing={4}>
+                <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4} w="full">
                   <FormControl>
-                    <FormLabel>Wedding Date</FormLabel>
+                    <FormLabel>{selectedEventConfig.dateLabel}</FormLabel>
                     <Input
                       type="date"
-                      value={newWeddingData.date}
+                      value={newWeddingData.eventDate}
                       onChange={(e) =>
                         setNewWeddingData({
                           ...newWeddingData,
-                          date: e.target.value,
+                          eventDate: e.target.value,
                         })
                       }
                     />
                   </FormControl>
 
                   <FormControl>
-                    <FormLabel>Wedding Time</FormLabel>
+                    <FormLabel>{selectedEventConfig.timeLabel}</FormLabel>
                     <Input
                       type="time"
-                      value={newWeddingData.time}
+                      value={newWeddingData.eventTime}
                       onChange={(e) =>
                         setNewWeddingData({
                           ...newWeddingData,
-                          time: e.target.value,
+                          eventTime: e.target.value,
                         })
                       }
                     />
                   </FormControl>
-                </HStack>
+                </SimpleGrid>
 
                 <FormControl>
                   <FormLabel>Venue</FormLabel>
                   <Input
-                    placeholder="Wedding venue name"
+                    placeholder="Venue or location name"
                     value={newWeddingData.venue}
                     onChange={(e) =>
                       setNewWeddingData({
@@ -274,7 +319,7 @@ export default function WeddingSelector() {
                   </NumberInput>
                 </FormControl>
 
-                <HStack w="full" spacing={4}>
+                <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4} w="full">
                   <FormControl>
                     <FormLabel>RSVP Deadline</FormLabel>
                     <Input
@@ -302,7 +347,7 @@ export default function WeddingSelector() {
                       }
                     />
                   </FormControl>
-                </HStack>
+                </SimpleGrid>
               </VStack>
             </ModalBody>
             <ModalFooter>
@@ -315,7 +360,7 @@ export default function WeddingSelector() {
                 isLoading={isCreating}
                 loadingText="Creating..."
               >
-                Create Wedding
+                Create Event
               </Button>
             </ModalFooter>
           </ModalContent>
@@ -337,7 +382,7 @@ export default function WeddingSelector() {
         <Box flex="1" minW={0}>
           <HStack align="center" spacing={2}>
             <Heading size="md">
-              {currentWedding?.couple || "Select a Wedding"}
+              {currentWedding ? getEventDisplayName(currentWedding) : "Select an Event"}
             </Heading>
             {userWeddings.length > 1 && (
               <Menu>
@@ -359,14 +404,14 @@ export default function WeddingSelector() {
                       }
                     >
                       <VStack align="start" spacing={1}>
-                        <Text fontWeight="600">{wedding.couple}</Text>
+                        <Text fontWeight="600">{getEventDisplayName(wedding)}</Text>
                         <HStack>
                           <Badge size="sm" colorScheme="gold">
-                            {wedding.status || "planning"}
+                            {getEventTypeLabel(wedding.eventType)}
                           </Badge>
-                          {wedding.date && (
+                          {getEventDate(wedding) && (
                             <Text fontSize="xs" color="gray.500">
-                              {new Date(wedding.date).toLocaleDateString()}
+                              {new Date(getEventDate(wedding)).toLocaleDateString()}
                             </Text>
                           )}
                         </HStack>
@@ -379,23 +424,31 @@ export default function WeddingSelector() {
           </HStack>
           {currentWedding && (
             <SimpleGrid columns={{ base: 1, sm: 2, lg: 3 }} spacing={{ base: 2, md: 3 }} mt={3}>
-              {currentWedding.couple && (
+              <Box>
+                <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.06em" color="gray.500">
+                  Type
+                </Text>
+                <Text fontSize="sm" color="gray.700">
+                  {getEventTypeLabel(currentWedding.eventType)}
+                </Text>
+              </Box>
+              {getEventHostName(currentWedding) && (
                 <Box>
                   <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.06em" color="gray.500">
-                    Couple
+                    {getEventTypeConfig(currentWedding.eventType).hostLabel}
                   </Text>
                   <Text fontSize="sm" color="gray.700">
-                    {currentWedding.couple}
+                    {getEventHostName(currentWedding)}
                   </Text>
                 </Box>
               )}
-              {currentWedding.date && (
+              {getEventDate(currentWedding) && (
                 <Box>
                   <Text fontSize="xs" textTransform="uppercase" letterSpacing="0.06em" color="gray.500">
                     Date
                   </Text>
                   <Text fontSize="sm" color="gray.700">
-                    {new Date(currentWedding.date).toLocaleDateString()}
+                    {new Date(getEventDate(currentWedding)).toLocaleDateString()}
                   </Text>
                 </Box>
               )}
@@ -425,66 +478,92 @@ export default function WeddingSelector() {
           alignSelf={{ base: "stretch", md: "center" }}
           w={{ base: "full", md: "auto" }}
         >
-          New Wedding
+          New Event
         </Button>
       </Stack>
 
-      {/* Create Wedding Modal - Same as above */}
+      {/* Create Event Modal - Same as above */}
       <Modal isOpen={isOpen} onClose={onClose} size="xl">
         <ModalOverlay />
         <ModalContent>
-          <ModalHeader>Create New</ModalHeader>
+          <ModalHeader>Create New Event</ModalHeader>
           <ModalCloseButton />
           <ModalBody>
             <VStack spacing={4}>
               <FormControl>
-                <FormLabel>Couple Names</FormLabel>
+                <FormLabel>Event Type</FormLabel>
+                <Select
+                  value={newWeddingData.eventType}
+                  onChange={(e) => {
+                    const nextType = e.target.value;
+                    const nextConfig = getEventTypeConfig(nextType);
+                    setNewWeddingData({
+                      ...newWeddingData,
+                      eventType: nextType,
+                      totalBudget: nextConfig.defaultBudget,
+                    });
+                  }}
+                >
+                  {EVENT_TYPES.map((type) => (
+                    <option key={type.id} value={type.id}>
+                      {type.label}
+                    </option>
+                  ))}
+                </Select>
+                <Text fontSize="sm" color="gray.500" mt={2}>
+                  {selectedEventConfig.description}
+                </Text>
+              </FormControl>
+
+              <FormControl isRequired>
+                <FormLabel>{selectedEventConfig.nameLabel}</FormLabel>
                 <Input
-                  placeholder="e.g., Sarah Johnson & John Smith"
-                  value={newWeddingData.couple}
+                  placeholder="Enter the event name"
+                  value={newWeddingData.eventName}
                   onChange={(e) =>
                     setNewWeddingData({
                       ...newWeddingData,
-                      couple: e.target.value,
+                      eventName: e.target.value,
+                      hostName: e.target.value,
                     })
                   }
                 />
               </FormControl>
 
-              <HStack w="full" spacing={4}>
+              <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4} w="full">
                 <FormControl>
-                  <FormLabel>Wedding Date</FormLabel>
+                  <FormLabel>{selectedEventConfig.dateLabel}</FormLabel>
                   <Input
                     type="date"
-                    value={newWeddingData.date}
+                    value={newWeddingData.eventDate}
                     onChange={(e) =>
                       setNewWeddingData({
                         ...newWeddingData,
-                        date: e.target.value,
+                        eventDate: e.target.value,
                       })
                     }
                   />
                 </FormControl>
 
                 <FormControl>
-                  <FormLabel>Wedding Time</FormLabel>
+                  <FormLabel>{selectedEventConfig.timeLabel}</FormLabel>
                   <Input
                     type="time"
-                    value={newWeddingData.time}
+                    value={newWeddingData.eventTime}
                     onChange={(e) =>
                       setNewWeddingData({
                         ...newWeddingData,
-                        time: e.target.value,
+                        eventTime: e.target.value,
                       })
                     }
                   />
                 </FormControl>
-              </HStack>
+              </SimpleGrid>
 
               <FormControl>
                 <FormLabel>Venue</FormLabel>
                 <Input
-                  placeholder="Wedding venue name"
+                  placeholder="Venue or location name"
                   value={newWeddingData.venue}
                   onChange={(e) =>
                     setNewWeddingData({
@@ -529,7 +608,7 @@ export default function WeddingSelector() {
                 </NumberInput>
               </FormControl>
 
-              <HStack w="full" spacing={4}>
+              <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4} w="full">
                 <FormControl>
                   <FormLabel>RSVP Deadline</FormLabel>
                   <Input
@@ -557,7 +636,7 @@ export default function WeddingSelector() {
                     }
                   />
                 </FormControl>
-              </HStack>
+              </SimpleGrid>
             </VStack>
           </ModalBody>
           <ModalFooter>
@@ -570,7 +649,7 @@ export default function WeddingSelector() {
               isLoading={isCreating}
               loadingText="Creating..."
             >
-              Create Wedding
+              Create Event
             </Button>
           </ModalFooter>
         </ModalContent>

@@ -51,12 +51,12 @@ export default function Terms() {
                   2. Service Description
                 </Heading>
                 <Text color={textColor} lineHeight={1.6} mb={4}>
-                  MUCADO provides a comprehensive digital wedding planning platform that includes:
+                  MUCADO provides a comprehensive digital event planning platform that includes:
                 </Text>
                 <List spacing={2} pl={4}>
                   <ListItem color={textColor}>
                     <ListIcon as={CheckCircleIcon} color="gold.500" />
-                    Wedding planning tools and checklists
+                    Event planning tools and checklists
                   </ListItem>
                   <ListItem color={textColor}>
                     <ListIcon as={CheckCircleIcon} color="gold.500" />
@@ -68,11 +68,11 @@ export default function Terms() {
                   </ListItem>
                   <ListItem color={textColor}>
                     <ListIcon as={CheckCircleIcon} color="gold.500" />
-                    Professional bridal styling services
+                    Professional styling and coordination services
                   </ListItem>
                   <ListItem color={textColor}>
                     <ListIcon as={CheckCircleIcon} color="gold.500" />
-                    QR code access for wedding events
+                    QR code access for event guests
                   </ListItem>
                 </List>
               </Box>
@@ -134,7 +134,7 @@ export default function Terms() {
                   6. Payment and Billing
                 </Heading>
                 <Text color={textColor} lineHeight={1.6} mb={4}>
-                  For premium services and bridal styling consultations:
+                  For premium services and styling consultations:
                 </Text>
                 <List spacing={2} pl={4}>
                   <ListItem color={textColor}>

@@ -18,8 +18,8 @@ const ProfileBasicsStep = ({ onNext, onSkip, onSave, plannerType, canSkip }) => 
     bio: '',
     location: '',
     preferredContactMethod: 'email',
-    weddingDate: '',
-    partnerName: ''
+    eventDate: '',
+    eventName: ''
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -50,7 +50,7 @@ const ProfileBasicsStep = ({ onNext, onSkip, onSave, plannerType, canSkip }) => 
         </Heading>
         <Text color="gray.600">
           {isOneTime
-            ? 'Share some details about you and your upcoming wedding'
+            ? 'Share some details about you and your upcoming event'
             : 'Let us know a bit about you'}
         </Text>
       </VStack>
@@ -63,7 +63,7 @@ const ProfileBasicsStep = ({ onNext, onSkip, onSave, plannerType, canSkip }) => 
             value={formData.bio}
             onChange={handleChange}
             placeholder={isOneTime
-              ? "Tell us about your love story..."
+              ? "Tell us about what you are planning..."
               : "Tell us about yourself..."}
             rows={3}
           />
@@ -105,22 +105,22 @@ const ProfileBasicsStep = ({ onNext, onSkip, onSave, plannerType, canSkip }) => 
           <>
             <SimpleGrid columns={2} spacing={4} w="full">
               <FormControl>
-                <FormLabel>Wedding Date</FormLabel>
+                <FormLabel>Event Date</FormLabel>
                 <Input
-                  name="weddingDate"
+                  name="eventDate"
                   type="date"
-                  value={formData.weddingDate}
+                  value={formData.eventDate}
                   onChange={handleChange}
                 />
               </FormControl>
 
               <FormControl>
-                <FormLabel>Partner's Name</FormLabel>
+                <FormLabel>Event Name</FormLabel>
                 <Input
-                  name="partnerName"
-                  value={formData.partnerName}
+                  name="eventName"
+                  value={formData.eventName}
                   onChange={handleChange}
-                  placeholder="Your partner's name"
+                  placeholder="e.g., Lusaka Graduation Party"
                 />
               </FormControl>
             </SimpleGrid>

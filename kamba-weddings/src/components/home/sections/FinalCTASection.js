@@ -74,7 +74,7 @@ export default function FinalCTASection() {
                             color="whiteAlpha.900"
                             lineHeight={1.2}
                         >
-                            Ready to Plan Your Dream Wedding?
+                            Ready to Plan Your Event?
                         </Heading>
                         <Text
                             fontSize={{ base: "lg", md: "xl" }}
@@ -82,8 +82,8 @@ export default function FinalCTASection() {
                             lineHeight={1.6}
                             maxW={{ base: "full", lg: "90%" }}
                         >
-                            Join couples who trust MUCADO for their special day.
-                            Start planning today and experience the future of wedding
+                            Join hosts who trust MUCADO for important moments.
+                            Start planning today and experience the future of event
                             celebrations.
                         </Text>
                     </VStack>

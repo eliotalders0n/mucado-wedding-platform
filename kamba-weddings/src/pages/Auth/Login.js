@@ -69,6 +69,10 @@ export default function Login() {
         setError('This account has been disabled. Please contact support.');
       } else if (error.code === 'auth/too-many-requests') {
         setError('Too many failed attempts. Please try again later.');
+      } else if (error.code === 'auth/network-request-failed') {
+        setError('Could not reach Firebase Auth. Check your internet connection, VPN, firewall, or browser privacy extensions and try again.');
+      } else if (error.code === 'auth/operation-not-allowed') {
+        setError('Email/password login is not enabled in Firebase Authentication.');
       } else {
         setError('Failed to sign in. Please check your credentials.');
       }

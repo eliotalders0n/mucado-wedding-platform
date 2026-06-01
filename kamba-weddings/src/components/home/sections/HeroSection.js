@@ -91,7 +91,7 @@ export default function HeroSection() {
                   xl: "5xl",
                 }}
               >
-                Your Digital Wedding Planner
+                Your Digital Event Planner
               </Text>
             </Heading>
             <Text
@@ -100,9 +100,9 @@ export default function HeroSection() {
               maxW={{ base: "full", lg: "90%" }}
               lineHeight={1.6}
             >
-              The premier digital-first wedding experience in Zambia. Expert
-              bridal styling meets our revolutionary guest portal technology for
-              unforgettable celebrations.
+              The premier digital-first event experience in Zambia. Focused
+              planning tools meet guest portal technology for unforgettable
+              celebrations.
             </Text>
             <Stack
               spacing={{ base: 3, sm: 4 }}

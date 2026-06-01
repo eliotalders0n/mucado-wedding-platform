@@ -204,6 +204,130 @@ export function useExcelImport(addGuestToFirestore, updateGuestInFirestore, exis
     return guests;
   };
 
+  const normalizeVCardValue = (value = "") =>
+    value
+      .replace(/\\n/g, " ")
+      .replace(/\\,/g, ",")
+      .replace(/\\;/g, ";")
+      .trim();
+
+  const unfoldVCardLines = (text) => {
+    const normalized = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    return normalized.split("\n").reduce((lines, line) => {
+      if ((line.startsWith(" ") || line.startsWith("\t")) && lines.length > 0) {
+        lines[lines.length - 1] += line.slice(1);
+      } else {
+        lines.push(line);
+      }
+      return lines;
+    }, []);
+  };
+
+  const getVCardFieldName = (line = "") => line.split(":", 1)[0].split(";", 1)[0].toUpperCase();
+
+  const getVCardFieldValue = (line = "") => {
+    const separatorIndex = line.indexOf(":");
+    if (separatorIndex === -1) return "";
+    return normalizeVCardValue(line.slice(separatorIndex + 1));
+  };
+
+  const parseVCard = (text) => {
+    const lines = unfoldVCardLines(text);
+    const contacts = [];
+    let currentContact = null;
+
+    lines.forEach((line) => {
+      const fieldName = getVCardFieldName(line);
+
+      if (fieldName === "BEGIN" && getVCardFieldValue(line).toUpperCase() === "VCARD") {
+        currentContact = { name: "", email: "", phone: "" };
+        return;
+      }
+
+      if (fieldName === "END" && getVCardFieldValue(line).toUpperCase() === "VCARD") {
+        if (currentContact?.name || currentContact?.email || currentContact?.phone) {
+          contacts.push(currentContact);
+        }
+        currentContact = null;
+        return;
+      }
+
+      if (!currentContact) return;
+
+      if (fieldName === "FN" && !currentContact.name) {
+        currentContact.name = getVCardFieldValue(line);
+      }
+
+      if (fieldName === "N" && !currentContact.name) {
+        const [familyName, givenName, additionalName] = getVCardFieldValue(line).split(";");
+        currentContact.name = [givenName, additionalName, familyName]
+          .filter(Boolean)
+          .join(" ")
+          .trim();
+      }
+
+      if (fieldName === "TEL" && !currentContact.phone) {
+        currentContact.phone = getVCardFieldValue(line);
+      }
+
+      if (fieldName === "EMAIL" && !currentContact.email) {
+        currentContact.email = getVCardFieldValue(line);
+      }
+    });
+
+    const guests = contacts
+      .map((contact) => ({
+        name: contact.name || contact.phone || contact.email || "",
+        email: contact.email || "",
+        phone: contact.phone || "",
+        address: "",
+        rsvpStatus: "pending",
+        guestType: "adult",
+        plusOne: false,
+        plusOneDetails: {
+          name: "",
+          email: "",
+          phone: "",
+          dietaryRestrictions: "none",
+          notes: "",
+        },
+        dietaryRestrictions: "none",
+        notes: "Imported from phonebook",
+        invitedDate: new Date().toISOString().split("T")[0],
+        rsvpDate: "",
+        tableAssignment: "",
+      }))
+      .filter((guest) => guest.name.trim());
+
+    if (guests.length === 0) {
+      throw new Error("No valid contacts found in the vCard file");
+    }
+
+    return guests;
+  };
+
+  const normalizePhonebookContact = (contact) => ({
+    name: Array.isArray(contact.name) ? contact.name[0] || "" : contact.name || "",
+    email: Array.isArray(contact.email) ? contact.email[0] || "" : contact.email || "",
+    phone: Array.isArray(contact.tel) ? contact.tel[0] || "" : contact.tel || "",
+    address: "",
+    rsvpStatus: "pending",
+    guestType: "adult",
+    plusOne: false,
+    plusOneDetails: {
+      name: "",
+      email: "",
+      phone: "",
+      dietaryRestrictions: "none",
+      notes: "",
+    },
+    dietaryRestrictions: "none",
+    notes: "Imported from phonebook",
+    invitedDate: new Date().toISOString().split("T")[0],
+    rsvpDate: "",
+    tableAssignment: "",
+  });
+
   // Detect duplicates by phone number
   const detectDuplicates = (parsedGuests) => {
     const duplicateList = [];
@@ -235,6 +359,30 @@ export function useExcelImport(addGuestToFirestore, updateGuestInFirestore, exis
     return { guestsWithDuplicateInfo, duplicateList };
   };
 
+  const previewImport = (parsedGuests, sourceLabel = "file") => {
+    if (parsedGuests.length === 0) {
+      throw new Error("No valid guest data found");
+    }
+
+    // Detect duplicates
+    const { guestsWithDuplicateInfo, duplicateList } = detectDuplicates(parsedGuests);
+
+    setImportPreview(guestsWithDuplicateInfo);
+    setDuplicates(duplicateList);
+    setShowPreview(true);
+
+    const duplicateCount = duplicateList.length;
+    const newCount = parsedGuests.length - duplicateCount;
+
+    toast({
+      title: "Guests ready to import",
+      description: `Found ${parsedGuests.length} guests from ${sourceLabel} (${newCount} new, ${duplicateCount} duplicates). Review and confirm import.`,
+      status: duplicateCount > 0 ? "info" : "success",
+      duration: 5000,
+      isClosable: true,
+    });
+  };
+
   // Handle file upload
   const handleFileUpload = (file) => {
     if (!file) return;
@@ -245,27 +393,7 @@ export function useExcelImport(addGuestToFirestore, updateGuestInFirestore, exis
         const text = e.target.result;
         const parsedGuests = parseCSV(text);
 
-        if (parsedGuests.length === 0) {
-          throw new Error("No valid guest data found in file");
-        }
-
-        // Detect duplicates
-        const { guestsWithDuplicateInfo, duplicateList } = detectDuplicates(parsedGuests);
-
-        setImportPreview(guestsWithDuplicateInfo);
-        setDuplicates(duplicateList);
-        setShowPreview(true);
-
-        const duplicateCount = duplicateList.length;
-        const newCount = parsedGuests.length - duplicateCount;
-
-        toast({
-          title: "File parsed successfully",
-          description: `Found ${parsedGuests.length} guests (${newCount} new, ${duplicateCount} duplicates). Review and confirm import.`,
-          status: duplicateCount > 0 ? "info" : "success",
-          duration: 4000,
-          isClosable: true,
-        });
+        previewImport(parsedGuests, "Excel/CSV");
 
       } catch (error) {
         toast({
@@ -289,6 +417,93 @@ export function useExcelImport(addGuestToFirestore, updateGuestInFirestore, exis
     };
 
     reader.readAsText(file);
+  };
+
+  const handleVCardUpload = (file) => {
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const parsedGuests = parseVCard(e.target.result);
+        previewImport(parsedGuests, "phonebook");
+      } catch (error) {
+        toast({
+          title: "Contact import error",
+          description: error.message,
+          status: "error",
+          duration: 5000,
+          isClosable: true,
+        });
+      }
+    };
+
+    reader.onerror = () => {
+      toast({
+        title: "File read error",
+        description: "Could not read the selected contacts file",
+        status: "error",
+        duration: 3000,
+        isClosable: true,
+      });
+    };
+
+    reader.readAsText(file);
+  };
+
+  const importFromPhonebook = async (fallbackToFilePicker) => {
+    const supportsContactPicker =
+      typeof navigator !== "undefined" &&
+      navigator.contacts &&
+      typeof navigator.contacts.select === "function";
+
+    if (!supportsContactPicker) {
+      toast({
+        title: "Select a contacts file",
+        description: "Direct phonebook access is not available in this browser. Import a vCard (.vcf) exported from your contacts instead.",
+        status: "info",
+        duration: 6000,
+        isClosable: true,
+      });
+      fallbackToFilePicker?.();
+      return;
+    }
+
+    try {
+      const supportedProperties = typeof navigator.contacts.getProperties === "function"
+        ? await navigator.contacts.getProperties()
+        : ["name", "tel", "email"];
+      const properties = ["name", "tel", "email"].filter((property) =>
+        supportedProperties.includes(property)
+      );
+
+      if (properties.length === 0) {
+        throw new Error("This browser does not expose contact name, phone, or email fields.");
+      }
+
+      const contacts = await navigator.contacts.select(properties, { multiple: true });
+      const parsedGuests = contacts
+        .map(normalizePhonebookContact)
+        .filter((guest) => guest.name.trim() || guest.phone.trim() || guest.email.trim())
+        .map((guest) => ({
+          ...guest,
+          name: guest.name || guest.phone || guest.email,
+        }));
+
+      previewImport(parsedGuests, "phonebook");
+    } catch (error) {
+      if (error?.name === "AbortError" || error?.name === "NotAllowedError") {
+        return;
+      }
+
+      toast({
+        title: "Phonebook import unavailable",
+        description: error.message || "Try importing a vCard (.vcf) file instead.",
+        status: "error",
+        duration: 5000,
+        isClosable: true,
+      });
+    }
   };
 
   // Confirm and import guests
@@ -405,6 +620,8 @@ export function useExcelImport(addGuestToFirestore, updateGuestInFirestore, exis
     importProgress,
     downloadExcelTemplate,
     handleFileUpload,
+    handleVCardUpload,
+    importFromPhonebook,
     confirmImport,
     cancelImport,
   };

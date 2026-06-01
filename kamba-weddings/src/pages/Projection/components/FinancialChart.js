@@ -278,7 +278,7 @@ const FinancialChart = ({ projectionData, chartType, onChartTypeChange }) => {
               </Text>
             )}
             <Text fontSize="xs" color="gray.600">
-              • Average revenue per wedding:{" "}
+              • Average revenue per event:{" "}
               {formatCurrency(
                 (projectionData.totalRevenue || 0) /
                   Math.max(projectionData.totalBookings || 1, 1)

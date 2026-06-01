@@ -11,9 +11,7 @@ import {
   Flex,
   VStack,
   Spinner,
-  Box,
 } from "@chakra-ui/react";
-import { SearchIcon } from "@chakra-ui/icons";
 import { getPublicPlanners } from "../../firebase/plannerDirectoryFirestore";
 import PlannerCard from "./PlannerCard";
 
@@ -79,7 +77,7 @@ export default function PlannerDirectory() {
         <Flex justify="center" align="center" minH="300px">
           <VStack spacing={4}>
             <Spinner size="xl" color="gold.500" thickness="3px" />
-            <Text color="gray.600">Loading planners...</Text>
+            <Text color="gray.600">Loading event professionals...</Text>
           </VStack>
         </Flex>
       </Container>
@@ -92,10 +90,10 @@ export default function PlannerDirectory() {
         {/* Hero */}
         <Stack align="center" textAlign="center" spacing={3}>
           <Heading size="xl" color="brand.500">
-            Find Your Perfect Wedding Planner
+            Find Event Professionals
           </Heading>
           <Text fontSize="lg" color="gray.600" maxW="2xl">
-            Browse our directory of professional wedding planners in Zambia.
+            Browse professional planners and event service providers in Zambia.
             View their portfolios, read reviews, and send an inquiry.
           </Text>
         </Stack>
@@ -160,11 +158,11 @@ export default function PlannerDirectory() {
           >
             <VStack spacing={2}>
               <Text fontSize="lg" color="gray.500">
-                No planners found
+                No event professionals found
               </Text>
               <Text fontSize="sm" color="gray.400">
                 {planners.length === 0
-                  ? "No planners have published their profiles yet."
+                  ? "No professionals have published their profiles yet."
                   : "Try adjusting your search or filters."}
               </Text>
             </VStack>

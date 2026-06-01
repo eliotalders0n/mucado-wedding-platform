@@ -6,7 +6,6 @@ import {
   Button,
   HStack,
   Heading,
-  Spacer,
   CloseButton,
   Flex,
 } from "@chakra-ui/react";
@@ -38,7 +37,7 @@ export const planningNavSections = [
   },
   {
     key: "portal",
-    heading: "GUEST PORTAL",
+    heading: "GUEST EXPERIENCE",
     items: [
       { to: "/planning/portal-settings", label: "Portal Settings", icon: LinkIcon },
       { to: "/planning/timeline", label: "Timeline", icon: TimeIcon },
@@ -47,9 +46,9 @@ export const planningNavSections = [
   },
   {
     key: "planner",
-    heading: "PLANNER",
+    heading: "PROFESSIONAL",
     items: [
-      { to: "/planning/profile", label: "Planner Profile", icon: EditIcon },
+      { to: "/planning/profile", label: "Professional Profile", icon: EditIcon },
       { to: "/planning/inquiries", label: "Inquiries", icon: EmailIcon },
     ],
   },

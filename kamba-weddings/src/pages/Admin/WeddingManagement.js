@@ -74,6 +74,11 @@ import {
 } from "@chakra-ui/icons";
 import { getAllWeddings } from "../../firebase/adminFirestore";
 import { updateWedding, deleteWedding } from "../../firebase/firestore";
+import {
+  getEventDate,
+  getEventDisplayName,
+  getEventTypeLabel,
+} from "../../data/eventTypes";
 
 const WeddingManagement = () => {
   const toast = useToast();
@@ -95,7 +100,7 @@ const WeddingManagement = () => {
   const cardBg = useColorModeValue("white", "gray.800");
   const bgColor = useColorModeValue("gray.50", "gray.900");
 
-  // Load all weddings
+  // Load all events
   useEffect(() => {
     const loadWeddings = async () => {
       try {
@@ -104,10 +109,10 @@ const WeddingManagement = () => {
         setWeddings(weddingsData);
         setFilteredWeddings(weddingsData);
       } catch (error) {
-        console.error("Error loading weddings:", error);
+        console.error("Error loading events:", error);
         toast({
-          title: "Error Loading Weddings",
-          description: "Could not load wedding data. Please try again.",
+          title: "Error Loading Events",
+          description: "Could not load event data. Please try again.",
           status: "error",
           duration: 5000,
           isClosable: true,
@@ -120,7 +125,7 @@ const WeddingManagement = () => {
     loadWeddings();
   }, [toast]);
 
-  // Filter weddings based on search and status
+  // Filter events based on search and status
   useEffect(() => {
     let filtered = weddings;
 
@@ -128,6 +133,12 @@ const WeddingManagement = () => {
     if (searchTerm) {
       filtered = filtered.filter(
         (wedding) =>
+          getEventDisplayName(wedding)
+            ?.toLowerCase()
+            .includes(searchTerm.toLowerCase()) ||
+          getEventTypeLabel(wedding.eventType)
+            ?.toLowerCase()
+            .includes(searchTerm.toLowerCase()) ||
           wedding.couple?.toLowerCase().includes(searchTerm.toLowerCase()) ||
           wedding.partnerNames
             ?.toLowerCase()
@@ -153,7 +164,9 @@ const WeddingManagement = () => {
     if (wedding.status) return wedding.status;
 
     const now = new Date();
-    const weddingDate = wedding.date ? new Date(wedding.date) : null;
+    const weddingDate = getEventDate(wedding)
+      ? new Date(getEventDate(wedding))
+      : null;
 
     if (!weddingDate) return "planning";
     if (weddingDate < now) return "completed";
@@ -182,7 +195,7 @@ const WeddingManagement = () => {
     });
   };
 
-  // Handle wedding settings update
+  // Handle event settings update
   const handleUpdateWedding = async (weddingId, updates) => {
     try {
       await updateWedding(weddingId, updates);
@@ -193,8 +206,8 @@ const WeddingManagement = () => {
       );
 
       toast({
-        title: "Wedding Updated",
-        description: "Wedding settings have been updated successfully.",
+        title: "Event Updated",
+        description: "Event settings have been updated successfully.",
         status: "success",
         duration: 3000,
         isClosable: true,
@@ -202,10 +215,10 @@ const WeddingManagement = () => {
 
       onClose();
     } catch (error) {
-      console.error("Error updating wedding:", error);
+      console.error("Error updating event:", error);
       toast({
         title: "Update Failed",
-        description: "Could not update wedding settings. Please try again.",
+        description: "Could not update event settings. Please try again.",
         status: "error",
         duration: 5000,
         isClosable: true,
@@ -213,7 +226,7 @@ const WeddingManagement = () => {
     }
   };
 
-  // Handle wedding deletion
+  // Handle event deletion
   const handleDeleteWedding = async () => {
     try {
       await deleteWedding(deleteWeddingId);
@@ -222,9 +235,9 @@ const WeddingManagement = () => {
       setWeddings((prev) => prev.filter((w) => w.id !== deleteWeddingId));
 
       toast({
-        title: "Wedding Deleted",
+        title: "Event Deleted",
         description:
-          "Wedding and all associated data have been permanently removed.",
+          "Event and all associated data have been permanently removed.",
         status: "success",
         duration: 3000,
         isClosable: true,
@@ -233,10 +246,10 @@ const WeddingManagement = () => {
       onDeleteClose();
       setDeleteWeddingId(null);
     } catch (error) {
-      console.error("Error deleting wedding:", error);
+      console.error("Error deleting event:", error);
       toast({
         title: "Deletion Failed",
-        description: "Could not delete wedding. Please try again.",
+        description: "Could not delete event. Please try again.",
         status: "error",
         duration: 5000,
         isClosable: true,
@@ -268,7 +281,7 @@ const WeddingManagement = () => {
         <VStack spacing={4}>
           <Progress isIndeterminate colorScheme="blue" size="lg" w="300px" />
           <Text fontSize="lg" color="gray.600">
-            Loading wedding data...
+            Loading event data...
           </Text>
         </VStack>
       </Box>
@@ -282,9 +295,9 @@ const WeddingManagement = () => {
         <VStack spacing={6} align="stretch">
           <HStack justify="space-between" align="center">
             <VStack align="start" spacing={1}>
-              <Heading size="lg">Wedding Management</Heading>
+              <Heading size="lg">Event Management</Heading>
               <Text color="gray.600" fontSize="sm">
-                Manage all weddings across the platform
+                Manage all events across the platform
               </Text>
             </VStack>
             <Button
@@ -294,13 +307,11 @@ const WeddingManagement = () => {
               onClick={() => {
                 const csvContent =
                   "data:text/csv;charset=utf-8," +
-                  "Wedding ID,Couple,Partners,Title,Date,Venue,Status\n" +
+                  "Event ID,Event Name,Event Type,Date,Venue,Status\n" +
                   weddings
                     .map(
                       (w) =>
-                        `${w.id},"${w.couple || ""}","${
-                          w.partnerNames || ""
-                        }","${w.title || ""}",${formatDate(w.date)},"${
+                        `${w.id},"${getEventDisplayName(w)}","${getEventTypeLabel(w.eventType)}",${formatDate(getEventDate(w))},"${
                           w.venue || ""
                         }",${getWeddingStatus(w)}`
                     )
@@ -311,7 +322,7 @@ const WeddingManagement = () => {
                 link.setAttribute("href", encodedUri);
                 link.setAttribute(
                   "download",
-                  `weddings-export-${new Date().toISOString().slice(0, 10)}.csv`
+                  `events-export-${new Date().toISOString().slice(0, 10)}.csv`
                 );
                 document.body.appendChild(link);
                 link.click();
@@ -327,7 +338,7 @@ const WeddingManagement = () => {
             <Card bg={cardBg}>
               <CardBody p={4}>
                 <Stat>
-                  <StatLabel fontSize="sm">Total Weddings</StatLabel>
+                  <StatLabel fontSize="sm">Total Events</StatLabel>
                   <StatNumber color="blue.600">{stats.total}</StatNumber>
                   <StatHelpText>All projects</StatHelpText>
                 </Stat>
@@ -367,7 +378,7 @@ const WeddingManagement = () => {
                 <Stat>
                   <StatLabel fontSize="sm">Total Guests</StatLabel>
                   <StatNumber color="teal.600">{stats.totalGuests}</StatNumber>
-                  <StatHelpText>Across all weddings</StatHelpText>
+                  <StatHelpText>Across all events</StatHelpText>
                 </Stat>
               </CardBody>
             </Card>
@@ -391,7 +402,7 @@ const WeddingManagement = () => {
                     <SearchIcon color="gray.300" />
                   </InputLeftElement>
                   <Input
-                    placeholder="Search weddings..."
+                    placeholder="Search events..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
@@ -412,24 +423,24 @@ const WeddingManagement = () => {
                 <Spacer />
 
                 <Text fontSize="sm" color="gray.600">
-                  {filteredWeddings.length} of {weddings.length} weddings
+                  {filteredWeddings.length} of {weddings.length} events
                 </Text>
               </Flex>
             </CardBody>
           </Card>
 
-          {/* Weddings Table */}
+          {/* Events Table */}
           <Card bg={cardBg} minH="50vh">
             <CardHeader>
-              <Heading size="md">All Weddings</Heading>
+              <Heading size="md">All Events</Heading>
             </CardHeader>
             <CardBody>
               <TableContainer>
                 <Table variant="simple" size="sm">
                   <Thead>
                     <Tr>
-                      <Th>Couple</Th>
-                      <Th>Wedding Date</Th>
+                      <Th>Event</Th>
+                      <Th>Event Date</Th>
                       <Th>Venue</Th>
                       <Th>Status</Th>
                       <Th>Portal Status</Th>
@@ -445,10 +456,10 @@ const WeddingManagement = () => {
                           <Td>
                             <VStack align="start" spacing={0}>
                               <Text fontWeight="600" fontSize="sm">
-                                {wedding.couple ||
-                                  wedding.partnerNames ||
-                                  wedding.title ||
-                                  "Unnamed Wedding"}
+                                {getEventDisplayName(wedding) || "Unnamed Event"}
+                              </Text>
+                              <Text fontSize="xs" color="gray.500">
+                                {getEventTypeLabel(wedding.eventType)}
                               </Text>
                               <Text fontSize="xs" color="gray.500">
                                 ID: {wedding.id.slice(0, 8)}...
@@ -457,7 +468,7 @@ const WeddingManagement = () => {
                           </Td>
                           <Td>
                             <Text fontSize="sm">
-                              {formatDate(wedding.date)}
+                              {formatDate(getEventDate(wedding))}
                             </Text>
                           </Td>
                           <Td>
@@ -540,7 +551,7 @@ const WeddingManagement = () => {
                                 icon={<ChevronDownIcon />}
                                 variant="ghost"
                                 size="sm"
-                                aria-label="Wedding actions"
+                                aria-label="Event actions"
                               />
                               <MenuList>
                                 <MenuItem
@@ -580,7 +591,7 @@ const WeddingManagement = () => {
                                     toast({
                                       title: "Feature Coming Soon",
                                       description:
-                                        "Guest management for this wedding",
+                                        "Guest management for this event",
                                       status: "info",
                                       duration: 2000,
                                       isClosable: true,
@@ -595,7 +606,7 @@ const WeddingManagement = () => {
                                     toast({
                                       title: "Feature Coming Soon",
                                       description:
-                                        "Wedding timeline and schedule",
+                                        "Event timeline and schedule",
                                       status: "info",
                                       duration: 2000,
                                       isClosable: true,
@@ -613,7 +624,7 @@ const WeddingManagement = () => {
                                     onDeleteOpen();
                                   }}
                                 >
-                                  Delete Wedding
+                                  Delete Event
                                 </MenuItem>
                               </MenuList>
                             </Menu>
@@ -627,8 +638,8 @@ const WeddingManagement = () => {
                             <CalendarIcon boxSize={8} color="gray.400" />
                             <Text color="gray.500">
                               {searchTerm || statusFilter !== "all"
-                                ? "No weddings match your filters"
-                                : "No weddings found"}
+                                ? "No events match your filters"
+                                : "No events found"}
                             </Text>
                           </VStack>
                         </Td>
@@ -641,22 +652,19 @@ const WeddingManagement = () => {
           </Card>
         </VStack>
 
-        {/* Wedding Settings Modal */}
+        {/* Event Settings Modal */}
         <Modal isOpen={isOpen} onClose={onClose} size="lg">
           <ModalOverlay />
           <ModalContent>
-            <ModalHeader>Wedding Settings</ModalHeader>
+            <ModalHeader>Event Settings</ModalHeader>
             <ModalCloseButton />
             <ModalBody>
               {selectedWedding && (
                 <VStack spacing={4} align="stretch">
                   <FormControl>
-                    <FormLabel fontWeight="600">Wedding Details</FormLabel>
+                    <FormLabel fontWeight="600">Event Details</FormLabel>
                     <Text fontSize="sm" color="gray.600" mb={2}>
-                      {selectedWedding.couple ||
-                        selectedWedding.partnerNames ||
-                        selectedWedding.title ||
-                        "Unnamed Wedding"}
+                      {getEventDisplayName(selectedWedding) || "Unnamed Event"}
                     </Text>
                   </FormControl>
 
@@ -677,7 +685,7 @@ const WeddingManagement = () => {
                       />
                     </HStack>
                     <Text fontSize="xs" color="gray.500">
-                      Enable or disable the guest portal for this wedding
+                      Enable or disable the guest portal for this event
                     </Text>
                   </FormControl>
 
@@ -777,11 +785,11 @@ const WeddingManagement = () => {
           <AlertDialogOverlay>
             <AlertDialogContent>
               <AlertDialogHeader fontSize="lg" fontWeight="bold">
-                Delete Wedding
+                Delete Event
               </AlertDialogHeader>
               <AlertDialogBody>
                 <VStack align="start" spacing={3}>
-                  <Text>Are you sure you want to delete this wedding?</Text>
+                  <Text>Are you sure you want to delete this event?</Text>
                   <Box p={3} bg="red.50" borderRadius="md" w="full">
                     <HStack>
                       <WarningIcon color="red.500" />

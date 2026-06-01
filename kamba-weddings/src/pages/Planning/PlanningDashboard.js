@@ -34,7 +34,6 @@ import {
   useToast,
   NumberInput,
   NumberInputField,
-  Divider,
 } from "@chakra-ui/react";
 import { Link as RouterLink } from "react-router-dom";
 import { useState, useEffect } from "react";
@@ -58,6 +57,14 @@ import {
   InfoIcon,
 } from "@chakra-ui/icons";
 import { useOnboarding, OnboardingWizard, OnboardingReminder } from "../../components/Onboarding";
+import {
+  getEventDate,
+  getEventDisplayName,
+  getEventHostName,
+  getEventTime,
+  getEventTypeConfig,
+  getEventTypeLabel,
+} from "../../data/eventTypes";
 
 export default function PlanningDashboard() {
   const { currentWedding, updateCurrentWedding } = useWedding();
@@ -77,11 +84,11 @@ export default function PlanningDashboard() {
     loading: true,
   });
   const [editDetails, setEditDetails] = useState({
-    couple: "",
-    date: "",
+    eventName: "",
+    eventDate: "",
     venue: "",
     address: "",
-    time: "",
+    eventTime: "",
     totalBudget: 0,
     rsvpDate: "",
     rsvpContact: "",
@@ -142,16 +149,6 @@ export default function PlanningDashboard() {
   const confirmedGuests = dashboardData.guests.filter(
     (guest) => guest.rsvpStatus === "attending",
   ).length;
-  const totalGuestsWithPlusOnes = dashboardData.guests.reduce(
-    (total, guest) => {
-      let count = 1; // Main guest
-      if (guest.plusOne) {
-        count += 1; // Plus one guest
-      }
-      return total + count;
-    },
-    0,
-  );
   const confirmedGuestsWithPlusOnes = dashboardData.guests
     .filter((guest) => guest.rsvpStatus === "attending")
     .reduce((total, guest) => {
@@ -162,9 +159,11 @@ export default function PlanningDashboard() {
       return total + count;
     }, 0);
 
-  const daysUntilWedding = currentWedding?.date
+  const currentEventDate = getEventDate(currentWedding);
+  const currentEventTypeConfig = getEventTypeConfig(currentWedding?.eventType);
+  const daysUntilEvent = currentEventDate
     ? Math.ceil(
-        (new Date(currentWedding.date) - new Date()) / (1000 * 60 * 60 * 24),
+        (new Date(currentEventDate) - new Date()) / (1000 * 60 * 60 * 24),
       )
     : null;
 
@@ -175,11 +174,11 @@ export default function PlanningDashboard() {
   const openEditModal = () => {
     if (currentWedding) {
       setEditDetails({
-        couple: currentWedding.couple || "",
-        date: currentWedding.date || "",
+        eventName: getEventDisplayName(currentWedding) || "",
+        eventDate: getEventDate(currentWedding) || "",
         venue: currentWedding.venue || "",
         address: currentWedding.address || "",
-        time: currentWedding.time || "",
+        eventTime: getEventTime(currentWedding) || "",
         totalBudget: currentWedding.totalBudget || 0,
         rsvpDate: currentWedding.rsvpDate || "",
         rsvpContact: currentWedding.rsvpContact || "",
@@ -196,11 +195,12 @@ export default function PlanningDashboard() {
       setEditDetails((prev) => ({ ...prev, loading: true }));
 
       const updatedDetails = {
-        couple: editDetails.couple.trim(),
-        date: editDetails.date,
+        eventName: editDetails.eventName.trim(),
+        hostName: editDetails.eventName.trim(),
+        eventDate: editDetails.eventDate,
         venue: editDetails.venue.trim(),
         address: editDetails.address.trim(),
-        time: editDetails.time,
+        eventTime: editDetails.eventTime,
         totalBudget: parseFloat(editDetails.totalBudget) || 0,
         rsvpDate: editDetails.rsvpDate,
         rsvpContact: editDetails.rsvpContact.trim(),
@@ -209,15 +209,15 @@ export default function PlanningDashboard() {
       await updateCurrentWedding(updatedDetails);
 
       toast({
-        title: "Wedding details updated!",
-        description: "Your wedding information has been saved successfully.",
+        title: "Event details updated",
+        description: "Your event information has been saved successfully.",
         status: "success",
         duration: 3000,
       });
 
       onClose();
     } catch (error) {
-      console.error("Error updating wedding details:", error);
+      console.error("Error updating event details:", error);
       toast({
         title: "Error updating details",
         description: "Please try again later.",
@@ -272,23 +272,23 @@ export default function PlanningDashboard() {
           <>
             <Box>
               <Heading size="lg" color="brand.500" mb={2}>
-                Wedding Planning Dashboard
+                Event Planning Dashboard
               </Heading>
               <Text color="gray.600">
-                Welcome to your comprehensive wedding planning suite
+                A focused workspace for this {getEventTypeLabel(currentWedding.eventType).toLowerCase()}.
               </Text>
             </Box>
 
-            {/* Wedding Details and Invitation Preview */}
+            {/* Event Details */}
             <SimpleGrid columns={{ base: 1, xl: 1 }} spacing={8}>
-              {/* Wedding Details Card */}
+              {/* Event Details Card */}
               <Card shadow="lg" variant="outline" bg="gradient.subtle">
                 <CardHeader>
                   <HStack justify="space-between" align="center">
                     <HStack spacing={3}>
                       <Icon as={InfoIcon} color="brand.500" boxSize={5} />
                       <Heading size="md" color="brand.500">
-                        Wedding Details
+                        Event Details
                       </Heading>
                     </HStack>
                     <Button
@@ -310,10 +310,10 @@ export default function PlanningDashboard() {
                         fontWeight="semibold"
                         color="gray.700"
                       >
-                        Couple
+                        Event Type
                       </Text>
                       <Text fontSize="lg" fontWeight="bold" color="brand.600">
-                        {currentWedding?.couple || "Not set"}
+                        {getEventTypeLabel(currentWedding.eventType)}
                       </Text>
                     </VStack>
                     <VStack align="start" spacing={2}>
@@ -322,11 +322,23 @@ export default function PlanningDashboard() {
                         fontWeight="semibold"
                         color="gray.700"
                       >
-                        Wedding Date
+                        {currentEventTypeConfig.hostLabel}
                       </Text>
                       <Text fontSize="lg" fontWeight="bold" color="brand.600">
-                        {currentWedding?.date
-                          ? new Date(currentWedding.date).toLocaleDateString(
+                        {getEventHostName(currentWedding) || "Not set"}
+                      </Text>
+                    </VStack>
+                    <VStack align="start" spacing={2}>
+                      <Text
+                        fontSize="sm"
+                        fontWeight="semibold"
+                        color="gray.700"
+                      >
+                        {currentEventTypeConfig.dateLabel}
+                      </Text>
+                      <Text fontSize="lg" fontWeight="bold" color="brand.600">
+                        {currentEventDate
+                          ? new Date(currentEventDate).toLocaleDateString(
                               "en-US",
                               {
                                 weekday: "long",
@@ -374,11 +386,11 @@ export default function PlanningDashboard() {
             >
               <StatCard
                 icon={CalendarIcon}
-                label="Days Until Wedding"
-                value={daysUntilWedding !== null ? daysUntilWedding : "-"}
+                label="Days Until Event"
+                value={daysUntilEvent !== null ? daysUntilEvent : "-"}
                 helpText={
-                  currentWedding?.date
-                    ? new Date(currentWedding.date).toLocaleDateString()
+                  currentEventDate
+                    ? new Date(currentEventDate).toLocaleDateString()
                     : "No date set"
                 }
               />
@@ -415,7 +427,7 @@ export default function PlanningDashboard() {
                     <Stack spacing={4}>
                       <HStack justify="space-between">
                         <Heading size="sm" color="brand.500">
-                          Wedding Checklist
+                          Event Checklist
                         </Heading>
                         <Badge colorScheme="brand" variant="subtle">
                           {dashboardData.tasks.length > 0
@@ -564,7 +576,7 @@ export default function PlanningDashboard() {
                       </HStack>
                       <Text fontSize="sm" color="gray.600">
                         Configure guest access, codes, and permissions for your
-                        wedding portal
+                        event portal
                       </Text>
                       <Button
                         as={RouterLink}
@@ -645,7 +657,7 @@ export default function PlanningDashboard() {
                         </Badge>
                       </HStack>
                       <Text fontSize="sm" color="gray.600">
-                        Guest photos organized into beautiful wedding albums
+                        Guest photos organized into event albums
                       </Text>
                       <HStack>
                         <Text fontSize="xs" color="gray.500">
@@ -721,14 +733,14 @@ export default function PlanningDashboard() {
         )}
       </Stack>
 
-      {/* Edit Wedding Details Modal */}
+      {/* Edit Event Details Modal */}
       <Modal isOpen={isOpen} onClose={onClose} size="xl">
         <ModalOverlay />
         <ModalContent>
           <ModalHeader>
             <HStack spacing={3}>
               <Icon as={EditIcon} color="brand.500" />
-              <Text>Edit Wedding Details</Text>
+              <Text>Edit Event Details</Text>
             </HStack>
           </ModalHeader>
           <ModalCloseButton />
@@ -736,29 +748,33 @@ export default function PlanningDashboard() {
             <VStack spacing={6}>
               <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4} w="full">
                 <FormControl>
-                  <FormLabel fontWeight="semibold">Couple Names</FormLabel>
+                  <FormLabel fontWeight="semibold">
+                    {currentEventTypeConfig.nameLabel}
+                  </FormLabel>
                   <Input
-                    value={editDetails.couple}
+                    value={editDetails.eventName}
                     onChange={(e) =>
                       setEditDetails((prev) => ({
                         ...prev,
-                        couple: e.target.value,
+                        eventName: e.target.value,
                       }))
                     }
-                    placeholder="e.g., John & Jane Smith"
+                    placeholder="Enter the event name"
                     bg="white"
                   />
                 </FormControl>
 
                 <FormControl>
-                  <FormLabel fontWeight="semibold">Wedding Date</FormLabel>
+                  <FormLabel fontWeight="semibold">
+                    {currentEventTypeConfig.dateLabel}
+                  </FormLabel>
                   <Input
                     type="date"
-                    value={editDetails.date}
+                    value={editDetails.eventDate}
                     onChange={(e) =>
                       setEditDetails((prev) => ({
                         ...prev,
-                        date: e.target.value,
+                        eventDate: e.target.value,
                       }))
                     }
                     bg="white"
@@ -783,14 +799,16 @@ export default function PlanningDashboard() {
                 </FormControl>
 
                 <FormControl>
-                  <FormLabel fontWeight="semibold">Wedding Time</FormLabel>
+                  <FormLabel fontWeight="semibold">
+                    {currentEventTypeConfig.timeLabel}
+                  </FormLabel>
                   <Input
                     type="time"
-                    value={editDetails.time}
+                    value={editDetails.eventTime}
                     onChange={(e) =>
                       setEditDetails((prev) => ({
                         ...prev,
-                        time: e.target.value,
+                        eventTime: e.target.value,
                       }))
                     }
                     bg="white"
